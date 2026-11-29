@@ -12,12 +12,39 @@
 <header><div class="brand">ZEVON<small>AI BUSINESS OPERATOR</small></div><div class="row" style="flex:0 0 auto"><button id="myStoreBtn" class="secondary hidden">My storefront</button><button id="logoutBtn" class="secondary hidden">Sign out</button></div></header>
 <main>
 <section id="auth" class="panel">
-<h1>Run your business with ZEVON</h1><p class="muted">Sign in or create a merchant account.</p>
+<h1>Run your business with ZEVON</h1><p class="muted">Sign in or create a merchant account.</p><p><a href="?rider=1">Register as a delivery rider</a></p>
 <div class="grid">
 <form id="loginForm"><h3>Merchant sign in</h3><label>Email</label><input id="loginEmail" type="email" required autocomplete="email"><label>Password</label><input id="loginPassword" type="password" required autocomplete="current-password"><p><button id="loginBtn">Sign in</button></p></form>
 <form id="signupForm"><h3>Create merchant account</h3><label>Email</label><input id="signupEmail" type="email" required autocomplete="email"><label>Password (minimum 6 characters)</label><input id="signupPassword" type="password" minlength="6" required autocomplete="new-password"><p><button id="signupBtn">Create account</button></p></form>
 </div><div id="authMsg" class="notice hidden"></div>
 </section>
+
+<section id="rider" class="hidden">
+<div class="panel">
+<h1>ZEVON Rider Registration</h1>
+<p class="muted">Create a rider account, then submit your details and verification documents. Only approved riders can accept deliveries.</p>
+<div id="riderAuth" class="grid">
+<form id="riderSignupForm"><h3>Create rider account</h3><label>Email</label><input id="riderEmail" type="email" required autocomplete="email"><label>Password (minimum 6 characters)</label><input id="riderPassword" type="password" minlength="6" required autocomplete="new-password"><button id="riderSignupBtn">Create rider account</button></form>
+<form id="riderLoginForm"><h3>Already registered?</h3><label>Email</label><input id="riderLoginEmail" type="email" required autocomplete="email"><label>Password</label><input id="riderLoginPassword" type="password" required autocomplete="current-password"><button id="riderLoginBtn">Sign in</button></form>
+</div>
+<div id="riderAuthMsg" class="notice hidden"></div>
+<form id="riderProfileForm" class="hidden">
+<h2>Rider application</h2>
+<div class="grid"><div><label>Full name as shown on ID</label><input id="riderFullName" maxlength="120" required></div><div><label>Phone number</label><input id="riderPhone" type="tel" placeholder="0712345678" required></div><div><label>Vehicle type</label><select id="riderVehicle" required><option value="">Choose vehicle</option><option value="motorcycle">Motorcycle</option><option value="bicycle">Bicycle</option><option value="car">Car</option></select></div><div id="vehicleRegWrap"><label>Vehicle registration number (if applicable)</label><input id="riderVehicleReg" maxlength="30"></div></div>
+<label>Profile photograph</label><input id="riderProfilePhoto" type="file" accept="image/*" required>
+<label>National ID — front</label><input id="riderIdFront" type="file" accept="image/*,.pdf" required>
+<label>National ID — back</label><input id="riderIdBack" type="file" accept="image/*,.pdf" required>
+<div id="licenseWrap"><label>Driving licence (required for motorcycle and car riders)</label><input id="riderLicense" type="file" accept="image/*,.pdf"></div>
+<p class="hint">Use clear, readable documents. Maximum 5 MB per file. Your verification documents are stored in private storage and are not publicly visible.</p>
+<div class="notice"><b>Rider responsibility agreement — version 1.0</b><p>By accepting, you agree to take reasonable care of products entrusted to you, protect them while in your custody, report incidents promptly and follow ZEVON's delivery and proof-of-delivery procedures. You may be held responsible, subject to applicable law, for loss or damage caused by your negligence, misconduct, unauthorised handling or failure to follow agreed procedures. You must protect customer information and must not falsely confirm deliveries.</p></div>
+<label style="display:flex;gap:9px;align-items:flex-start;font-weight:normal"><input id="riderTerms" type="checkbox" required style="width:auto;margin-top:2px"><span>I have read and agree to the ZEVON Rider Terms and Conditions, version 1.0.</span></label>
+<p><button id="submitRiderApplication">Submit rider application</button></p>
+</form>
+<div id="riderProfileMsg" class="notice hidden"></div>
+<p><a href="./">Return to ZEVON merchant/customer site</a></p>
+</div>
+</section>
+
 <section id="dashboard" class="hidden">
 <div class="panel"><h1>Merchant dashboard</h1><p class="muted">Manage products, storefront and customer orders.</p><div class="grid"><div class="tile"><div class="stat" id="productCount">0</div><div class="statlabel">Products</div></div><div class="tile"><div class="stat" id="orderCount">0</div><div class="statlabel">Orders</div></div><div class="tile"><div class="stat" id="commission">KSh 0</div><div class="statlabel">Estimated 5% commission on completed product sales</div></div></div><label>Public storefront link</label><div class="row mobile"><input id="storeLink" readonly><button id="copyLink">Copy link</button><button id="openStore" class="secondary">Open storefront</button></div></div>
 <div class="panel"><h2 id="formTitle">Add a product</h2><form id="productForm"><input id="productId" type="hidden"><div class="grid"><div><label>Product name</label><input id="productName" maxlength="120" required></div><div><label>Price (KSh)</label><input id="productPrice" type="number" min="0" step=".01" required></div><div><label>Stock</label><input id="productStock" type="number" min="0" step="1" value="1" required></div></div><label>Product photos (up to 5, max 5 MB each)</label><input id="productPhotos" type="file" accept="image/*" multiple><p class="hint">Choose photos from your phone gallery or camera. The first photo is the main storefront photo.</p><div id="photoManager"></div><p class="row"><button id="saveProduct">Save product</button><button id="cancelEdit" class="secondary hidden" type="button">Cancel edit</button></p></form><div id="productMsg" class="notice hidden"></div><h3>Your products</h3><div id="products" class="grid">Loading…</div></div>
@@ -36,15 +63,47 @@ const URL="https://qcubbcgyjklzjiepqshj.supabase.co";
 const KEY="sb_publishable_k60zm0LE4iJGDc_Zh9Vxuw_Ajulv0no";
 const PAYMENT_URL=URL+"/functions/v1/super-function";
 const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
-let user=null,storeId=new URLSearchParams(location.search).get("store"),products=[],orders=[],publicProducts=[],cart=[],selectedPhotoFiles=[],editingImageUrls=[];
+let user=null,riderMode=new URLSearchParams(location.search).get("rider")==="1",storeId=new URLSearchParams(location.search).get("store"),products=[],orders=[],publicProducts=[],cart=[],selectedPhotoFiles=[],editingImageUrls=[];
 const money=n=>"KSh "+Number(n||0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function msg(id,s,type=""){const e=$(id);e.textContent=s;e.className="notice"+(type?" "+type:"");e.classList.remove("hidden")}
 function hide(id){$(id).classList.add("hidden")}
 function busy(b,on,label){b.disabled=on;if(on){b.dataset.old=b.textContent;b.textContent=label||"Please wait…"}else if(b.dataset.old){b.textContent=b.dataset.old;delete b.dataset.old}}
-function show(which){["auth","dashboard","store"].forEach(id=>$(id).classList.toggle("hidden",id!==which));$("logoutBtn").classList.toggle("hidden",which!=="dashboard");$("myStoreBtn").classList.toggle("hidden",which!=="dashboard")}
+function show(which){["auth","dashboard","store","rider"].forEach(id=>$(id).classList.toggle("hidden",id!==which));$("logoutBtn").classList.toggle("hidden",which!=="dashboard");$("myStoreBtn").classList.toggle("hidden",which!=="dashboard")}
 function storeURL(id){return location.origin+location.pathname+"?store="+encodeURIComponent(id)}
-async function init(){const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;if(storeId){show("store");await loadPublic()}else if(user){show("dashboard");await loadDashboard()}else show("auth")}
+async function init(){const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;if(riderMode){show("rider");if(user)await prepareRiderForm()}else if(storeId){show("store");await loadPublic()}else if(user){show("dashboard");await loadDashboard()}else show("auth")}
+
+function prepareRiderForm(){
+  updateRiderVehicleFields();
+  $("riderAuth").classList.add("hidden");
+  $("riderProfileForm").classList.remove("hidden");
+  $("riderAuthMsg").classList.add("hidden");
+  db.from("rider_profiles").select("id,verification_status,terms_version").eq("id",user.id).maybeSingle().then(({data,error})=>{
+    if(error){msg("riderProfileMsg","Could not check rider application: "+error.message,"error");return}
+    if(data){$("riderProfileForm").classList.add("hidden");msg("riderProfileMsg",data.verification_status==="verified"?"Your rider account is verified.":"Your rider application has already been submitted and is awaiting ZEVON review.","ok")}
+  });
+}
+function updateRiderVehicleFields(){const v=$("riderVehicle").value;$("riderLicense").required=(v==="motorcycle"||v==="car");$("licenseWrap").classList.toggle("hidden",v==="bicycle");$("riderVehicleReg").required=(v==="motorcycle"||v==="car");}
+$("riderVehicle").addEventListener("change",updateRiderVehicleFields);
+$("riderSignupForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("riderSignupBtn");busy(b,true,"Creating account…");try{const {data,error}=await db.auth.signUp({email:$("riderEmail").value.trim(),password:$("riderPassword").value,options:{emailRedirectTo:location.origin+location.pathname+"?rider=1"}});if(error)throw error;if(data.session){user=data.user;prepareRiderForm()}else msg("riderAuthMsg","Rider account created. Confirm your email, then return to this page and sign in to submit your application.","ok")}catch(x){msg("riderAuthMsg",x.message||"Rider account creation failed.","error")}finally{busy(b,false)}});
+$("riderLoginForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("riderLoginBtn");busy(b,true,"Signing in…");try{const {data,error}=await db.auth.signInWithPassword({email:$("riderLoginEmail").value.trim(),password:$("riderLoginPassword").value});if(error)throw error;user=data.user;prepareRiderForm()}catch(x){msg("riderAuthMsg",x.message||"Rider sign in failed.","error")}finally{busy(b,false)}});
+async function uploadRiderFile(file,folder){if(!file)throw new Error("A required verification document is missing.");if(file.size>5*1024*1024)throw new Error(file.name+" is larger than 5 MB.");const ext=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"");const path=user.id+"/"+folder+"-"+crypto.randomUUID()+"."+ext;const {error}=await db.storage.from("rider-verification").upload(path,file,{upsert:false,contentType:file.type||undefined});if(error)throw error;return path;}
+$("riderProfileForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!user){msg("riderProfileMsg","Please sign in first.","error");return}if(!$("riderTerms").checked){msg("riderProfileMsg","You must accept the rider agreement before submitting.","error");return}
+ const v=$("riderVehicle").value;if(!v){msg("riderProfileMsg","Choose your vehicle type.","error");return}if((v==="motorcycle"||v==="car")&&!$("riderLicense").files[0]){msg("riderProfileMsg","Upload your driving licence for this vehicle type.","error");return}
+ const b=$("submitRiderApplication");busy(b,true,"Uploading documents…");let paths=[];
+ try{
+  const profile=await uploadRiderFile($("riderProfilePhoto").files[0],"profile-photo");paths.push(profile);
+  const front=await uploadRiderFile($("riderIdFront").files[0],"national-id-front");paths.push(front);
+  const back=await uploadRiderFile($("riderIdBack").files[0],"national-id-back");paths.push(back);
+  let license=null;if(v!=="bicycle"){license=await uploadRiderFile($("riderLicense").files[0],"driving-license");paths.push(license)}
+  const {error}=await db.from("rider_profiles").insert({id:user.id,full_name:$("riderFullName").value.trim(),phone:$("riderPhone").value.trim(),vehicle_type:v,vehicle_registration:$("riderVehicleReg").value.trim()||null,profile_photo_path:profile,national_id_front_path:front,national_id_back_path:back,driving_license_path:license,terms_accepted:true,terms_version:"1.0"});
+  if(error)throw error;
+  $("riderProfileForm").classList.add("hidden");msg("riderProfileMsg","Your rider application has been submitted. Your documents are private and your account is pending manual ZEVON verification. You cannot accept deliveries until approved.","ok");
+ }catch(x){msg("riderProfileMsg","Application was not submitted: "+(x.message||"Unknown error")+". If uploads succeeded, they remain private; contact ZEVON before submitting again.","error");}
+ finally{busy(b,false)}
+});
+
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();hide("authMsg");let b=$("loginBtn");busy(b,true,"Signing in…");try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;user=data.user;show("dashboard");await loadDashboard()}catch(x){msg("authMsg",x.message||"Sign in failed.","error")}finally{busy(b,false)}});
 $("signupForm").addEventListener("submit",async e=>{e.preventDefault();hide("authMsg");let b=$("signupBtn");busy(b,true,"Creating…");try{const {data,error}=await db.auth.signUp({email:$("signupEmail").value.trim(),password:$("signupPassword").value,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;if(data.session){user=data.user;show("dashboard");await loadDashboard()}else msg("authMsg","Account created. Confirm your email, then sign in.","ok")}catch(x){msg("authMsg",x.message||"Sign up failed.","error")}finally{busy(b,false)}});
 $("logoutBtn").onclick=async()=>{const {error}=await db.auth.signOut();if(error)msg("orderMsg",error.message,"error");user=null;show("auth")};
@@ -258,9 +317,8 @@ $("checkout").onsubmit=async e=>{
     msg("checkoutMsg",orderId?`Order ${orderId} may already exist. Do not submit again. Error: ${x.message||"Payment request failed."}`:(x.message||"Order could not be placed."),"error");
   }finally{busy(b,false)}
 };
-db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(!storeId&&user&&$("dashboard").classList.contains("hidden")){show("dashboard");loadDashboard().catch(e=>msg("orderMsg",e.message,"error"))}});
+db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(riderMode&&user){show("rider");prepareRiderForm()}else if(!storeId&&user&&$("dashboard").classList.contains("hidden")){show("dashboard");loadDashboard().catch(e=>msg("orderMsg",e.message,"error"))}});
 init().catch(e=>{show("auth");msg("authMsg","Could not start ZEVON: "+e.message,"error")});
 })();
 </script>
 </body></html>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                      
