@@ -1,0 +1,254 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZEVON | Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f9;color:#182238;font-family:Arial,sans-serif}
+header{background:#101827;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:23px;font-weight:bold;letter-spacing:2px}
+main{max-width:1000px;margin:24px auto;padding:0 14px}
+.panel,.application{background:white;border:1px solid #e0e5ed;border-radius:12px;padding:17px;margin-bottom:15px}
+h1{font-size:24px;margin:0 0 8px}
+h2{font-size:19px}
+h3{font-size:16px}
+.muted{color:#687386;font-size:13px}
+label{display:block;font-weight:bold;font-size:13px;margin:12px 0 5px}
+input{width:100%;padding:12px;border:1px solid #ccd4df;border-radius:8px;font-size:16px}
+button{border:0;border-radius:8px;padding:11px 15px;background:#2457d6;color:white;font-weight:bold;margin:5px 4px 5px 0}
+button:disabled{opacity:.5}
+.secondary{background:#e8edf6;color:#20365f}
+.danger{background:#b93636}
+.success{background:#177344}
+.notice{padding:12px;border-radius:8px;background:#edf3ff;color:#21458d;margin:12px 0;white-space:pre-wrap}
+.error{background:#fff0f0;color:#a32222}
+.ok{background:#eaf8ef;color:#17683c}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.doc{display:inline-block;padding:9px;background:#edf3ff;border-radius:7px;margin:5px 5px 5px 0}
+a{color:#1749aa}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#edf1f7;font-size:12px}
+hr{border:0;border-top:1px solid #e4e8ef;margin:15px 0}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">ZEVON <small style="display:block;font-size:10px;letter-spacing:1px">ADMINISTRATION</small></div>
+ <button id="logout" class="secondary hidden">Sign out</button>
+</header>
+<main>
+ <section id="login" class="panel">
+  <h1>Administrator sign in</h1>
+  <p class="muted">This area is restricted to authorised ZEVON administrators.</p>
+  <form id="loginForm">
+   <label>Administrator email</label>
+   <input id="email" type="email" required autocomplete="username">
+   <label>Password</label>
+   <input id="password" type="password" required autocomplete="current-password">
+   <p><button id="loginBtn">Sign in</button></p>
+  </form>
+ </section>
+
+ <section id="dashboard" class="hidden">
+  <div class="panel">
+   <h1>Rider applications</h1>
+   <p class="muted">Review submitted rider details and verification documents. Only authorised administrators can access this page.</p>
+   <button id="refresh" class="secondary">Refresh applications</button>
+   <div id="message" class="notice hidden"></div>
+  </div>
+  <div id="applications"></div>
+ </section>
+</main>
+
+<script>
+(()=>{
+"use strict";
+const URL="https://qcubbcgyjklzjiepqshj.supabase.co";
+const KEY="sb_publishable_k60zm0LE4iJGDc_Zh9Vxuw_Ajulv0no";
+const db=window.supabase.createClient(URL,KEY);
+const $=id=>document.getElementById(id);
+let currentUser=null;
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function message(text,type=""){
+ const el=$("message");
+ el.textContent=text;
+ el.className="notice"+(type?" "+type:"");
+ el.classList.remove("hidden");
+}
+function hideMessage(){
+ $("message").classList.add("hidden");
+}
+function showLogin(){
+ $("login").classList.remove("hidden");
+ $("dashboard").classList.add("hidden");
+ $("logout").classList.add("hidden");
+}
+function showDashboard(){
+ $("login").classList.add("hidden");
+ $("dashboard").classList.remove("hidden");
+ $("logout").classList.remove("hidden");
+}
+async function checkAdmin(){
+ const {data,error}=await db.rpc("is_platform_admin");
+ if(error)throw error;
+ if(data!==true)throw new Error("Access denied. This account is not registered as a ZEVON administrator.");
+}
+async function start(){
+ const {data,error}=await db.auth.getSession();
+ if(error)throw error;
+ currentUser=data.session?.user||null;
+ if(!currentUser){showLogin();return}
+ try{
+  await checkAdmin();
+  showDashboard();
+  await loadApplications();
+ }catch(e){
+  showLogin();
+  message(e.message,"error");
+  $("login").classList.remove("hidden");
+ }
+}
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const btn=$("loginBtn");
+ btn.disabled=true;
+ btn.textContent="Signing in…";
+ hideMessage();
+ try{
+  const {data,error}=await db.auth.signInWithPassword({
+   email:$("email").value.trim(),
+   password:$("password").value
+  });
+  if(error)throw error;
+  currentUser=data.user;
+  await checkAdmin();
+  showDashboard();
+  await loadApplications();
+ }catch(err){
+  showLogin();
+  message(err.message||"Sign in failed.","error");
+ }finally{
+  btn.disabled=false;
+  btn.textContent="Sign in";
+ }
+});
+$("logout").onclick=async()=>{
+ await db.auth.signOut();
+ currentUser=null;
+ $("applications").innerHTML="";
+ showLogin();
+};
+$("refresh").onclick=loadApplications;
+
+function documentLink(label,url){
+ if(!url)return `<span class="muted">${label}: Not supplied</span>`;
+ return `<a class="doc" href="${escapeHTML(url)}" target="_blank" rel="noopener">${label} — View document</a>`;
+}
+async function signedDocument(path,label){
+ if(!path)return documentLink(label,null);
+ const {data,error}=await db.storage.from("rider-verification").createSignedUrl(path,300);
+ if(error)return `<span class="muted">${label}: Could not load document</span>`;
+ return documentLink(label,data.signedUrl);
+}
+async function loadApplications(){
+ hideMessage();
+ $("applications").innerHTML='<div class="panel">Loading rider applications…</div>';
+ try{
+  await checkAdmin();
+  const {data,error}=await db.from("rider_profiles")
+   .select("id,full_name,phone,vehicle_type,vehicle_registration,verification_status,is_available,created_at,profile_photo_path,national_id_front_path,national_id_back_path,driving_license_path,terms_accepted,terms_version,terms_accepted_at")
+   .order("created_at",{ascending:false});
+  if(error)throw error;
+  if(!data||!data.length){
+   $("applications").innerHTML='<div class="panel">No rider applications found.</div>';
+   return;
+  }
+  const cards=await Promise.all(data.map(async rider=>{
+   const [photo,front,back,license]=await Promise.all([
+    signedDocument(rider.profile_photo_path,"Profile photo"),
+    signedDocument(rider.national_id_front_path,"National ID front"),
+    signedDocument(rider.national_id_back_path,"National ID back"),
+    signedDocument(rider.driving_license_path,"Driving licence")
+   ]);
+   const status=escapeHTML(rider.verification_status||"pending");
+   const accepted=rider.terms_accepted
+    ?`Accepted version ${escapeHTML(rider.terms_version||"unknown")} on ${escapeHTML(rider.terms_accepted_at||"date not recorded")}`
+    :"Not accepted";
+   return `<article class="application">
+    <h2>${escapeHTML(rider.full_name)}</h2>
+    <span class="status">${status}</span>
+    <p><b>Phone:</b> ${escapeHTML(rider.phone)}</p>
+    <p><b>Vehicle:</b> ${escapeHTML(rider.vehicle_type)}</p>
+    <p><b>Registration:</b> ${escapeHTML(rider.vehicle_registration||"Not supplied")}</p>
+    <p><b>Application date:</b> ${escapeHTML(rider.created_at||"Unknown")}</p>
+    <p><b>Rider terms:</b> ${accepted}</p>
+    <hr>
+    <h3>Private verification documents</h3>
+    <div>${photo}${front}${back}${license}</div>
+    <hr>
+    <p><b>Availability:</b> ${rider.is_available?"Available":"Not available"}</p>
+    <button class="success" data-approve="${escapeHTML(rider.id)}">Approve rider</button>
+    <button class="danger" data-reject="${escapeHTML(rider.id)}">Reject application</button>
+    <button class="secondary" data-available="${escapeHTML(rider.id)}" data-current="${rider.is_available?"true":"false"}">Change availability</button>
+   </article>`;
+  }));
+  $("applications").innerHTML=cards.join("");
+  $("applications").querySelectorAll("[data-approve]").forEach(b=>
+   b.onclick=()=>changeStatus(b.dataset.approve,"verified"));
+  $("applications").querySelectorAll("[data-reject]").forEach(b=>
+   b.onclick=()=>changeStatus(b.dataset.reject,"rejected"));
+  $("applications").querySelectorAll("[data-available]").forEach(b=>
+   b.onclick=()=>changeAvailability(b.dataset.available,b.dataset.current==="true"));
+ }catch(err){
+  $("applications").innerHTML="";
+  message("Could not load applications: "+err.message,"error");
+ }
+}
+async function changeStatus(id,status){
+ const action=status==="verified"?"approve":"reject";
+ if(!confirm("Are you sure you want to "+action+" this rider?"))return;
+ try{
+  await checkAdmin();
+  const {error}=await db.from("rider_profiles")
+   .update({verification_status:status,is_available:false})
+   .eq("id",id);
+  if(error)throw error;
+  message("Rider application updated: "+status,"ok");
+  await loadApplications();
+ }catch(err){message("Update failed: "+err.message,"error")}
+}
+async function changeAvailability(id,current){
+ const next=!current;
+ if(!confirm("Set this rider "+(next?"as available?":"as unavailable?")))return;
+ try{
+  await checkAdmin();
+  const {error}=await db.from("rider_profiles")
+   .update({is_available:next})
+   .eq("id",id);
+  if(error)throw error;
+  message("Rider availability updated.","ok");
+  await loadApplications();
+ }catch(err){message("Update failed: "+err.message,"error")}
+}
+db.auth.onAuthStateChange((_event,session)=>{
+ currentUser=session?.user||null;
+ if(!currentUser)showLogin();
+});
+start().catch(err=>{
+ showLogin();
+ message(err.message||"Could not start admin dashboard.","error");
+});
+})();
+</script>
+</body>
+  </html>
+  
