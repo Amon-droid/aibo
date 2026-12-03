@@ -15,7 +15,20 @@
 <h1>Run your business with ZEVON</h1><p class="muted">Sign in or create a merchant account.</p><p><a href="?rider=1">Register as a delivery rider</a></p>
 <div class="grid">
 <form id="loginForm"><h3>Merchant sign in</h3><label>Email</label><input id="loginEmail" type="email" required autocomplete="email"><label>Password</label><input id="loginPassword" type="password" required autocomplete="current-password"><p><button id="loginBtn">Sign in</button></p></form>
-<form id="signupForm"><h3>Create merchant account</h3><label>Email</label><input id="signupEmail" type="email" required autocomplete="email"><label>Password (minimum 6 characters)</label><input id="signupPassword" type="password" minlength="6" required autocomplete="new-password"><p><button id="signupBtn">Create account</button></p></form>
+<form id="signupForm"><h3>Create merchant account</h3>
+<label>Email</label><input id="signupEmail" type="email" required autocomplete="email">
+<label>Password (minimum 6 characters)</label><input id="signupPassword" type="password" minlength="6" required autocomplete="new-password">
+<h3 style="margin-top:16px">Settlement preference</h3>
+<label>How would you like to receive merchant earnings?</label><select id="signupSettlementMode"><option value="automatic">Automatic daily settlement (preference)</option><option value="manual">Manual withdrawal requests (preference)</option></select>
+<label>Preferred payout destination (optional)</label><select id="signupPayoutMethod"><option value="">Add later</option><option value="mpesa_number">M-Pesa number</option><option value="mpesa_till">M-Pesa Till</option><option value="mpesa_paybill">M-Pesa PayBill</option><option value="bank_account">Bank account (verification required)</option></select>
+<div id="signupPayoutFields" class="hidden">
+<label>Account / business name</label><input id="signupAccountName" maxlength="120" autocomplete="name">
+<div id="signupPhoneWrap" class="hidden"><label>M-Pesa phone number</label><input id="signupPhone" type="tel" placeholder="0712345678 or 254712345678"></div>
+<div id="signupShortcodeWrap" class="hidden"><label>Till / PayBill shortcode</label><input id="signupShortcode" inputmode="numeric" maxlength="20"></div>
+<div id="signupReferenceWrap" class="hidden"><label>PayBill account reference</label><input id="signupReference" maxlength="100"></div>
+<div id="signupBankWrap" class="hidden"><label>Bank name</label><input id="signupBankName" maxlength="100"><label>Branch</label><input id="signupBankBranch" maxlength="100"><label>Last four digits of account number only</label><input id="signupBankLast4" inputmode="numeric" maxlength="4" pattern="[0-9]{4}"></div>
+<p class="hint">Payout details are saved as unverified. ZEVON will not send money until the destination is independently verified. Do not enter a full bank account number.</p>
+</div><p><button id="signupBtn">Create account</button></p></form>
 </div><div id="authMsg" class="notice hidden"></div>
 </section>
 
@@ -46,7 +59,7 @@
 <label>Public storefront link</label><div class="row mobile"><input id="storeLink" readonly><button id="copyLink">Copy link</button><button id="openStore" class="secondary">Open storefront</button></div></div>
 
 <div class="tabs">
-<button class="active" data-tab="overview">Overview</button><button data-tab="productsPanel">Products & Stock</button><button data-tab="financePanel">Finance</button><button data-tab="analysisPanel">Business Analyst</button><button data-tab="remindersPanel">Reminders</button>
+<button class="active" data-tab="overview">Overview</button><button data-tab="productsPanel">Products & Stock</button><button data-tab="financePanel">Finance</button><button data-tab="analysisPanel">Business Analyst</button><button data-tab="remindersPanel">Reminders</button><button data-tab="payoutPanel">Payment & Settlements</button>
 </div>
 
 <div id="overview" class="tabPanel">
@@ -74,6 +87,25 @@
 <div id="analysisPanel" class="tabPanel hidden"><div class="panel"><h2>ZEVON Business Analyst</h2><p class="muted">Evidence-based observations from the information currently recorded in your ZEVON account.</p><div id="analysisContent">Preparing analysis…</div><button id="refreshAnalysis" class="secondary">Refresh analysis</button></div></div>
 <div id="remindersPanel" class="tabPanel hidden"><div class="panel"><h2>Business reminders</h2><form id="reminderForm"><div class="grid"><div><label>Reminder title</label><input id="reminderTitle" maxlength="150" required></div><div><label>Details</label><input id="reminderDescription" maxlength="500"></div><div><label>Due date and time</label><input id="reminderDue" type="datetime-local"></div></div><p><button id="saveReminder">Add reminder</button></p></form><div id="reminderMsg" class="notice hidden"></div><h3>Upcoming and open reminders</h3><div id="reminderRows"></div></div></div>
 
+<div id="payoutPanel" class="tabPanel hidden">
+<div class="panel"><h2>Merchant settlement preferences</h2><p class="muted">Choose how you want ZEVON to settle eligible merchant earnings. You can change this preference later.</p>
+<label>Settlement preference</label><select id="settlementMode"><option value="automatic">Automatic daily settlement</option><option value="manual">Manual withdrawal requests</option></select>
+<p class="hint">This records your preferred method only. Automated transfers and manual withdrawals are not active until ZEVON completes payout verification and connects an approved transfer service.</p>
+<button id="saveSettlementMode">Save settlement preference</button><div id="settlementMsg" class="notice hidden"></div></div>
+<div class="panel"><h2>Your payout destinations</h2><p class="muted">Every destination starts as Pending verification. A merchant cannot verify their own payout destination or trigger a transfer.</p><div id="payoutMethodsList"><p class="muted">Loading payout destinations…</p></div></div>
+<div class="panel"><h2>Add a payout destination</h2><form id="payoutMethodForm">
+<label>Destination type</label><select id="payoutMethodType" required><option value="mpesa_number">M-Pesa number</option><option value="mpesa_till">M-Pesa Till</option><option value="mpesa_paybill">M-Pesa PayBill</option><option value="bank_account">Bank account (not yet activatable)</option></select>
+<label>Account / business name</label><input id="payoutAccountName" maxlength="120" required>
+<div id="payoutPhoneWrap"><label>M-Pesa phone number</label><input id="payoutPhone" type="tel" placeholder="0712345678 or 254712345678"></div>
+<div id="payoutShortcodeWrap" class="hidden"><label>Till / PayBill shortcode</label><input id="payoutShortcode" inputmode="numeric" maxlength="20"></div>
+<div id="payoutReferenceWrap" class="hidden"><label>PayBill account reference</label><input id="payoutReference" maxlength="100"></div>
+<div id="payoutBankWrap" class="hidden"><label>Bank name</label><input id="payoutBankName" maxlength="100"><label>Branch</label><input id="payoutBankBranch" maxlength="100"><label>Last four digits of account number only</label><input id="payoutBankLast4" inputmode="numeric" maxlength="4" pattern="[0-9]{4}"></div>
+<p class="hint">Never enter a full bank account number here. Bank payout cannot be activated until secure server-side encryption and bank transfer integration are implemented.</p>
+<button id="savePayoutMethod">Save payout destination</button></form><div id="payoutMethodMsg" class="notice hidden"></div></div>
+<div class="panel"><h2>Settlement status</h2><p class="muted">No merchant payout has been sent. Your earnings ledger and transfer processing are separate from customer M-Pesa checkout.</p><div id="payoutStatusNote" class="notice">Payout processing is not active yet. Pending verification destinations cannot receive funds.</div></div>
+</div>
+
+
 <div class="panel"><h2>Customer orders</h2><p class="hint">Commission is 5% of completed orders that are marked Paid, based on product subtotal and excluding delivery.</p><div id="orderMsg" class="notice hidden"></div><div class="scroll"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Subtotal</th><th>Delivery</th><th>Payment</th><th>Status</th><th>Update</th></tr></thead><tbody id="orders"><tr><td colspan="8">Loading…</td></tr></tbody></table></div></div>
 </section>
 
@@ -95,6 +127,7 @@ const URL="https://qcubbcgyjklzjiepqshj.supabase.co";
 const KEY="sb_publishable_k60zm0LE4iJGDc_Zh9Vxuw_Ajulv0no";
 const PAYMENT_URL=URL+"/functions/v1/super-function";
 const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
+let payoutOnboardingTask=null,payoutOnboardingProcessedFor=null;
 let user=null,riderMode=new URLSearchParams(location.search).get("rider")==="1",adminMode=new URLSearchParams(location.search).get("admin")==="1",storeId=new URLSearchParams(location.search).get("store"),products=[],orders=[],publicProducts=[],cart=[],selectedPhotoFiles=[],editingImageUrls=[],expenses=[],reminders=[],movements=[];
 const money=n=>"KSh "+Number(n||0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -105,7 +138,7 @@ function busy(b,on,label){if(!b)return;b.disabled=on;if(on){b.dataset.old=b.text
 function show(which){["auth","dashboard","store","rider","admin"].forEach(id=>$(id).classList.toggle("hidden",id!==which));$("logoutBtn").classList.toggle("hidden",which!=="dashboard"&&which!=="admin");$("myStoreBtn").classList.toggle("hidden",which!=="dashboard")}
 function storeURL(id){return location.origin+location.pathname+"?store="+encodeURIComponent(id)}
 function activateTabs(){document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tabPanel").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab))}))}
-async function init(){activateTabs();$("expenseDate").value=new Date().toISOString().slice(0,10);const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;if(riderMode){show("rider");if(user)await prepareRiderForm()}else if(storeId){show("store");await loadPublic()}else if(adminMode&&user){show("admin");await loadAdmin()}else if(user){show("dashboard");await loadDashboard()}else{show("auth");if(adminMode){$("signupForm").classList.add("hidden");$("auth").querySelector(".muted").textContent="Administrator sign in only."}}}
+async function init(){activateTabs();toggleSignupPayoutFields();togglePayoutFields();$("expenseDate").value=new Date().toISOString().slice(0,10);const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;if(riderMode){show("rider");if(user)await prepareRiderForm()}else if(storeId){show("store");await loadPublic()}else if(adminMode&&user){show("admin");await loadAdmin()}else if(user){show("dashboard");await loadDashboard()}else{show("auth");if(adminMode){$("signupForm").classList.add("hidden");$("auth").querySelector(".muted").textContent="Administrator sign in only."}}}
 function prepareRiderForm(){ updateRiderVehicleFields(); $("riderAuth").classList.add("hidden");$("riderProfileForm").classList.remove("hidden");db.from("rider_profiles").select("id,verification_status,terms_version").eq("id",user.id).maybeSingle().then(({data,error})=>{if(error){msg("riderProfileMsg","Could not check rider application: "+error.message,"error");return}if(data){$("riderProfileForm").classList.add("hidden");msg("riderProfileMsg",data.verification_status==="verified"?"Your rider account is verified.":"Your rider application has already been submitted and is awaiting review.","ok")}})}
 function updateRiderVehicleFields(){const v=$("riderVehicle").value;$("riderLicense").required=(v==="motorcycle"||v==="car");$("licenseWrap").classList.toggle("hidden",v==="bicycle");$("riderVehicleReg").required=(v==="motorcycle"||v==="car")}
 $("riderVehicle").addEventListener("change",updateRiderVehicleFields);
@@ -115,7 +148,7 @@ $("riderLoginForm").addEventListener("submit",async e=>{e.preventDefault();const
 async function uploadRiderFile(file,folder){if(!file)throw new Error("A required verification document is missing.");if(file.size>5*1024*1024)throw new Error(file.name+" is larger than 5 MB.");const ext=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"");const path=user.id+"/"+folder+"-"+crypto.randomUUID()+"."+ext;const {error}=await db.storage.from("rider-verification").upload(path,file,{upsert:false,contentType:file.type||undefined});if(error)throw error;return path}
 $("riderProfileForm").addEventListener("submit",async e=>{e.preventDefault();if(!user){msg("riderProfileMsg","Please sign in first.","error");return}if(!$("riderTerms").checked){msg("riderProfileMsg","You must accept the rider agreement before submitting.","error");return}const v=$("riderVehicle").value;if(!v){msg("riderProfileMsg","Choose your vehicle type.","error");return}if(v!=="bicycle"&&!$("riderLicense").files[0]){msg("riderProfileMsg","Upload your driving licence.","error");return}const b=$("submitRiderApplication");busy(b,true,"Uploading documents…");try{const profile=await uploadRiderFile($("riderProfilePhoto").files[0],"profile-photo"),front=await uploadRiderFile($("riderIdFront").files[0],"national-id-front"),back=await uploadRiderFile($("riderIdBack").files[0],"national-id-back");let license=null;if(v!=="bicycle")license=await uploadRiderFile($("riderLicense").files[0],"driving-license");const {error}=await db.from("rider_profiles").insert({id:user.id,full_name:$("riderFullName").value.trim(),phone:$("riderPhone").value.trim(),vehicle_type:v,vehicle_registration:$("riderVehicleReg").value.trim()||null,profile_photo_path:profile,national_id_front_path:front,national_id_back_path:back,driving_license_path:license,terms_accepted:true,terms_version:"1.0"});if(error)throw error;$("riderProfileForm").classList.add("hidden");msg("riderProfileMsg","Your rider application has been submitted and is pending verification.","ok")}catch(x){msg("riderProfileMsg","Application was not submitted: "+(x.message||"Unknown error"),"error")}finally{busy(b,false)}});
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();hide("authMsg");const b=$("loginBtn");busy(b,true,"Signing in…");try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;user=data.user;show("dashboard");await loadDashboard()}catch(x){msg("authMsg",x.message||"Sign in failed.","error")}finally{busy(b,false)}});
-$("signupForm").addEventListener("submit",async e=>{e.preventDefault();hide("authMsg");const b=$("signupBtn");busy(b,true,"Creating…");try{const {data,error}=await db.auth.signUp({email:$("signupEmail").value.trim(),password:$("signupPassword").value,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;if(data.session){user=data.user;show("dashboard");await loadDashboard()}else msg("authMsg","Account created. Confirm your email, then sign in.","ok")}catch(x){msg("authMsg",x.message||"Sign up failed.","error")}finally{busy(b,false)}});
+$("signupForm").addEventListener("submit",async e=>{e.preventDefault();hide("authMsg");const b=$("signupBtn");busy(b,true,"Creating…");try{const method=selectedSignupPayout();if(method)validatePayoutInput(method);const onboarding={settlement_mode:$("signupSettlementMode").value,method};const {data,error}=await db.auth.signUp({email:$("signupEmail").value.trim(),password:$("signupPassword").value,options:{emailRedirectTo:location.origin+location.pathname,data:{zevon_payout_onboarding:onboarding}}});if(error)throw error;if(data.session){user=data.user;show("dashboard");await loadDashboard()}else msg("authMsg","Account created. Confirm your email, then sign in. Your settlement preference and any payout destination entered here will be saved as unverified after sign-in.","ok")}catch(x){msg("authMsg",x.message||"Sign up failed.","error")}finally{busy(b,false)}});
 $("logoutBtn").onclick=async()=>{const {error}=await db.auth.signOut();if(error){msg("orderMsg",error.message,"error");return}user=null;show("auth")};
 $("myStoreBtn").onclick=()=>location.href=storeURL(user.id);
 $("copyLink").onclick=async()=>{try{await navigator.clipboard.writeText($("storeLink").value);msg("productMsg","Storefront link copied.","ok")}catch(e){$("storeLink").select();msg("productMsg","Select and copy the link.","")}};
@@ -128,7 +161,77 @@ $("productPhotos").addEventListener("change",e=>{const valid=[];for(const f of A
 async function removeExistingPhoto(index){const url=editingImageUrls[index];if(!url)return;const next=editingImageUrls.filter((_,i)=>i!==index),id=$("productId").value;if(!id){editingImageUrls=next;renderPhotoManager();return}const {error}=await db.from("products").update({image_urls:next}).eq("id",id).eq("user_id",user.id);if(error){msg("productMsg","Could not remove photo: "+error.message,"error");return}editingImageUrls=next;const path=imagePathFromUrl(url);if(path)await db.storage.from("product-images").remove([path]);renderPhotoManager();await loadProducts()}
 async function uploadSelectedPhotos(productId){if(!selectedPhotoFiles.length)return editingImageUrls.slice();const paths=[],urls=[];for(const file of selectedPhotoFiles){const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg",path=`${user.id}/${productId}/${crypto.randomUUID()}.${ext}`;const {error}=await db.storage.from("product-images").upload(path,file,{contentType:file.type,upsert:false,cacheControl:"3600"});if(error){if(paths.length)await db.storage.from("product-images").remove(paths);throw new Error("Photo upload failed: "+error.message)}paths.push(path);urls.push(db.storage.from("product-images").getPublicUrl(path).data.publicUrl)}const all=[...editingImageUrls,...urls],{error}=await db.from("products").update({image_urls:all}).eq("id",productId).eq("user_id",user.id);if(error){await db.storage.from("product-images").remove(paths);throw new Error("Photos uploaded, but saving their links failed: "+error.message)}editingImageUrls=all;selectedPhotoFiles=[];return all}
 
-async function loadDashboard(){ $("storeLink").value=storeURL(user.id);await Promise.all([loadProducts(),loadOrders(),loadExpenses(),loadReminders()]);await loadStockHistory();renderBusinessSummary()}
+function selectedSignupPayout(){
+ const type=$("signupPayoutMethod").value;if(!type)return null;
+ const base={method_type:type,account_name:$("signupAccountName").value.trim()};
+ if(type==="mpesa_number")base.phone_number=$("signupPhone").value.trim();
+ if(type==="mpesa_till"||type==="mpesa_paybill")base.business_shortcode=$("signupShortcode").value.trim();
+ if(type==="mpesa_paybill")base.account_reference=$("signupReference").value.trim();
+ if(type==="bank_account"){base.bank_name=$("signupBankName").value.trim();base.bank_branch=$("signupBankBranch").value.trim();base.bank_account_last4=$("signupBankLast4").value.trim()}
+ return base;
+}
+function toggleSignupPayoutFields(){
+ const t=$("signupPayoutMethod").value;$("signupPayoutFields").classList.toggle("hidden",!t);
+ ["signupPhoneWrap","signupShortcodeWrap","signupReferenceWrap","signupBankWrap"].forEach(id=>$(id).classList.add("hidden"));
+ if(t==="mpesa_number")$("signupPhoneWrap").classList.remove("hidden");
+ if(t==="mpesa_till"||t==="mpesa_paybill")$("signupShortcodeWrap").classList.remove("hidden");
+ if(t==="mpesa_paybill")$("signupReferenceWrap").classList.remove("hidden");
+ if(t==="bank_account")$("signupBankWrap").classList.remove("hidden");
+}
+function togglePayoutFields(){
+ const t=$("payoutMethodType").value;
+ ["payoutPhoneWrap","payoutShortcodeWrap","payoutReferenceWrap","payoutBankWrap"].forEach(id=>$(id).classList.add("hidden"));
+ if(t==="mpesa_number")$("payoutPhoneWrap").classList.remove("hidden");
+ if(t==="mpesa_till"||t==="mpesa_paybill")$("payoutShortcodeWrap").classList.remove("hidden");
+ if(t==="mpesa_paybill")$("payoutReferenceWrap").classList.remove("hidden");
+ if(t==="bank_account")$("payoutBankWrap").classList.remove("hidden");
+}
+function validatePayoutInput(x){
+ if(!x.account_name)throw new Error("Enter the account or business name.");
+ if(x.method_type==="mpesa_number"&&!/^(?:0[17]\d{8}|254[17]\d{8})$/.test(x.phone_number||""))throw new Error("Enter a valid Kenyan M-Pesa number.");
+ if((x.method_type==="mpesa_till"||x.method_type==="mpesa_paybill")&&!/^\d{5,20}$/.test(x.business_shortcode||""))throw new Error("Enter a valid Till or PayBill shortcode (5–20 digits).");
+ if(x.method_type==="mpesa_paybill"&&!x.account_reference)throw new Error("Enter the PayBill account reference.");
+ if(x.method_type==="bank_account"&&(!x.bank_name||!x.bank_branch||!/^\d{4}$/.test(x.bank_account_last4||"")))throw new Error("Enter bank, branch and exactly the last four account digits.");
+}
+async function saveUnverifiedPayoutMethod(method){
+ validatePayoutInput(method);
+ const row={merchant_id:user.id,method_type:method.method_type,label:({mpesa_number:"M-Pesa number",mpesa_till:"M-Pesa Till",mpesa_paybill:"M-Pesa PayBill",bank_account:"Bank account"})[method.method_type],account_name:method.account_name,is_verified:false,is_active:true,is_default:false};
+ ["phone_number","business_shortcode","account_reference","bank_name","bank_branch","bank_account_last4"].forEach(k=>{if(method[k])row[k]=method[k]});
+ const {error}=await db.from("merchant_payout_methods").insert(row);if(error)throw error;
+}
+async function saveSettlementPreference(mode){
+ const {data,error}=await db.from("merchant_settlement_preferences").select("merchant_id").eq("merchant_id",user.id).maybeSingle();if(error)throw error;
+ if(data){const r=await db.from("merchant_settlement_preferences").update({settlement_mode:mode,settlement_frequency:"daily"}).eq("merchant_id",user.id);if(r.error)throw r.error}
+ else{const r=await db.from("merchant_settlement_preferences").insert({merchant_id:user.id,settlement_mode:mode,settlement_frequency:"daily",default_payout_method_id:null});if(r.error)throw r.error}
+}
+async function processPendingPayoutOnboarding(account){
+ const meta=account?.user_metadata||{},pending=meta.zevon_payout_onboarding;if(!pending||payoutOnboardingProcessedFor===user.id)return;
+ if(payoutOnboardingTask)return payoutOnboardingTask;
+ payoutOnboardingTask=(async()=>{try{
+  await saveSettlementPreference(pending.settlement_mode==="manual"?"manual":"automatic");
+  if(pending.method){const {data,error}=await db.from("merchant_payout_methods").select("id").eq("merchant_id",user.id).limit(1);if(error)throw error;if(!data?.length)await saveUnverifiedPayoutMethod(pending.method)}
+  const updated={...meta};delete updated.zevon_payout_onboarding;const {error:updateError}=await db.auth.updateUser({data:updated});if(updateError)throw updateError;
+  payoutOnboardingProcessedFor=user.id;
+ }catch(e){console.warn("Payout onboarding remains pending:",e.message);msg("settlementMsg","Your account was created, but payout setup could not be saved yet: "+e.message+" You can finish it in Payment & Settlements.","error")}finally{payoutOnboardingTask=null}})();
+ return payoutOnboardingTask;
+}
+async function loadPayoutSettings(){
+ const [{data:pref,error:prefErr},{data:methods,error:methodErr}]=await Promise.all([
+  db.from("merchant_settlement_preferences").select("settlement_mode,settlement_frequency,default_payout_method_id").eq("merchant_id",user.id).maybeSingle(),
+  db.from("merchant_payout_methods").select("id,method_type,label,account_name,phone_number,business_shortcode,account_reference,bank_name,bank_branch,bank_account_last4,is_verified,is_active,is_default,created_at").eq("merchant_id",user.id).order("created_at",{ascending:false})
+ ]);
+ if(prefErr)throw prefErr;if(methodErr)throw methodErr;
+ $("settlementMode").value=pref?.settlement_mode||"automatic";
+ const rows=methods||[];
+ $("payoutMethodsList").innerHTML=rows.length?rows.map(m=>{const detail=m.method_type==="mpesa_number"?m.phone_number:m.method_type==="mpesa_till"?"Till "+m.business_shortcode:m.method_type==="mpesa_paybill"?"PayBill "+m.business_shortcode+" · Ref "+(m.account_reference||"—"):((m.bank_name||"Bank")+" · "+(m.bank_branch||"Branch")+" · ****"+(m.bank_account_last4||"????"));return `<div class="recommendation"><b>${esc(m.label||m.method_type)}</b> — ${esc(m.account_name||"")}<div>${esc(detail)}</div><div class="muted">${m.is_verified?"Verified":"Pending verification"} · ${m.is_active?"Active":"Inactive"}${m.is_default?" · Default":""}</div></div>`}).join(""):'<p class="muted">No payout destinations added yet. Add one below.</p>';
+ $("payoutStatusNote").textContent=rows.some(m=>m.is_verified&&m.is_active)?"A verified payout destination is on file. Actual transfers remain unavailable until ZEVON activates the approved payout processor.":"Payout processing is not active yet. Pending verification destinations cannot receive funds.";
+}
+$("signupPayoutMethod").addEventListener("change",toggleSignupPayoutFields);
+$("payoutMethodType").addEventListener("change",togglePayoutFields);
+$("saveSettlementMode").onclick=async()=>{const b=$("saveSettlementMode");busy(b,true,"Saving…");try{await saveSettlementPreference($("settlementMode").value);msg("settlementMsg","Settlement preference saved. Transfers are not active yet.","ok")}catch(e){msg("settlementMsg","Could not save preference: "+e.message,"error")}finally{busy(b,false)}};
+$("payoutMethodForm").onsubmit=async e=>{e.preventDefault();const t=$("payoutMethodType").value,method={method_type:t,account_name:$("payoutAccountName").value.trim()};if(t==="mpesa_number")method.phone_number=$("payoutPhone").value.trim();if(t==="mpesa_till"||t==="mpesa_paybill")method.business_shortcode=$("payoutShortcode").value.trim();if(t==="mpesa_paybill")method.account_reference=$("payoutReference").value.trim();if(t==="bank_account"){method.bank_name=$("payoutBankName").value.trim();method.bank_branch=$("payoutBankBranch").value.trim();method.bank_account_last4=$("payoutBankLast4").value.trim()}const b=$("savePayoutMethod");busy(b,true,"Saving…");try{await saveUnverifiedPayoutMethod(method);$("payoutMethodForm").reset();togglePayoutFields();msg("payoutMethodMsg","Payout destination saved as Pending verification. It cannot receive money yet.","ok");await loadPayoutSettings()}catch(x){msg("payoutMethodMsg","Could not save payout destination: "+x.message,"error")}finally{busy(b,false)}};
+
+async function loadDashboard(){ $("storeLink").value=storeURL(user.id);await processPendingPayoutOnboarding(user);await Promise.all([loadProducts(),loadOrders(),loadExpenses(),loadReminders(),loadPayoutSettings()]);await loadStockHistory();renderBusinessSummary()}
 async function loadProducts(){const {data,error}=await db.from("products").select("id,user_id,name,price,purchase_cost,stock,low_stock_threshold,image_urls,created_at").eq("user_id",user.id).order("created_at",{ascending:false});if(error){$("products").textContent="Could not load products: "+error.message;msg("productMsg","Product data could not be loaded: "+error.message,"error");return}products=data||[];$("productCount").textContent=products.length;renderProducts();renderStockAlerts();renderBusinessSummary()}
 function renderProducts(){if(!products.length){$("products").innerHTML='<p class="muted">No products yet. Add your first product above.</p>';return}const root=$("products");root.innerHTML=products.map(p=>{const low=Number(p.stock||0)<=Number(p.low_stock_threshold??5);return `<article class="product">${p.image_urls?.[0]?`<img class="product-photo" src="${esc(p.image_urls[0])}" alt="${esc(p.name)}" data-view-image="${esc(p.image_urls[0])}">`:``}<b>${esc(p.name)}</b><div class="price">${money(p.price)}</div><div class="muted">Purchase cost: ${p.purchase_cost==null?"Not recorded":money(p.purchase_cost)}</div><div class="${low?"low":"muted"}">Stock: ${Number(p.stock||0)} · Alert at ${Number(p.low_stock_threshold??5)}</div><div class="row" style="margin-top:9px"><button class="secondary" data-edit="${esc(p.id)}">Edit</button><button class="danger" data-del="${esc(p.id)}">Delete</button></div></article>`}).join("");root.querySelectorAll("[data-view-image]").forEach(img=>img.onclick=()=>showLargeImage(img.dataset.viewImage));root.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editProduct(b.dataset.edit));root.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>deleteProduct(b.dataset.del))}
 function renderStockAlerts(){const low=products.filter(p=>Number(p.stock||0)<=Number(p.low_stock_threshold??5));$("lowStockCount").textContent=low.length;$("stockAlerts").innerHTML=low.length?low.map(p=>`<tr><td>${esc(p.name)}</td><td>${Number(p.stock||0)}</td><td>${Number(p.low_stock_threshold??5)}</td><td class="low">${Number(p.stock||0)===0?"OUT OF STOCK":"LOW STOCK"}</td></tr>`).join(""):'<tr><td colspan="4">No products currently below their alert threshold.</td></tr>';$("overviewStock").innerHTML=low.length?low.slice(0,6).map(p=>`<div class="recommendation"><b>${esc(p.name)}</b>: ${Number(p.stock||0)} left (alert at ${Number(p.low_stock_threshold??5)})</div>`).join(""):"No low-stock products right now."}
