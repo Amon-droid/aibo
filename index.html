@@ -9,8 +9,10 @@
 .pool-player-row{display:flex;flex-direction:row;flex-wrap:wrap;gap:9px;align-items:stretch}
 .pool-player-chip{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 1 190px;min-width:145px;border:1px solid #dce3ee;border-radius:10px;padding:9px 11px;background:#f9fbff}
 .pool-player-chip button{padding:7px 10px;font-size:12px;white-space:nowrap}
-.pool-roster{display:flex;flex-direction:row;flex-wrap:wrap;gap:10px;align-items:stretch}
-.pool-roster .product{flex:0 1 190px;min-width:145px}
+.pool-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;align-items:stretch;width:100%}
+.pool-roster .product{min-width:0;width:100%;display:flex;flex-direction:column;align-items:flex-start}
+.pool-roster .product button{width:100%;white-space:normal}
+@media(max-width:560px){.pool-roster{grid-template-columns:repeat(2,minmax(0,1fr))}.pool-roster .product{padding:10px}.pool-roster .product button{font-size:12px;padding:9px 7px}}
 .tabs button[data-tab="poolPanel"]{background:#173eaa;color:white}
 #poolGameAddSelect{min-width:0}
 </style>  
@@ -156,7 +158,7 @@
     <h3>Players</h3>
     <form id="poolPlayerForm" class="row mobile">
       <input id="poolPlayerName" maxlength="80" placeholder="Enter player name" required>
-      <button type="submit">Add player</button>
+      <button type="submit">Add to session</button>
     </form>
     <div id="poolPlayers" class="pool-roster"><p class="muted">Start a session to add players.</p></div>
   </div>
@@ -165,9 +167,9 @@
     <h3>Record a game</h3>
     <form id="poolGameForm">
       <label>Players in this game</label>
-      <p class="hint">All active session players are included by default. Use Remove or Add player to adjust this game only.</p>
+      <p class="hint">All session players are included by default. Use the controls below only when you want to change who participates in this game.</p>
       <div id="poolGameParticipants" class="pool-player-row"><p class="muted">Add players first.</p></div>
-      <div class="row mobile" style="margin-top:8px"><select id="poolGameAddSelect"><option value="">Choose player to add</option></select><button type="button" class="secondary" id="poolGameAddButton">Add player</button></div>
+      <div style="margin-top:10px"><label for="poolGameAddSelect">Add an existing player to this game only</label><div class="row mobile"><select id="poolGameAddSelect"><option value="">Choose session player</option></select><button type="button" class="secondary" id="poolGameAddButton">Include in this game</button></div></div>
       <div class="grid">
         <div><label>Winner</label><select id="poolGameWinner" required><option value="">Choose winner</option></select></div>
         <div><label>Opener (optional)</label><select id="poolGameOpener"><option value="">Choose opener</option></select></div>
@@ -302,7 +304,7 @@ function poolRender(){
   const outGame=s?s.players.filter(p=>!poolGamePlayerIds.includes(p.id)):[];
   $("poolGameParticipants").innerHTML=inGame.length?inGame.map(p=>`<div class="pool-player-chip"><b>${esc(p.name)}</b><button type="button" class="danger" data-game-remove="${esc(p.id)}">Remove</button></div>`).join(""):'<p class="muted">No players selected. Add players below.</p>';
   $("poolGameParticipants").querySelectorAll("[data-game-remove]").forEach(b=>b.onclick=()=>{poolGamePlayerIds=poolGamePlayerIds.filter(id=>id!==b.dataset.gameRemove);poolRender()});
-  $("poolGameAddSelect").innerHTML='<option value="">Choose player to add</option>'+outGame.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+  $("poolGameAddSelect").innerHTML='<option value="">Choose session player</option>'+outGame.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
   $("poolGameAddButton").disabled=!s||s.status!=="open"||!outGame.length;
   $("poolBalanceRows").innerHTML=s&&s.players.length?s.players.map(p=>{
     const games=s.games.filter(g=>g.participants.includes(p.id));
