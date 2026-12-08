@@ -194,6 +194,13 @@
     <div class="scroll"><table><thead><tr><th>Date</th><th>Player</th><th>Amount</th><th>Method</th><th>Status</th><th>Reference</th></tr></thead><tbody id="poolPaymentRows"><tr><td colspan="6">No payments recorded.</td></tr></tbody></table></div>
   </div>
   <div class="panel">
+    <h3>Pool Manager backup & restore</h3>
+    <p class="muted">Protect your session history by exporting a backup. Restore only a backup you trust. Backups contain player names, game records and payment references; keep the file private.</p>
+    <div class="row mobile"><button type="button" id="poolExportBackup">Download Pool Manager backup</button><label class="secondary" style="display:inline-flex;align-items:center;padding:10px 14px;border-radius:8px;border:1px solid #ccd3df;cursor:pointer">Restore backup<input type="file" id="poolImportBackup" accept="application/json,.json" style="display:none"></label></div>
+    <div id="poolBackupMsg" class="notice hidden"></div>
+    <p class="hint">Pool Manager data is currently stored in this browser and device, not synchronised to Supabase or other devices. Export backups regularly before changing devices or clearing browser data.</p>
+  </div>
+  <div class="panel">
     <h3>Session history</h3>
     <div id="poolSessionHistory" class="muted">No previous sessions.</div>
   </div>
@@ -290,6 +297,34 @@ function poolUpdateCalculation(){
 }
 function setupPoolManager(){
   poolLoad();
+  // Portable, versioned backup for this browser-local Pool Manager.
+  $("poolExportBackup").addEventListener("click",()=>{
+    try{
+      const payload={app:"ZEVON Pool Manager",version:1,exportedAt:new Date().toISOString(),owner:user?.id||"signed-out",data:poolState};
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+      const url=URL.createObjectURL(blob),a=document.createElement("a");
+      a.href=url;a.download="zevon-pool-manager-backup-"+new Date().toISOString().slice(0,10)+".json";
+      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      msg("poolBackupMsg","Backup downloaded. Store it somewhere private and safe.","ok");
+    }catch(err){msg("poolBackupMsg","Backup could not be created: "+err.message,"error")}
+  });
+  $("poolImportBackup").addEventListener("change",async e=>{
+    const file=e.target.files?.[0];if(!file)return;
+    try{
+      if(file.size>10*1024*1024)throw new Error("Backup file is too large (maximum 10 MB).");
+      const parsed=JSON.parse(await file.text());
+      const data=parsed?.app==="ZEVON Pool Manager"?parsed.data:parsed;
+      if(!data||!Array.isArray(data.sessions))throw new Error("This file is not a valid Pool Manager backup.");
+      for(const session of data.sessions){
+        if(!session||typeof session.id!=="string"||typeof session.name!=="string"||!Array.isArray(session.players)||!Array.isArray(session.games)||!Array.isArray(session.payments)||!session.settings)throw new Error("Backup structure is incomplete. Nothing was changed.");
+        if(![session.settings.contribution,session.settings.openingCost,session.settings.chalkDeduction].every(v=>Number.isFinite(Number(v))&&Number(v)>=0))throw new Error("Backup contains invalid session settings. Nothing was changed.");
+      }
+      if(!confirm("Restore this Pool Manager backup? It will replace the Pool Manager records currently stored in this browser for this signed-in account. Download a backup of the current data first if you may need it."))return;
+      poolState={sessions:data.sessions,activeSessionId:data.activeSessionId||data.sessions.at(-1)?.id||null};
+      if(poolState.activeSessionId&&!poolState.sessions.some(s=>s.id===poolState.activeSessionId))poolState.activeSessionId=poolState.sessions.at(-1)?.id||null;
+      poolSave();poolRender();msg("poolBackupMsg","Backup restored successfully in this browser. Check the session and payment history.","ok");
+    }catch(err){msg("poolBackupMsg","Restore failed: "+err.message,"error")}finally{e.target.value=""}
+  });
   $("poolNewSessionForm").addEventListener("submit",e=>{
     e.preventDefault();
     const settings={contribution:Number($("poolContribution").value),openingCost:Number($("poolOpeningCost").value),chalkDeduction:Number($("poolChalkDeduction").value),chalkName:$("poolChalkName").value.trim()};
