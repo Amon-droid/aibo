@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZEVON Pool Manager</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{font-family:Arial,sans-serif;color:#172033;background:#f4f6fa}*{box-sizing:border-box}body{margin:0}
+header{background:#101827;color:#fff;padding:14px 5%;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header b{letter-spacing:2px}header a{color:#b9c5d8;font-size:13px}
+main{max-width:760px;margin:14px auto;padding:0 12px}
+.panel{background:#fff;border:1px solid #e1e6ee;border-radius:13px;padding:14px;margin-bottom:12px}
+h1{font-size:21px;margin:0 0 8px}h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:0 0 6px}
+.muted{color:#687386;font-size:13px}
+label{display:block;font-size:12px;font-weight:bold;margin:8px 0 4px}
+input,select{width:100%;padding:11px;border:1px solid #ccd4df;border-radius:8px;font:inherit;background:#fff}
+button{border:0;border-radius:8px;padding:11px 13px;background:#2457d6;color:#fff;font-weight:bold;cursor:pointer;margin:3px 3px 3px 0}
+button:disabled{opacity:.5}.s{background:#e9eef8;color:#20365f}.d{background:#b93636}.g{background:#17803c}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:6px}
+.tile{background:#f5f7fc;border-radius:10px;padding:10px;font-size:13px}.tile b{display:block;font-size:18px}
+.card{border:1px solid #e1e6ee;border-radius:10px;padding:10px;margin:8px 0}
+.chip{display:inline-block;border-radius:20px;padding:2px 9px;font-size:12px;background:#edf1f7;margin-right:4px}
+.chip.ok{background:#eaf8ef;color:#17683c}.chip.warn{background:#fff4dd;color:#8a5a00}
+.notice{padding:11px;border-radius:8px;margin:8px 0}.notice.ok{background:#eaf8ef;color:#17683c}.notice.error{background:#fff0f0;color:#a32222}
+.row{display:flex;gap:6px;align-items:end;flex-wrap:wrap}.row>div{flex:1;min-width:90px}
+#note{position:sticky;top:0;z-index:5}
+</style></head><body>
+<header><b>ZEVON · POOL MANAGER</b><span><a href="./">ZEVON home</a> · <a href="#" id="addMerchant">Add merchant tools</a></span></header>
+<main><div id="note" class="notice" hidden></div><div id="sync" class="notice" style="background:#fff4dd;color:#8a5a00" hidden></div><div id="app">Loading…</div></main>
+<script>
+(()=>{"use strict";
+const URL_="https://qcubbcgyjklzjiepqshj.supabase.co",KEY="sb_publishable_k60zm0LE4iJGDc_Zh9Vxuw_Ajulv0no";
+const db=window.supabase.createClient(URL_,KEY),$=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kes=n=>"KSh "+Number(n||0).toLocaleString("en-KE");
+const uid=()=>crypto.randomUUID();
+const OPEN=["collecting","in_play","result_reported"],LBL={collecting:"Collecting contributions",in_play:"In play",result_reported:"Result recorded"};
+const S={user:null,sessions:[],sid:null,players:[],sp:[],credit:{},game:null,sum:null,dash:{},set:{c:100,o:20,k:10},hist:[],pay:null,po:null,led:[],busy:false};
+const q=async p=>{const {data,error}=await p;if(error)throw error;return data};
+const QK="pool_queue",QUEUEABLE=["pool_record_payment","pool_use_credit"];
+const getQ=()=>{try{return JSON.parse(localStorage.getItem(QK)||"[]")}catch(_){return[]}};
+const setQ=a=>{try{localStorage.setItem(QK,JSON.stringify(a))}catch(_){}};
+const isNet=e=>!navigator.onLine||/failed to fetch|networkerror|load failed|network request failed/i.test(String((e&&e.message)||e));
+async function send(n,a){const {data,error}=await db.rpc(n,a);if(error)throw error;return data}
+async function rpc(n,a){a=a||{};try{return await send(n,a)}catch(e){if(QUEUEABLE.includes(n)&&a.p_request_id&&isNet(e)){const l=getQ();l.push({n,a});setQ(l);banner();return{status:"queued"}}throw e}}
+function banner(){const k=getQ().length,e=$("sync");e.hidden=!k;e.textContent=k?`${k} payment${k>1?"s":""} saved on this phone, waiting for signal. Amounts on screen update after they are sent. Do not clear your browser data.`:""}
+async function flush(){
+ if(S.busy||flush.on||!getQ().length)return;flush.on=1;const l=getQ();let sent=0;const bad=[];
+ try{while(l.length){try{await send(l[0].n,l[0].a);l.shift();sent++}catch(e){if(isNet(e))break;bad.push(e.message||String(e));l.shift()}}}finally{setQ(l);flush.on=0}
+ banner();
+ if(sent||bad.length){try{await refresh()}catch(_){}}
+ if(bad.length)note("A saved payment was refused: "+bad[0]+" Enter it again if it is still needed.",0);else if(sent)note(sent+" saved payment"+(sent>1?"s":"")+" sent",1)}
+addEventListener("online",flush);setInterval(flush,20000);banner();
+const whole=(v,l)=>{const n=Number(v);if(v===""||!Number.isInteger(n)||n<0)throw new Error(l+" must be a whole number of shillings");return n};
+const nm=id=>(S.players.find(p=>p.id===id)||{}).name||"?";
+const btn=(a,v,t,c)=>`<button type="button" class="${c||""}" data-a="${a}" data-v="${esc(v)}">${t}</button>`;
+function note(t,ok){const e=$("note");e.textContent=t;e.className="notice "+(ok?"ok":"error");e.hidden=false;clearTimeout(note.t);note.t=setTimeout(()=>e.hidden=true,9000);scrollTo(0,0)}
+async function act(fn,ok){if(S.busy)return;S.busy=true;try{const r=await fn();if(r&&r.status==="queued"){S.pay=null;render();note("No signal. Saved on this phone; it will be sent automatically.",1);return}await refresh();if(ok)note(typeof ok==="function"?ok(r):ok,1)}catch(e){note(e.message||String(e),0);try{await refresh()}catch(_){}}finally{S.busy=false}}
+async function refresh(){
+ S.sessions=await q(db.from("pool_sessions").select("id,name,status,created_at").order("created_at",{ascending:false}));
+ S.players=await q(db.from("pool_players").select("id,name,phone"));
+ S.credit={};(await rpc("pool_player_balances")).forEach(r=>S.credit[r.player_id]=Number(r.credit));
+ const st=await q(db.from("pool_settings").select("default_contribution,default_opening_fee,default_chalk_deduction").maybeSingle());
+ if(st)S.set={c:st.default_contribution,o:st.default_opening_fee,k:st.default_chalk_deduction};
+ S.dash=await rpc("pool_dashboard",{p_session:S.sid});
+ S.led=await q(db.from("pool_ledger").select("id,txn_id,txn_type,entry_type,amount,player_id,reverses_entry_id,created_at").in("txn_type",["payment","credit_use","payout","reversal"]).order("id",{ascending:false}).limit(60));
+ S.sp=[];S.hist=[];S.game=null;S.sum=null;
+ if(S.sid){
+  S.sp=(await q(db.from("pool_session_players").select("player_id").eq("session_id",S.sid).is("left_at",null))).map(r=>r.player_id);
+  S.hist=await q(db.from("pool_games").select("id,game_no,status,winner_payout").eq("session_id",S.sid).order("game_no",{ascending:false}));
+  S.game=S.hist.find(g=>OPEN.includes(g.status))||null;
+  if(S.game)S.sum=await rpc("pool_game_summary",{p_game:S.game.id});
+ }
+ render();
+}
+function render(){
+ if(!S.user){$("app").innerHTML='<div class="panel"><h1>Sign in first</h1><p class="muted">Open ZEVON, sign in, then come back to Pool Manager.</p><a href="./"><button>Go to ZEVON</button></a></div>';return}
+ $("app").innerHTML=(S.sid?sessionView():homeView())+moneyView();
+}
+function homeView(){const d=S.dash,c=S.set;
+ return `<div class="panel"><h1>Pool Manager</h1><div class="grid">
+ <div class="tile">Cash in hand<b>${kes(d.cash_in_hand)}</b></div>
+ <div class="tile">M-Pesa in hand<b>${kes(d.mpesa_in_hand)}</b></div>
+ <div class="tile">Credit owed to players<b>${kes(d.owed_to_players_credit)}</b></div>
+ <div class="tile">Owed to table owner<b>${kes(d.owed_to_table_owner)}</b></div>
+ <div class="tile">Owed to Chalkman<b>${kes(d.owed_to_chalk)}</b></div></div>
+ <p class="muted">Credit owed to players is money you hold for them. Keep that much available.</p></div>
+ <div class="panel"><h2>New session</h2><form data-f="session"><div class="row"><div><input name="name" placeholder="e.g. Friday night" maxlength="80" required></div><button>Create</button></div></form></div>
+ <div class="panel"><h2>Sessions</h2>${S.sessions.length?S.sessions.map(s=>`<div class="card"><b>${esc(s.name)}</b> <span class="chip">${s.status}</span><div class="muted">${new Date(s.created_at).toLocaleDateString()}</div>${btn("open",s.id,"Open")}</div>`).join(""):'<p class="muted">No sessions yet.</p>'}</div>
+ <div class="panel"><h2>Default amounts for new games</h2><p class="muted">Each game keeps its own amounts. Changing these never changes past games.</p><form data-f="settings"><div class="row"><div><label>Contribution</label><input name="c" type="number" min="0" step="1" value="${c.c}"></div><div><label>Opening fee</label><input name="o" type="number" min="0" step="1" value="${c.o}"></div><div><label>Chalkman</label><input name="k" type="number" min="0" step="1" value="${c.k}"></div></div><button class="s">Save defaults</button></form></div>`}
+function sessionView(){
+ const s=S.sessions.find(x=>x.id===S.sid)||{name:"",status:""},d=S.dash;
+ const sb=s.status==="draft"?btn("sstatus","active","Start session","g"):s.status==="active"?btn("sstatus","paused","Pause","s")+btn("sstatus","closed","Close session","d"):s.status==="paused"?btn("sstatus","active","Resume","g")+btn("sstatus","closed","Close session","d"):"";
+ return `<div class="panel">${btn("back","","← All sessions","s")}<h1>${esc(s.name)} <span class="chip">${s.status}</span></h1>${sb}
+ <div class="grid"><div class="tile">Collected<b>${kes(d.session_contributions)}</b></div><div class="tile">Opening fees<b>${kes(d.session_opening_fees)}</b></div><div class="tile">Chalkman<b>${kes(d.session_chalk_deductions)}</b></div><div class="tile">Winner payouts<b>${kes(d.session_winner_payouts)}</b></div><div class="tile">Cash in hand<b>${kes(d.cash_in_hand)}</b></div><div class="tile">Credit owed<b>${kes(d.owed_to_players_credit)}</b></div></div></div>`
+ +gameView(s)+playersView(s)+histView();
+}
+function playersView(s){
+ const out=S.players.filter(p=>!S.sp.includes(p.id));
+ let h=`<div class="panel"><h2>Players (${S.sp.length})</h2>`;
+ if(s.status!=="closed"){
+  h+=`<form data-f="player"><div class="row"><div><label>New player name</label><input name="name" maxlength="60" required></div><div><label>Phone (optional)</label><input name="phone" type="tel" maxlength="20"></div><button>Add</button></div></form>`;
+  if(out.length)h+=`<form data-f="join"><div class="row"><div><label>Returning player</label><select name="pid">${out.map(p=>`<option value="${p.id}">${esc(p.name)}${S.credit[p.id]>0?" (credit "+S.credit[p.id]+")":""}</option>`).join("")}</select></div><button class="s">Add to session</button></div></form>`}
+ S.sp.forEach(id=>{const c=S.credit[id]||0;
+  h+=`<div class="card"><b>${esc(nm(id))}</b> ${c>0?`<span class="chip ok">Credit ${kes(c)}</span>`:""}`;
+  if(c>0&&S.po!==id)h+=btn("po",id,"Pay out credit","s");
+  if(S.po===id)h+=payoutForm(c);
+  h+="</div>"});
+ return h+"</div>"}
+function gameView(s){
+ if(s.status!=="active")return `<div class="panel"><h2>Game</h2><p class="muted">${s.status==="closed"?"This session is closed.":"Start the session to play games."}</p></div>`;
+ const g=S.game,m=S.sum;
+ if(!g)return `<div class="panel"><h2>Game</h2><p class="muted">All registered players join with the default contribution (${kes(S.set.c)}). You can change each one before play starts.</p>${S.sp.length>=2?btn("newgame","","Start a new game","g"):'<p class="muted">Add at least 2 players first.</p>'}</div>`;
+ const rows=m.players,st=g.status;
+ let h=`<div class="panel"><h2>Game ${g.game_no} <span class="chip">${LBL[st]}</span></h2><div class="grid"><div class="tile">In the pot<b>${kes(m.total_in_pot)}</b></div><div class="tile">Opening fee<b>${kes(m.opening_fee)}</b></div><div class="tile">Chalkman<b>${kes(m.chalk_deduction)}</b></div><div class="tile">Winner gets<b>${kes(m.winner_payout_preview)}</b></div></div>`;
+ rows.forEach(r=>{
+  h+=`<div class="card"><b>${esc(r.name)}</b> ${r.is_winner?'<span class="chip ok">Winner</span>':""}${r.spared?'<span class="chip warn">Spared</span>':""}<div class="muted">Needs ${kes(r.required)} · paid ${kes(r.covered)} · to collect ${kes(r.still_to_collect)} · credit ${kes(r.credit)}</div>`;
+  if(st==="collecting"){
+   if(r.still_to_collect>0){h+=btn("payfor",r.player_id,"Receive payment");if(r.credit>0)h+=btn("credit",r.player_id,"Pay from credit","g")}else h+='<span class="chip ok">Covered</span>';
+   h+=`<div class="row"><div><input id="req-${r.player_id}" type="number" min="0" step="1" value="${r.required}" aria-label="Contribution"></div>${btn("setreq",r.player_id,"Set","s")}${btn("remove",r.player_id,"Remove","d")}</div>`}
+  h+="</div>"});
+ if(st==="collecting"){
+  const r=S.pay&&rows.find(x=>x.player_id===S.pay);
+  if(r)h+=`<form data-f="pay" class="card"><h3>Payment from ${esc(r.name)}</h3><input type="hidden" name="pid" value="${r.player_id}"><div class="row"><div><label>Amount received</label><input name="amount" type="number" min="1" step="1" inputmode="numeric" value="${r.still_to_collect}" required></div><div><label>Method</label><select name="method"><option value="cash">Cash</option><option value="mpesa">M-Pesa</option><option value="bank">Bank</option></select></div></div><label>Transaction code (M-Pesa / bank)</label><input name="ref" placeholder="e.g. SLK4X9ABCD"><label>If they pay more than needed</label><select name="excess"><option value="credit">Keep the extra as their credit</option><option value="change">Give change back (cash only)</option></select><button class="g">Record payment</button>${btn("cancelpay","","Cancel","s")}</form>`;
+  S.sp.filter(id=>!rows.some(x=>x.player_id===id)).forEach(id=>{h+=`<div class="card">${esc(nm(id))} ${btn("addgame",id,"Add to this game","s")}</div>`});
+  h+=`<div>${btn("start","","Start playing","g")}${btn("cancelgame","","Cancel game","d")}</div><p class="muted">Play starts only when every contribution is covered.</p>`}
+ if(st==="in_play"||st==="result_reported"){
+  h+=`<form data-f="result" class="card"><h3>Result (from the Chalkman/Chalkwoman)</h3><label>Winner</label><select name="winner" required><option value="">Choose winner</option>${rows.map(r=>`<option value="${r.player_id}"${r.is_winner?" selected":""}>${esc(r.name)}</option>`).join("")}</select><label>Players spared by the winner (they keep their money as credit)</label>${rows.map(r=>`<label style="font-weight:normal"><input type="checkbox" name="sp" value="${r.player_id}"${r.spared?" checked":""} style="width:auto"> ${esc(r.name)}</label>`).join("")}<div class="row"><div><label>Opening fee</label><input name="o" type="number" min="0" step="1" value="${m.opening_fee}"></div><div><label>Chalkman deduction</label><input name="k" type="number" min="0" step="1" value="${m.chalk_deduction}"></div></div><label>Reported by (Chalkman name)</label><input name="by" maxlength="60"><button>Save result</button></form>`;
+  if(st==="result_reported")h+=`<form data-f="close" class="card"><h3>Close game</h3><div class="notice ok">Winner gets ${kes(m.winner_payout_preview)} · Owner ${kes(m.opening_fee)} · Chalkman ${kes(m.chalk_deduction)} · Spared players keep ${kes(m.spared_total)}</div><label>Winner's phone</label><input name="w" type="tel" maxlength="20"><label>Chalkman's phone</label><input name="k" type="tel" maxlength="20"><label>Pool owner's phone</label><input name="o" type="tel" maxlength="20"><button class="g">Close game and save</button></form>`;
+  h+=btn("cancelgame","","Cancel game","d")}
+ return h+"</div>"}
+const payoutForm=max=>`<form data-f="payout"><div class="row"><div><label>Amount paid out</label><input name="amount" type="number" min="1" max="${max}" step="1" value="${max}" required></div><div><label>Method</label><select name="method"><option value="cash">Cash</option><option value="mpesa">M-Pesa</option><option value="bank">Bank</option></select></div></div><label>Transaction code (M-Pesa / bank)</label><input name="ref"><button class="g">Record payout</button>${btn("cancelpo","","Cancel","s")}</form>`;
+function staffView(){const d=S.dash;return `<div class="panel"><h2>Pay the owner and Chalkman</h2>`+[["table_owner","Pool owner",d.owed_to_table_owner],["chalk","Chalkman/Chalkwoman",d.owed_to_chalk]].map(([k,t,a])=>`<div class="card"><b>${t}</b> <span class="chip ${a>0?"warn":""}">Owed ${kes(a)}</span>${a>0&&S.po!==k?btn("po",k,"Record payment out","s"):""}${S.po===k?payoutForm(a):""}</div>`).join("")+`</div>`}
+function cashView(){return `<div class="panel"><h2>Count the cash</h2><p class="muted">The books say you should have ${kes(S.dash.cash_in_hand)} in cash. Count your drawer and type what you have. A difference is saved with your note.</p><form data-f="cash"><div class="row"><div><label>Cash counted</label><input name="n" type="number" min="0" step="1" required></div><div><label>Note (needed if different)</label><input name="note" maxlength="120"></div></div><button class="s">Record count</button></form></div>`}
+function undoView(){
+ const rev=new Set(S.led.filter(x=>x.reverses_entry_id).map(x=>x.reverses_entry_id)),K={payment:"payment_received",credit_use:"contribution",payout:"payout_made"},W={payment_received:"Received",contribution:"Credit used",payout_made:"Paid out"};
+ const it=S.led.filter(x=>K[x.txn_type]===x.entry_type).slice(0,12);
+ return it.length?`<div class="panel"><h2>Recent money entries</h2><p class="muted">Made a mistake? Undo adds an opposite entry. The original stays on record.</p>${it.map(x=>`<div class="card">${W[x.entry_type]} ${kes(x.amount)}${x.player_id?" · "+esc(nm(x.player_id)):""} <span class="muted">${new Date(x.created_at).toLocaleString()}</span> ${rev.has(x.id)?'<span class="chip">Undone</span>':btn("undo",x.txn_id,"Undo","d")}</div>`).join("")}</div>`:""}
+const moneyView=()=>staffView()+cashView()+undoView();
+function histView(){
+ const c=S.hist.filter(g=>g.status!=="collecting"&&g.status!=="in_play"&&g.status!=="result_reported");
+ return c.length?`<div class="panel"><h2>Past games</h2>${c.map(g=>`<div class="card">Game ${g.game_no} <span class="chip">${g.status}</span> ${g.status==="closed"?"winner got "+kes(g.winner_payout):""}</div>`).join("")}</div>`:""}
+document.addEventListener("submit",e=>{
+ const f=e.target.dataset.f;if(!f)return;e.preventDefault();
+ const fd=new FormData(e.target),g=S.game,H={
+  session:()=>act(async()=>{S.sid=await rpc("pool_create_session",{p_name:fd.get("name")})},"Session created"),
+  settings:()=>act(()=>rpc("pool_save_settings",{p_contribution:whole(fd.get("c"),"Contribution"),p_opening_fee:whole(fd.get("o"),"Opening fee"),p_chalk:whole(fd.get("k"),"Chalkman deduction")}),"Saved"),
+  player:()=>act(async()=>{const id=await rpc("pool_add_player",{p_name:fd.get("name"),p_phone:fd.get("phone")||null});await rpc("pool_join_session",{p_session:S.sid,p_player:id})},"Player added"),
+  join:()=>act(()=>rpc("pool_join_session",{p_session:S.sid,p_player:fd.get("pid")}),"Player added"),
+  pay:()=>act(async()=>{const r=await rpc("pool_record_payment",{p_game:g.id,p_player:fd.get("pid"),p_amount:whole(fd.get("amount"),"Amount"),p_method:fd.get("method"),p_reference:fd.get("ref")||null,p_request_id:uid(),p_excess:fd.get("excess")});S.pay=null;return r},r=>r.status==="duplicate"?"Already recorded":`Recorded. KSh ${r.applied_to_game} counted for this game`+(r.change_given?`, change ${r.change_given}`:"")+(r.kept_as_credit?`, ${r.kept_as_credit} kept as credit`:"")),
+  result:()=>act(()=>rpc("pool_report_result",{p_game:g.id,p_winner:fd.get("winner"),p_spared:fd.getAll("sp"),p_opening_fee:whole(fd.get("o"),"Opening fee"),p_chalk:whole(fd.get("k"),"Chalkman deduction"),p_reported_by:fd.get("by")||null}),r=>`Saved. Winner gets ${kes(r.winner_payout)}. Now close the game.`),
+  close:()=>act(()=>rpc("pool_close_game",{p_game:g.id,p_request_id:uid(),p_winner_phone:fd.get("w")||null,p_chalk_phone:fd.get("k")||null,p_owner_phone:fd.get("o")||null}),r=>`Game closed. The winner's ${kes(r.winner_payout)} is now their credit.`),
+  payout:()=>act(async()=>{const k=(S.po==="table_owner"||S.po==="chalk")?S.po:"player",a={p_account_kind:k,p_amount:whole(fd.get("amount"),"Amount"),p_method:fd.get("method"),p_request_id:uid()};if(k==="player")a.p_player=S.po;const r=await rpc("pool_request_payout",a);await rpc("pool_confirm_payout",{p_payout:r.payout_id,p_request_id:uid(),p_reference:fd.get("ref")||null});S.po=null},"Payout recorded"),
+  cash:()=>act(()=>rpc("pool_record_cash_count",{p_counted:whole(fd.get("n"),"Cash counted"),p_request_id:uid(),p_session:S.sid,p_note:fd.get("note")||null}),r=>r.status==="duplicate"?"Already recorded":r.difference===0?"Cash matches the books":`Saved. ${Math.abs(r.difference)} ${r.difference<0?"short":"over"}`)
+ };
+ if(H[f])H[f]();
+});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-a]");if(!b)return;
+ const a=b.dataset.a,v=b.dataset.v,g=S.game,H={
+  open:()=>{S.sid=v;S.pay=null;S.po=null;refresh().catch(x=>note(x.message,0))},
+  back:()=>{S.sid=null;S.pay=null;S.po=null;refresh().catch(x=>note(x.message,0))},
+  sstatus:()=>{if(v==="closed"&&!confirm("Close this session? Make sure no game is open."))return;act(()=>rpc("pool_set_session_status",{p_session:S.sid,p_status:v}),"Done")},
+  newgame:()=>act(async()=>{const id=await rpc("pool_create_game",{p_session:S.sid});for(const p of S.sp)await rpc("pool_add_game_player",{p_game:id,p_player:p})},"Game created. Collect the contributions."),
+  addgame:()=>act(()=>rpc("pool_add_game_player",{p_game:g.id,p_player:v}),"Added to the game"),
+  remove:()=>{if(confirm("Remove this player from the game? Their payment goes back to their credit."))act(()=>rpc("pool_remove_game_player",{p_game:g.id,p_player:v}),"Removed")},
+  setreq:()=>act(()=>rpc("pool_set_player_required",{p_game:g.id,p_player:v,p_required:whole($("req-"+v).value,"Contribution")}),"Updated"),
+  payfor:()=>{S.pay=v;render()},cancelpay:()=>{S.pay=null;render()},
+  credit:()=>{const r=S.sum.players.find(x=>x.player_id===v),u=Math.min(r.credit,r.still_to_collect);
+   if(confirm(`Use KSh ${u} of ${r.name}'s credit?\nCredit ${r.credit} → left ${r.credit-u}`))act(()=>rpc("pool_use_credit",{p_game:g.id,p_player:v,p_request_id:uid()}),x=>x.status==="duplicate"?"Already done":`Used KSh ${x.credit_used} of credit. `+(x.still_to_collect?`Still to collect KSh ${x.still_to_collect}`:"Contribution covered"))},
+  start:()=>act(()=>rpc("pool_start_game",{p_game:g.id}),"Game started"),
+  cancelgame:()=>{if(confirm("Cancel this game? Everyone's money goes back to their credit."))act(()=>rpc("pool_cancel_game",{p_game:g.id}),"Game cancelled")},
+  po:()=>{S.po=v;render()},cancelpo:()=>{S.po=null;render()},
+  undo:()=>{const why=prompt("Why are you undoing this? (required)");if(!why)return;act(()=>rpc("pool_reverse_transaction",{p_txn:v,p_reason:why,p_request_id:uid()}),"Undone")}
+ };
+ if(H[a])H[a]();
+});
+$("addMerchant").onclick=async e=>{e.preventDefault();if(!S.user||!confirm("Add merchant tools (products and a storefront) to your account?"))return;try{await q(db.from("account_types").upsert({user_id:S.user.id,is_merchant:true,is_pool_manager:true,updated_at:new Date().toISOString()},{onConflict:"user_id"}));location.href="./"}catch(x){note(x.message,0)}};
+(async()=>{try{const {data}=await db.auth.getSession();S.user=(data.session&&data.session.user)||null;if(S.user){await refresh();flush()}else render()}catch(e){$("app").innerHTML='<div class="panel notice error">'+esc(e.message)+'</div>'}})();
+})();
+</script></body></html>
