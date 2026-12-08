@@ -123,12 +123,12 @@
     <form id="poolNewSessionForm">
       <div class="grid">
         <div><label>Session name</label><input id="poolSessionName" maxlength="100" placeholder="e.g. Friday evening pool" required></div>
-        <div><label>Contribution per player per game (KSh)</label><input id="poolContribution" type="number" min="0" step="0.01" value="50" required></div>
-        <div><label>Opening / table cost per game (KSh)</label><input id="poolOpeningCost" type="number" min="0" step="0.01" value="0" required></div>
+        <div><label>Agreed amount per player per game (KSh)</label><input id="poolContribution" type="number" min="0" step="0.01" value="50" required></div>
+        <div><label>Opening fee paid to table owner (KSh)</label><input id="poolOpeningCost" type="number" min="0" step="0.01" value="0" required></div>
         <div><label>Chalk Person deduction per game (KSh)</label><input id="poolChalkDeduction" type="number" min="0" step="0.01" value="0" required></div>
         <div><label>Chalk Person name</label><input id="poolChalkName" maxlength="80" placeholder="Name of Chalk Person"></div>
       </div>
-      <p class="hint">Starting a new session creates a clean player list. Players from previous sessions are not carried forward.</p>
+      <p class="hint">Each charged player pays the agreed amount in total. The opener’s payment is split: the opening fee goes directly to the table owner, and the remaining balance goes into the game pool. Other charged players put the full agreed amount into the pool.</p><p class="hint">Starting a new session creates a clean player list. Players from previous sessions are not carried forward.</p>
       <button type="submit">Start new session</button>
     </form>
     <div id="poolSessionMsg" class="notice hidden"></div>
@@ -142,11 +142,11 @@
     </div>
     <div class="row" style="margin-top:12px"><h3 style="flex:1;margin:0">Session settings</h3><button type="button" class="secondary" id="poolSettingsToggle" aria-expanded="false">Open settings</button></div>
     <div id="poolSettingsArea" class="hidden" style="margin-top:10px">
-      <p class="hint">Changes apply to future games only. Previously recorded games keep their original settings.</p>
+      <p class="hint">Changes apply to future games only. Previously recorded games keep their original settings. The opener still pays the agreed amount in total: opening fee to the table owner, remainder into the prize pool. Previous games are never recalculated.</p>
       <form id="poolSettingsForm">
         <div class="grid">
-          <div><label>Contribution per player (KSh)</label><input id="poolEditContribution" type="number" min="0" step="0.01" required></div>
-          <div><label>Opening / table cost per game (KSh)</label><input id="poolEditOpeningCost" type="number" min="0" step="0.01" required></div>
+          <div><label>Agreed amount per player (KSh)</label><input id="poolEditContribution" type="number" min="0" step="0.01" required></div>
+          <div><label>Opening fee paid to table owner (KSh)</label><input id="poolEditOpeningCost" type="number" min="0" step="0.01" required></div>
           <div><label>Chalk Person deduction per game (KSh)</label><input id="poolEditChalkDeduction" type="number" min="0" step="0.01" required></div>
           <div><label>Chalk Person name</label><input id="poolEditChalkName" maxlength="80"></div>
         </div>
@@ -213,7 +213,7 @@
   </div>
   <div class="panel">
     <h3>Game history</h3>
-    <div class="scroll"><table><thead><tr><th>Date</th><th>Players</th><th>Winner</th><th>Opener</th><th>Spared player</th><th>Pot collected</th><th>Opening cost</th><th>Chalk Person</th><th>Winner payout</th><th>Settings snapshot</th></tr></thead><tbody id="poolGameRows"><tr><td colspan="10">No games recorded.</td></tr></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>Date</th><th>Players</th><th>Winner</th><th>Opener</th><th>Spared player</th><th>Pot collected</th><th>Opening fee to owner</th><th>Chalk Person</th><th>Winner payout</th><th>Settings snapshot</th></tr></thead><tbody id="poolGameRows"><tr><td colspan="10">No games recorded.</td></tr></tbody></table></div>
   </div>
   <div class="panel">
     <h3>Payment history</h3>
@@ -310,12 +310,12 @@ function poolRender(){
   $("poolGameAddButton").disabled=!s||s.status!=="open"||!outGame.length;
   $("poolBalanceRows").innerHTML=s&&s.players.length?s.players.map(p=>{
     const games=s.games.filter(g=>g.participants.includes(p.id));
-    const contributed=games.filter(g=>g.sparedPlayerId!==p.id).reduce((a,g)=>a+Number(g.snapshot.contribution||0),0);
+    const contributed=games.filter(g=>g.sparedPlayerId!==p.id).reduce((a,g)=>a+Number(g.playerTotalCosts?.[p.id]??g.snapshot.contribution??0),0);
     const winnings=games.filter(g=>g.winnerId===p.id).reduce((a,g)=>a+Number(g.winnerPayout||0),0);
     const net=winnings-contributed;
     return `<tr><td>${esc(p.name)}</td><td>${games.length}</td><td>${poolMoney(contributed)}</td><td>${poolMoney(winnings)}</td><td class="${net>=0?"good":"low"}">${poolMoney(net)}</td><td></td></tr>`;
   }).join(""):'<tr><td colspan="6">No players yet.</td></tr>';
-  $("poolGameRows").innerHTML=s&&s.games.length?s.games.slice().reverse().map(g=>`<tr><td>${new Date(g.createdAt).toLocaleString()}</td><td>${g.participantNames.map(esc).join(", ")}</td><td>${esc(g.winnerName)}</td><td>${esc(g.openerName||"—")}</td><td>${esc(g.sparedPlayerName||"—")}</td><td>${poolMoney(g.totalPot)}</td><td>${poolMoney(g.snapshot.openingCost)}</td><td>${esc(g.snapshot.chalkName||"Chalk Person")} · ${poolMoney(g.snapshot.chalkDeduction)}</td><td>${poolMoney(g.winnerPayout)}</td><td>${poolMoney(g.snapshot.contribution)} / game</td></tr>`).join(""):'<tr><td colspan="10">No games recorded.</td></tr>';
+  $("poolGameRows").innerHTML=s&&s.games.length?s.games.slice().reverse().map(g=>`<tr><td>${new Date(g.createdAt).toLocaleString()}</td><td>${g.participantNames.map(esc).join(", ")}</td><td>${esc(g.winnerName)}</td><td>${esc(g.openerName||"—")}</td><td>${esc(g.sparedPlayerName||"—")}</td><td>${poolMoney(g.totalPot)}</td><td>${poolMoney(g.openingFee??g.snapshot.openingCost)}</td><td>${esc(g.snapshot.chalkName||"Chalk Person")} · ${poolMoney(g.snapshot.chalkDeduction)}</td><td>${poolMoney(g.winnerPayout)}</td><td>${poolMoney(g.snapshot.contribution)} / game</td></tr>`).join(""):'<tr><td colspan="10">No games recorded.</td></tr>';
   $("poolPaymentRows").innerHTML=s&&s.payments.length?s.payments.slice().reverse().map(p=>`<tr><td>${new Date(p.createdAt).toLocaleString()}</td><td>${esc(p.playerName)}</td><td>${poolMoney(p.amount)}</td><td>${esc(p.method)}</td><td>${esc(p.status)}</td><td>${esc(p.reference||"—")}</td></tr>`).join(""):'<tr><td colspan="6">No payments recorded.</td></tr>';
   $("poolSessionHistory").innerHTML=poolState.sessions.length?poolState.sessions.slice().reverse().map(x=>`<div class="delivery-card"><b>${esc(x.name)}</b> · ${esc(x.status)}<p class="muted">${x.games.length} game(s) · ${x.players.length} player(s) · Created ${new Date(x.createdAt).toLocaleString()}</p></div>`).join(""):"No previous sessions.";
   poolUpdateCalculation();
@@ -331,10 +331,12 @@ function poolUpdateCalculation(){
   $("poolGameSpared").innerHTML='<option value="">Nobody spared</option>'+choices;
   if(ids.includes(previousOpener))$("poolGameOpener").value=previousOpener;
   if(ids.includes(previousSpared))$("poolGameSpared").value=previousSpared;
-  const sparedId=$("poolGameSpared").value;
-  const charged=ids.filter(id=>id!==sparedId),n=charged.length;
-  const pot=n*Number(s.settings.contribution||0),payout=pot-Number(s.settings.openingCost||0)-Number(s.settings.chalkDeduction||0);
-  $("poolGameCalculation").textContent=`${ids.length} player(s) participating; ${sparedId?"1 player spared and not charged; ":"nobody spared; "}${n} player(s) charged × ${poolMoney(s.settings.contribution)} = ${poolMoney(pot)} collected. Opening cost: ${poolMoney(s.settings.openingCost)}. Chalk Person: ${poolMoney(s.settings.chalkDeduction)}. Winner payout: ${poolMoney(payout)}.`;
+  const sparedId=$("poolGameSpared").value,openerId=$("poolGameOpener").value;
+  const charged=ids.filter(id=>id!==sparedId),agreed=Number(s.settings.contribution||0),fee=Number(s.settings.openingCost||0);
+  const openerPool=openerId&&charged.includes(openerId)?agreed-fee:agreed;
+  const pot=charged.reduce((sum,id)=>sum+(id===openerId?openerPool:agreed),0),payout=pot-Number(s.settings.chalkDeduction||0);
+  const openerName=s.players.find(p=>p.id===openerId)?.name||"Not selected";
+  $("poolGameCalculation").textContent=`${ids.length} player(s) participating; ${sparedId?"1 player spared and not charged; ":"nobody spared; "}${charged.length} player(s) charged. Agreed amount: ${poolMoney(agreed)} each. ${openerId?`Opener (${openerName}) pays ${poolMoney(agreed)} total: ${poolMoney(Math.max(0,openerPool))} into the pool + ${poolMoney(fee)} directly to the table owner.`:`Select the opener${fee>0?" (required when an opening fee is set)":""}.`} Pool collected: ${poolMoney(pot)}. Opening fee goes directly to owner and is not deducted again. Chalk Person: ${poolMoney(s.settings.chalkDeduction)}. Winner payout: ${poolMoney(payout)}.`;
 }
 function setupPoolManager(){
   poolLoad();
@@ -392,6 +394,7 @@ function setupPoolManager(){
   });
   $("poolGameAddButton").addEventListener("click",()=>{const id=$("poolGameAddSelect").value;if(!id||poolGamePlayerIds.includes(id))return;poolGamePlayerIds.push(id);poolRender()});
   $("poolGameSpared").addEventListener("change",poolUpdateCalculation);
+  $("poolGameOpener").addEventListener("change",poolUpdateCalculation);
   $("poolSettingsToggle").addEventListener("click",()=>{const area=$("poolSettingsArea"),opening=area.classList.contains("hidden");area.classList.toggle("hidden",!opening);$("poolSettingsToggle").textContent=opening?"Close settings":"Open settings";$("poolSettingsToggle").setAttribute("aria-expanded",String(opening))});
   $("poolGameForm").addEventListener("submit",e=>{
     e.preventDefault();const s=poolCurrent();if(!s||s.status!=="open")return;
@@ -401,11 +404,17 @@ function setupPoolManager(){
     if(!ids.includes(winnerId)){msg("poolGameMsg","Choose the winner from the selected players.","error");return}
     if(openerId&&!ids.includes(openerId)){msg("poolGameMsg","Choose the opener from the selected players.","error");return}
     if(sparedPlayerId&&!ids.includes(sparedPlayerId)){msg("poolGameMsg","Choose the spared player from the selected players.","error");return}
-    const snap={...s.settings},chargedIds=ids.filter(id=>id!==sparedPlayerId),pot=chargedIds.length*snap.contribution,payout=pot-snap.openingCost-snap.chalkDeduction;
-    if(payout<0){msg("poolGameMsg","The opening cost and Chalk Person deduction exceed the contributions collected after the spared-player exemption. Adjust future-game settings or choose a different spared player.","error");return}
+    const snap={...s.settings},chargedIds=ids.filter(id=>id!==sparedPlayerId),agreed=Number(snap.contribution||0),openingFee=Number(snap.openingCost||0);
+    if(openingFee>0&&!openerId){msg("poolGameMsg","Choose the opener because an opening fee is set. The opener's fee is paid to the table owner.","error");return}
+    if(openingFee>agreed){msg("poolGameMsg","The opening fee cannot be greater than the agreed amount per player.","error");return}
+    if(openerId&&openerId===sparedPlayerId){msg("poolGameMsg","The opener cannot also be the spared player in the same game. Choose a different opener or remove the spare exemption.","error");return}
+    const playerPoolAmounts={},playerTotalCosts={};
+    chargedIds.forEach(id=>{playerPoolAmounts[id]=agreed-(id===openerId?openingFee:0);playerTotalCosts[id]=agreed});
+    const pot=Object.values(playerPoolAmounts).reduce((a,v)=>a+v,0),payout=pot-Number(snap.chalkDeduction||0);
+    if(payout<0){msg("poolGameMsg","The Chalk Person deduction exceeds the pool collected after the opener's fee is paid to the table owner. Adjust the settings or choose a different spared player.","error");return}
     const players=ids.map(id=>s.players.find(p=>p.id===id)),winner=s.players.find(p=>p.id===winnerId),opener=s.players.find(p=>p.id===openerId),spared=s.players.find(p=>p.id===sparedPlayerId);
-    s.games.push({id:poolId(),createdAt:new Date().toISOString(),participants:ids,participantNames:players.map(p=>p.name),winnerId,winnerName:winner.name,openerId,openerName:opener?.name||"",sparedPlayerId,sparedPlayerName:spared?.name||"",chargedPlayerIds:chargedIds,totalPot:pot,winnerPayout:payout,snapshot:snap});
-    poolGamePlayerIds=s.players.map(p=>p.id);poolSave();poolRender();$("poolGameOpener").value="";$("poolGameSpared").value="";$("poolGameWinner").value="";poolUpdateCalculation();msg("poolGameMsg",`Game recorded. ${spared?spared.name+" was spared and not charged. ":"All participating players were charged. "}The collected pot, opener, winner, opening cost, Chalk Person deduction and payout are saved.`,"ok");
+    s.games.push({id:poolId(),createdAt:new Date().toISOString(),participants:ids,participantNames:players.map(p=>p.name),winnerId,winnerName:winner.name,openerId,openerName:opener?.name||"",sparedPlayerId,sparedPlayerName:spared?.name||"",chargedPlayerIds:chargedIds,playerPoolAmounts,playerTotalCosts,openingFee,openerPoolContribution:openerId?playerPoolAmounts[openerId]??0:0,openingFeeRecipient:"Table owner",totalPot:pot,winnerPayout:payout,snapshot:snap});
+    poolGamePlayerIds=s.players.map(p=>p.id);poolSave();poolRender();$("poolGameOpener").value="";$("poolGameSpared").value="";$("poolGameWinner").value="";poolUpdateCalculation();msg("poolGameMsg",`Game recorded. ${spared?spared.name+" was spared and not charged. ":"All participating players were charged. "}${opener?opener.name+" paid "+poolMoney(agreed)+" total: "+poolMoney(agreed-openingFee)+" into the pool and "+poolMoney(openingFee)+" directly to the table owner. ":""}The opening fee was not deducted from the winner's pot again.`,"ok");
   });
   $("poolShowPaymentForm").addEventListener("click",()=>{
     const form=$("poolPaymentForm");
