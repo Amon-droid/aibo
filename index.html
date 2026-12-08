@@ -5,6 +5,14 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  
 <style>  
 :root{font-family:Arial,sans-serif;color:#172033;background:#f4f6fa}*{box-sizing:border-box}body{margin:0}header{background:#101827;color:white;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:23px;font-weight:800;letter-spacing:2px}.brand small{display:block;font-size:10px;color:#b9c5d8;letter-spacing:1px}main{max-width:1150px;margin:22px auto;padding:0 14px}.panel,.tile{background:white;border:1px solid #e1e6ee;border-radius:13px;padding:17px;margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row button{flex:0 0 auto}h1{font-size:25px;margin:0 0 8px}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}.muted,.hint{color:#687386;font-size:13px}label{display:block;font-size:13px;font-weight:bold;margin:10px 0 5px}input,textarea,select{width:100%;padding:11px;border:1px solid #ccd4df;border-radius:8px;font:inherit;background:white}textarea{min-height:75px}button{border:0;border-radius:8px;padding:11px 14px;background:#2457d6;color:white;font-weight:bold;cursor:pointer}button:disabled{opacity:.55}.secondary{background:#e9eef8;color:#20365f}.danger{background:#b93636}.hidden{display:none!important}.notice{padding:11px;border-radius:8px;background:#edf3ff;color:#1b438f;margin:10px 0}.error{background:#fff0f0;color:#a32222}.ok{background:#eaf8ef;color:#17683c}.product{border:1px solid #e1e6ee;border-radius:10px;padding:13px}.product-photo{width:100%;height:170px;object-fit:cover;border-radius:8px;background:#eef1f5;display:block;margin:0 0 10px}.photo-thumb{width:76px;height:76px;object-fit:cover;border-radius:7px;border:1px solid #d8deea}.photo-item{display:inline-flex;flex-direction:column;gap:5px;margin:5px;vertical-align:top}.photo-actions{display:flex;gap:4px;flex-wrap:wrap}.photo-actions button{font-size:11px;padding:6px 8px}dialog{border:0;border-radius:12px;max-width:min(92vw,700px);padding:12px;box-shadow:0 10px 40px #0005}dialog::backdrop{background:#0009}dialog img{display:block;max-width:86vw;max-height:75vh;object-fit:contain}.price{font-weight:bold;color:#173eaa;margin:5px 0}.stat{font-size:24px;font-weight:bold}.statlabel{font-size:12px;color:#687386}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px;border-bottom:1px solid #e1e6ee;vertical-align:top}.status{background:#edf1f7;padding:3px 7px;border-radius:20px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}.tabs button{background:#e9eef8;color:#20365f}.tabs button.active{background:#2457d6;color:white}.metric{font-size:23px;font-weight:bold;margin:4px 0}.low{color:#a32222;font-weight:bold}.good{color:#17683c;font-weight:bold}.recommendation{border-left:4px solid #2457d6;padding:10px 12px;background:#f5f7fc;border-radius:6px;margin:9px 0}.delivery-card{border:1px solid #dce3ee;border-radius:10px;padding:13px;margin:10px 0;background:#fff}.delivery-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.delivery-actions button{flex:0 0 auto}.delivery-proof{max-width:100%;font-size:13px}.delivery-meta{font-size:12px;color:#687386;line-height:1.6}footer{text-align:center;color:#687386;padding:22px;font-size:12px}@media(max-width:560px){main{margin:12px auto}.panel{padding:13px}.row.mobile{display:block}.row.mobile>*{width:100%;margin:4px 0}}  
+
+.pool-player-row{display:flex;flex-direction:row;flex-wrap:wrap;gap:9px;align-items:stretch}
+.pool-player-chip{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 1 190px;min-width:145px;border:1px solid #dce3ee;border-radius:10px;padding:9px 11px;background:#f9fbff}
+.pool-player-chip button{padding:7px 10px;font-size:12px;white-space:nowrap}
+.pool-roster{display:flex;flex-direction:row;flex-wrap:wrap;gap:10px;align-items:stretch}
+.pool-roster .product{flex:0 1 190px;min-width:145px}
+.tabs button[data-tab="poolPanel"]{background:#173eaa;color:white}
+#poolGameAddSelect{min-width:0}
 </style>  
 </head>  
 <body>  
@@ -56,7 +64,7 @@
 <div class="tile"><div class="stat" id="lowStockCount">0</div><div class="statlabel">Low / out-of-stock products</div></div>  
 </div>  
 <label>Public storefront link</label><div class="row mobile"><input id="storeLink" readonly><button id="copyLink">Copy link</button><button id="openStore" class="secondary">Open storefront</button></div></div>  <div class="tabs">  
-<button class="active" data-tab="overview">Overview</button><button data-tab="productsPanel">Products & Stock</button><button data-tab="financePanel">Finance</button><button data-tab="analysisPanel">Business Analyst</button><button data-tab="remindersPanel">Reminders</button><button data-tab="payoutPanel">Payment & Settlements</button><button data-tab="deliveryPanel">Deliveries</button><button data-tab="poolPanel">Pool Manager</button>  
+<button data-tab="poolPanel">Pool Manager</button><button class="active" data-tab="overview">Overview</button><button data-tab="productsPanel">Products & Stock</button><button data-tab="financePanel">Finance</button><button data-tab="analysisPanel">Business Analyst</button><button data-tab="remindersPanel">Reminders</button><button data-tab="payoutPanel">Payment & Settlements</button><button data-tab="deliveryPanel">Deliveries</button>  
 </div>  <div id="overview" class="tabPanel">  
 <div class="panel"><div class="row"><div style="flex:1"><h2>Pool Manager</h2><p class="muted">Run pool sessions, register players, record games and payments, track player balances and Chalk Person earnings, and review session history.</p></div><button type="button" data-tab="poolPanel">Open Pool Manager</button></div><div class="grid"><div class="tile"><div class="stat" id="poolOverviewActive">No active session</div><div class="statlabel">Active pool session</div></div><div class="tile"><div class="stat" id="poolOverviewGames">0</div><div class="statlabel">Games recorded</div></div><div class="tile"><div class="stat" id="poolOverviewPlayers">0</div><div class="statlabel">Players in active session</div></div></div></div>
 <div class="panel"><h2>Business overview</h2><p class="muted">Figures below use orders marked Paid and exclude delivery charges from product revenue.</p>  
@@ -128,17 +136,20 @@
       <div><label>Choose session</label><select id="poolSessionSelect"></select></div>
       <div><label>Session status</label><div id="poolSessionStatus" class="notice">No session selected.</div></div>
     </div>
-    <h3>Session settings — applies to future games only</h3>
-    <form id="poolSettingsForm">
-      <div class="grid">
-        <div><label>Contribution per player (KSh)</label><input id="poolEditContribution" type="number" min="0" step="0.01" required></div>
-        <div><label>Opening / table cost per game (KSh)</label><input id="poolEditOpeningCost" type="number" min="0" step="0.01" required></div>
-        <div><label>Chalk Person deduction per game (KSh)</label><input id="poolEditChalkDeduction" type="number" min="0" step="0.01" required></div>
-        <div><label>Chalk Person name</label><input id="poolEditChalkName" maxlength="80"></div>
-      </div>
-      <button type="submit">Save future-game settings</button>
-      <span id="poolSettingsMsg" class="muted"></span>
-    </form>
+    <div class="row" style="margin-top:12px"><h3 style="flex:1;margin:0">Session settings</h3><button type="button" class="secondary" id="poolSettingsToggle" aria-expanded="false">Open settings</button></div>
+    <div id="poolSettingsArea" class="hidden" style="margin-top:10px">
+      <p class="hint">Changes apply to future games only. Previously recorded games keep their original settings.</p>
+      <form id="poolSettingsForm">
+        <div class="grid">
+          <div><label>Contribution per player (KSh)</label><input id="poolEditContribution" type="number" min="0" step="0.01" required></div>
+          <div><label>Opening / table cost per game (KSh)</label><input id="poolEditOpeningCost" type="number" min="0" step="0.01" required></div>
+          <div><label>Chalk Person deduction per game (KSh)</label><input id="poolEditChalkDeduction" type="number" min="0" step="0.01" required></div>
+          <div><label>Chalk Person name</label><input id="poolEditChalkName" maxlength="80"></div>
+        </div>
+        <button type="submit">Save future-game settings</button>
+        <span id="poolSettingsMsg" class="muted"></span>
+      </form>
+    </div>
   </div>
 
   <div class="panel">
@@ -147,14 +158,16 @@
       <input id="poolPlayerName" maxlength="80" placeholder="Enter player name" required>
       <button type="submit">Add player</button>
     </form>
-    <div id="poolPlayers" class="grid"><p class="muted">Start a session to add players.</p></div>
+    <div id="poolPlayers" class="pool-roster"><p class="muted">Start a session to add players.</p></div>
   </div>
 
   <div class="panel">
     <h3>Record a game</h3>
     <form id="poolGameForm">
       <label>Players in this game</label>
-      <div id="poolGameParticipants" class="grid"><p class="muted">Add players first.</p></div>
+      <p class="hint">All active session players are included by default. Use Remove or Add player to adjust this game only.</p>
+      <div id="poolGameParticipants" class="pool-player-row"><p class="muted">Add players first.</p></div>
+      <div class="row mobile" style="margin-top:8px"><select id="poolGameAddSelect"><option value="">Choose player to add</option></select><button type="button" class="secondary" id="poolGameAddButton">Add player</button></div>
       <div class="grid">
         <div><label>Winner</label><select id="poolGameWinner" required><option value="">Choose winner</option></select></div>
         <div><label>Opener (optional)</label><select id="poolGameOpener"><option value="">Choose opener</option></select></div>
@@ -188,19 +201,19 @@
     <div class="scroll"><table><thead><tr><th>Player</th><th>Games</th><th>Contributions</th><th>Winnings</th><th>Net balance</th><th></th></tr></thead><tbody id="poolBalanceRows"><tr><td colspan="6">No players yet.</td></tr></tbody></table></div>
   </div>
   <div class="panel">
+    <h3>Pool Manager backup & restore</h3>
+    <p class="muted">Protect your session history by exporting a backup. Restore only a backup you trust. Backups contain player names, game records and payment references; keep the file private.</p>
+    <div class="row mobile"><button type="button" id="poolExportBackup">Download Pool Manager backup</button><label class="secondary" style="display:inline-flex;align-items:center;padding:10px 14px;border-radius:8px;border:1px solid #ccd3df;cursor:pointer">Restore backup<input type="file" id="poolImportBackup" accept="application/json,.json" style="display:none"></label></div>
+    <div id="poolBackupMsg" class="notice hidden"></div>
+    <p class="hint">Pool Manager data is currently stored in this browser and device, not synchronised to Supabase or other devices. Export backups regularly before changing devices or clearing browser data.</p>
+  </div>
+  <div class="panel">
     <h3>Game history</h3>
     <div class="scroll"><table><thead><tr><th>Date</th><th>Players</th><th>Winner</th><th>Opener</th><th>Spared player</th><th>Pot collected</th><th>Opening cost</th><th>Chalk Person</th><th>Winner payout</th><th>Settings snapshot</th></tr></thead><tbody id="poolGameRows"><tr><td colspan="10">No games recorded.</td></tr></tbody></table></div>
   </div>
   <div class="panel">
     <h3>Payment history</h3>
     <div class="scroll"><table><thead><tr><th>Date</th><th>Player</th><th>Amount</th><th>Method</th><th>Status</th><th>Reference</th></tr></thead><tbody id="poolPaymentRows"><tr><td colspan="6">No payments recorded.</td></tr></tbody></table></div>
-  </div>
-  <div class="panel">
-    <h3>Pool Manager backup & restore</h3>
-    <p class="muted">Protect your session history by exporting a backup. Restore only a backup you trust. Backups contain player names, game records and payment references; keep the file private.</p>
-    <div class="row mobile"><button type="button" id="poolExportBackup">Download Pool Manager backup</button><label class="secondary" style="display:inline-flex;align-items:center;padding:10px 14px;border-radius:8px;border:1px solid #ccd3df;cursor:pointer">Restore backup<input type="file" id="poolImportBackup" accept="application/json,.json" style="display:none"></label></div>
-    <div id="poolBackupMsg" class="notice hidden"></div>
-    <p class="hint">Pool Manager data is currently stored in this browser and device, not synchronised to Supabase or other devices. Export backups regularly before changing devices or clearing browser data.</p>
   </div>
   <div class="panel">
     <h3>Session history</h3>
@@ -250,6 +263,7 @@ function activateTabs(){document.querySelectorAll("[data-tab]").forEach(b=>b.add
 // Browser-local persistence for this account. Each game stores an immutable settings snapshot.
 let poolState={sessions:[],activeSessionId:null};
 let poolStorageKey=null;
+let poolGamePlayerIds=null;
 const poolMoney=n=>"KSh "+Number(n||0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});
 const poolId=()=>("p"+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
 function poolCurrent(){return poolState.sessions.find(s=>s.id===poolState.activeSessionId)||null}
@@ -257,6 +271,10 @@ function poolSave(){if(!poolStorageKey)return;try{localStorage.setItem(poolStora
 function poolLoad(){poolStorageKey="zevon_pool_manager_v1_"+(user?.id||"signed-out");try{const raw=localStorage.getItem(poolStorageKey);if(raw){const parsed=JSON.parse(raw);if(parsed&&Array.isArray(parsed.sessions))poolState=parsed}}catch(e){poolState={sessions:[],activeSessionId:null}}poolRender()}
 function poolRender(){
   const s=poolCurrent();
+  if(!s){poolGamePlayerIds=null;}else{
+    if(poolGamePlayerIds===null)poolGamePlayerIds=s.players.map(p=>p.id);
+    else poolGamePlayerIds=poolGamePlayerIds.filter(id=>s.players.some(p=>p.id===id));
+  }
   $("poolActiveName").textContent=s?s.name:"No active session";
   $("poolGameCount").textContent=s?s.games.length:0;
   $("poolPlayerCount").textContent=s?s.players.length:0;
@@ -273,14 +291,19 @@ function poolRender(){
   }else{
     ["poolEditContribution","poolEditOpeningCost","poolEditChalkDeduction","poolEditChalkName"].forEach(id=>$(id).value="");
   }
-  $("poolPlayers").innerHTML=s&&s.players.length?s.players.map(p=>`<div class="product"><b>${esc(p.name)}</b><p class="muted">Games: ${s.games.filter(g=>g.participants.includes(p.id)).length}</p><button type="button" class="danger" data-pool-remove="${esc(p.id)}" ${s.games.some(g=>g.participants.includes(p.id))?"disabled":""}>Remove</button></div>`).join(""):'<p class="muted">No players added to this session yet.</p>';
+  $("poolPlayers").innerHTML=s&&s.players.length?s.players.map(p=>`<div class="product"><b>${esc(p.name)}</b><p class="muted">Games: ${s.games.filter(g=>g.participants.includes(p.id)).length}</p><button type="button" class="danger" data-pool-remove="${esc(p.id)}" ${s.games.some(g=>g.participants.includes(p.id))?"disabled":""}>Remove from session</button></div>`).join(""):'<p class="muted">No players added to this session yet.</p>';
   $("poolPlayers").querySelectorAll("[data-pool-remove]").forEach(b=>b.onclick=()=>poolRemovePlayer(b.dataset.poolRemove));
   const opts=s?s.players.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(""):"";
   $("poolGameWinner").innerHTML='<option value="">Choose winner</option>'+opts;
   $("poolGameOpener").innerHTML='<option value="">Choose opener</option>';
   $("poolGameSpared").innerHTML='<option value="">Nobody spared</option>';
   $("poolPaymentPlayer").innerHTML='<option value="">Choose player</option>'+opts;
-  $("poolGameParticipants").innerHTML=s&&s.players.length?s.players.map(p=>`<label class="product" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="poolParticipant" value="${esc(p.id)}" style="width:auto">${esc(p.name)}</label>`).join(""):'<p class="muted">Add players first.</p>';
+  const inGame=s?s.players.filter(p=>poolGamePlayerIds.includes(p.id)):[];
+  const outGame=s?s.players.filter(p=>!poolGamePlayerIds.includes(p.id)):[];
+  $("poolGameParticipants").innerHTML=inGame.length?inGame.map(p=>`<div class="pool-player-chip"><b>${esc(p.name)}</b><button type="button" class="danger" data-game-remove="${esc(p.id)}">Remove</button></div>`).join(""):'<p class="muted">No players selected. Add players below.</p>';
+  $("poolGameParticipants").querySelectorAll("[data-game-remove]").forEach(b=>b.onclick=()=>{poolGamePlayerIds=poolGamePlayerIds.filter(id=>id!==b.dataset.gameRemove);poolRender()});
+  $("poolGameAddSelect").innerHTML='<option value="">Choose player to add</option>'+outGame.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+  $("poolGameAddButton").disabled=!s||s.status!=="open"||!outGame.length;
   $("poolBalanceRows").innerHTML=s&&s.players.length?s.players.map(p=>{
     const games=s.games.filter(g=>g.participants.includes(p.id));
     const contributed=games.filter(g=>g.sparedPlayerId!==p.id).reduce((a,g)=>a+Number(g.snapshot.contribution||0),0);
@@ -288,7 +311,7 @@ function poolRender(){
     const net=winnings-contributed;
     return `<tr><td>${esc(p.name)}</td><td>${games.length}</td><td>${poolMoney(contributed)}</td><td>${poolMoney(winnings)}</td><td class="${net>=0?"good":"low"}">${poolMoney(net)}</td><td></td></tr>`;
   }).join(""):'<tr><td colspan="6">No players yet.</td></tr>';
-  $("poolGameRows").innerHTML=s&&s.games.length?s.games.slice().reverse().map(g=>`<tr><td>${new Date(g.createdAt).toLocaleString()}</td><td>${g.participantNames.map(esc).join(", ")}</td><td>${esc(g.winnerName)}</td><td>${poolMoney(g.totalPot)}</td><td>${poolMoney(g.snapshot.openingCost)}</td><td>${esc(g.snapshot.chalkName||"Chalk Person")} · ${poolMoney(g.snapshot.chalkDeduction)}</td><td>${poolMoney(g.winnerPayout)}</td><td>${poolMoney(g.snapshot.contribution)} / game</td></tr>`).join(""):'<tr><td colspan="10">No games recorded.</td></tr>';
+  $("poolGameRows").innerHTML=s&&s.games.length?s.games.slice().reverse().map(g=>`<tr><td>${new Date(g.createdAt).toLocaleString()}</td><td>${g.participantNames.map(esc).join(", ")}</td><td>${esc(g.winnerName)}</td><td>${esc(g.openerName||"—")}</td><td>${esc(g.sparedPlayerName||"—")}</td><td>${poolMoney(g.totalPot)}</td><td>${poolMoney(g.snapshot.openingCost)}</td><td>${esc(g.snapshot.chalkName||"Chalk Person")} · ${poolMoney(g.snapshot.chalkDeduction)}</td><td>${poolMoney(g.winnerPayout)}</td><td>${poolMoney(g.snapshot.contribution)} / game</td></tr>`).join(""):'<tr><td colspan="10">No games recorded.</td></tr>';
   $("poolPaymentRows").innerHTML=s&&s.payments.length?s.payments.slice().reverse().map(p=>`<tr><td>${new Date(p.createdAt).toLocaleString()}</td><td>${esc(p.playerName)}</td><td>${poolMoney(p.amount)}</td><td>${esc(p.method)}</td><td>${esc(p.status)}</td><td>${esc(p.reference||"—")}</td></tr>`).join(""):'<tr><td colspan="6">No payments recorded.</td></tr>';
   $("poolSessionHistory").innerHTML=poolState.sessions.length?poolState.sessions.slice().reverse().map(x=>`<div class="delivery-card"><b>${esc(x.name)}</b> · ${esc(x.status)}<p class="muted">${x.games.length} game(s) · ${x.players.length} player(s) · Created ${new Date(x.createdAt).toLocaleString()}</p></div>`).join(""):"No previous sessions.";
   poolUpdateCalculation();
@@ -296,7 +319,7 @@ function poolRender(){
 function poolRemovePlayer(id){const s=poolCurrent();if(!s||s.games.some(g=>g.participants.includes(id)))return;s.players=s.players.filter(p=>p.id!==id);poolSave();poolRender()}
 function poolUpdateCalculation(){
   const s=poolCurrent();if(!s){$("poolGameCalculation").textContent="Start a session and add players.";return}
-  const ids=[...document.querySelectorAll('input[name="poolParticipant"]:checked')].map(x=>x.value);
+  const ids=poolGamePlayerIds.slice();
   const previousOpener=$("poolGameOpener").value,previousSpared=$("poolGameSpared").value;
   const selected=s.players.filter(p=>ids.includes(p.id));
   const choices=selected.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
@@ -350,7 +373,7 @@ function setupPoolManager(){
     $("poolContribution").value=50;$("poolOpeningCost").value=0;$("poolChalkDeduction").value=0;
     msg("poolSessionMsg","New session started with a clean player list. Previous session history remains saved.","ok");
   });
-  $("poolSessionSelect").addEventListener("change",e=>{poolState.activeSessionId=e.target.value||null;poolSave();poolRender()});
+  $("poolSessionSelect").addEventListener("change",e=>{poolState.activeSessionId=e.target.value||null;poolGamePlayerIds=null;poolSave();poolRender()});
   $("poolCloseSession").addEventListener("click",()=>{const s=poolCurrent();if(!s)return;s.status="closed";s.closedAt=new Date().toISOString();poolSave();poolRender();msg("poolSessionMsg","Session closed. Its records are preserved.","ok")});
   $("poolSettingsForm").addEventListener("submit",e=>{
     e.preventDefault();const s=poolCurrent();if(!s||s.status!=="open")return;
@@ -361,13 +384,14 @@ function setupPoolManager(){
   $("poolPlayerForm").addEventListener("submit",e=>{
     e.preventDefault();const s=poolCurrent(),name=$("poolPlayerName").value.trim();if(!s||s.status!=="open"||!name)return;
     if(s.players.some(p=>p.name.toLowerCase()===name.toLowerCase())){msg("poolSessionMsg","That player is already in this session.","error");return}
-    s.players.push({id:poolId(),name});$("poolPlayerName").value="";poolSave();poolRender();
+    const newPlayer={id:poolId(),name};s.players.push(newPlayer);if(poolGamePlayerIds!==null)poolGamePlayerIds.push(newPlayer.id);$("poolPlayerName").value="";poolSave();poolRender();
   });
-  $("poolGameParticipants").addEventListener("change",poolUpdateCalculation);
+  $("poolGameAddButton").addEventListener("click",()=>{const id=$("poolGameAddSelect").value;if(!id||poolGamePlayerIds.includes(id))return;poolGamePlayerIds.push(id);poolRender()});
   $("poolGameSpared").addEventListener("change",poolUpdateCalculation);
+  $("poolSettingsToggle").addEventListener("click",()=>{const area=$("poolSettingsArea"),opening=area.classList.contains("hidden");area.classList.toggle("hidden",!opening);$("poolSettingsToggle").textContent=opening?"Close settings":"Open settings";$("poolSettingsToggle").setAttribute("aria-expanded",String(opening))});
   $("poolGameForm").addEventListener("submit",e=>{
     e.preventDefault();const s=poolCurrent();if(!s||s.status!=="open")return;
-    const ids=[...document.querySelectorAll('input[name="poolParticipant"]:checked')].map(x=>x.value),winnerId=$("poolGameWinner").value;
+    const ids=poolGamePlayerIds.slice(),winnerId=$("poolGameWinner").value;
     const openerId=$("poolGameOpener").value||null,sparedPlayerId=$("poolGameSpared").value||null;
     if(ids.length<2){msg("poolGameMsg","Select at least two players for a game.","error");return}
     if(!ids.includes(winnerId)){msg("poolGameMsg","Choose the winner from the selected players.","error");return}
@@ -377,7 +401,7 @@ function setupPoolManager(){
     if(payout<0){msg("poolGameMsg","The opening cost and Chalk Person deduction exceed the contributions collected after the spared-player exemption. Adjust future-game settings or choose a different spared player.","error");return}
     const players=ids.map(id=>s.players.find(p=>p.id===id)),winner=s.players.find(p=>p.id===winnerId),opener=s.players.find(p=>p.id===openerId),spared=s.players.find(p=>p.id===sparedPlayerId);
     s.games.push({id:poolId(),createdAt:new Date().toISOString(),participants:ids,participantNames:players.map(p=>p.name),winnerId,winnerName:winner.name,openerId,openerName:opener?.name||"",sparedPlayerId,sparedPlayerName:spared?.name||"",chargedPlayerIds:chargedIds,totalPot:pot,winnerPayout:payout,snapshot:snap});
-    poolSave();poolRender();$("poolGameOpener").value="";$("poolGameSpared").value="";$("poolGameWinner").value="";document.querySelectorAll('input[name="poolParticipant"]').forEach(x=>x.checked=false);poolUpdateCalculation();msg("poolGameMsg",`Game recorded. ${spared?spared.name+" was spared and not charged. ":"All participating players were charged. "}The collected pot, opener, winner, opening cost, Chalk Person deduction and payout are saved.`,"ok");
+    poolGamePlayerIds=s.players.map(p=>p.id);poolSave();poolRender();$("poolGameOpener").value="";$("poolGameSpared").value="";$("poolGameWinner").value="";poolUpdateCalculation();msg("poolGameMsg",`Game recorded. ${spared?spared.name+" was spared and not charged. ":"All participating players were charged. "}The collected pot, opener, winner, opening cost, Chalk Person deduction and payout are saved.`,"ok");
   });
   $("poolPaymentForm").addEventListener("submit",e=>{
     e.preventDefault();const s=poolCurrent();if(!s||s.status!=="open")return;
