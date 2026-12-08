@@ -9,10 +9,12 @@
 .pool-player-row{display:flex;flex-direction:row;flex-wrap:wrap;gap:9px;align-items:stretch}
 .pool-player-chip{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 1 190px;min-width:145px;border:1px solid #dce3ee;border-radius:10px;padding:9px 11px;background:#f9fbff}
 .pool-player-chip button{padding:7px 10px;font-size:12px;white-space:nowrap}
-.pool-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;align-items:stretch;width:100%}
-.pool-roster .product{min-width:0;width:100%;display:flex;flex-direction:column;align-items:flex-start}
-.pool-roster .product button{width:100%;white-space:normal}
-@media(max-width:560px){.pool-roster{grid-template-columns:repeat(2,minmax(0,1fr))}.pool-roster .product{padding:10px}.pool-roster .product button{font-size:12px;padding:9px 7px}}
+.pool-roster{display:flex;flex-direction:row;flex-wrap:nowrap;gap:10px;align-items:stretch;width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.pool-roster .product{flex:0 0 190px;min-width:190px;width:190px;display:flex;flex-direction:column;align-items:flex-start;scroll-snap-align:start}
+.pool-roster .product button{width:100%;white-space:nowrap}
+.pool-player-row{display:flex;flex-direction:row;flex-wrap:nowrap;gap:9px;align-items:stretch;width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.pool-player-chip{flex:0 0 190px;min-width:190px;scroll-snap-align:start}
+@media(max-width:560px){.pool-roster .product{flex-basis:170px;min-width:170px;width:170px;padding:10px}.pool-roster .product button{font-size:12px;padding:9px 7px}.pool-player-chip{flex-basis:170px;min-width:170px}}
 .tabs button[data-tab="poolPanel"]{background:#173eaa;color:white}
 #poolGameAddSelect{min-width:0}
 </style>  
@@ -182,8 +184,8 @@
   </div>
 
   <div class="panel">
-    <h3>Record a payment</h3>
-    <form id="poolPaymentForm">
+    <div class="row"><div style="flex:1"><h3>Payments</h3><p class="muted">Open the payment form only when you need to record a payment.</p></div><button type="button" id="poolShowPaymentForm">Record a Payment</button></div>
+    <form id="poolPaymentForm" class="hidden">
       <div class="grid">
         <div><label>Player / payer</label><select id="poolPaymentPlayer" required><option value="">Choose player</option></select></div>
         <div><label>Amount (KSh)</label><input id="poolPaymentAmount" type="number" min="0.01" step="0.01" required></div>
@@ -405,12 +407,18 @@ function setupPoolManager(){
     s.games.push({id:poolId(),createdAt:new Date().toISOString(),participants:ids,participantNames:players.map(p=>p.name),winnerId,winnerName:winner.name,openerId,openerName:opener?.name||"",sparedPlayerId,sparedPlayerName:spared?.name||"",chargedPlayerIds:chargedIds,totalPot:pot,winnerPayout:payout,snapshot:snap});
     poolGamePlayerIds=s.players.map(p=>p.id);poolSave();poolRender();$("poolGameOpener").value="";$("poolGameSpared").value="";$("poolGameWinner").value="";poolUpdateCalculation();msg("poolGameMsg",`Game recorded. ${spared?spared.name+" was spared and not charged. ":"All participating players were charged. "}The collected pot, opener, winner, opening cost, Chalk Person deduction and payout are saved.`,"ok");
   });
+  $("poolShowPaymentForm").addEventListener("click",()=>{
+    const form=$("poolPaymentForm");
+    const opening=form.classList.contains("hidden");
+    form.classList.toggle("hidden",!opening);
+    $("poolShowPaymentForm").textContent=opening?"Close Payment Form":"Record a Payment";
+  });
   $("poolPaymentForm").addEventListener("submit",e=>{
     e.preventDefault();const s=poolCurrent();if(!s||s.status!=="open")return;
     const player=s.players.find(p=>p.id===$("poolPaymentPlayer").value),amount=Number($("poolPaymentAmount").value);
     if(!player||!Number.isFinite(amount)||amount<=0){msg("poolPaymentMsg","Choose a player and enter a valid payment amount.","error");return}
     s.payments.push({id:poolId(),createdAt:new Date().toISOString(),playerId:player.id,playerName:player.name,amount,method:$("poolPaymentMethod").value,status:$("poolPaymentStatus").value,reference:$("poolPaymentReference").value.trim()});
-    poolSave();poolRender();e.target.reset();msg("poolPaymentMsg","Payment record saved. Pending and Paid entries remain clearly distinguished for reconciliation.","ok");
+    poolSave();poolRender();e.target.reset();e.target.classList.add("hidden");$("poolShowPaymentForm").textContent="Record a Payment";msg("poolPaymentMsg","Payment record saved. Pending and Paid entries remain clearly distinguished for reconciliation.","ok");
   });
 }
 
