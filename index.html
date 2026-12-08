@@ -58,6 +58,7 @@
 <label>Public storefront link</label><div class="row mobile"><input id="storeLink" readonly><button id="copyLink">Copy link</button><button id="openStore" class="secondary">Open storefront</button></div></div>  <div class="tabs">  
 <button class="active" data-tab="overview">Overview</button><button data-tab="productsPanel">Products & Stock</button><button data-tab="financePanel">Finance</button><button data-tab="analysisPanel">Business Analyst</button><button data-tab="remindersPanel">Reminders</button><button data-tab="payoutPanel">Payment & Settlements</button><button data-tab="deliveryPanel">Deliveries</button><button data-tab="poolPanel">Pool Manager</button>  
 </div>  <div id="overview" class="tabPanel">  
+<div class="panel"><div class="row"><div style="flex:1"><h2>Pool Manager</h2><p class="muted">Run pool sessions, register players, record games and payments, track player balances and Chalk Person earnings, and review session history.</p></div><button type="button" data-tab="poolPanel">Open Pool Manager</button></div><div class="grid"><div class="tile"><div class="stat" id="poolOverviewActive">No active session</div><div class="statlabel">Active pool session</div></div><div class="tile"><div class="stat" id="poolOverviewGames">0</div><div class="statlabel">Games recorded</div></div><div class="tile"><div class="stat" id="poolOverviewPlayers">0</div><div class="statlabel">Players in active session</div></div></div></div>
 <div class="panel"><h2>Business overview</h2><p class="muted">Figures below use orders marked Paid and exclude delivery charges from product revenue.</p>  
 <div class="grid"><div class="tile"><div class="stat" id="overviewPaid">KSh 0</div><div class="statlabel">Paid product sales</div></div><div class="tile"><div class="stat" id="overviewExpenses">KSh 0</div><div class="statlabel">Recorded expenses</div></div><div class="tile"><div class="stat" id="overviewDifference">KSh 0</div><div class="statlabel">Sales less recorded expenses — not net profit</div></div></div>  
 <div id="overviewNote" class="notice">Add product purchase costs and record expenses to improve the accuracy of your reports.</div>  
@@ -194,6 +195,13 @@
     <div class="scroll"><table><thead><tr><th>Date</th><th>Player</th><th>Amount</th><th>Method</th><th>Status</th><th>Reference</th></tr></thead><tbody id="poolPaymentRows"><tr><td colspan="6">No payments recorded.</td></tr></tbody></table></div>
   </div>
   <div class="panel">
+    <h3>Pool Manager backup & restore</h3>
+    <p class="muted">Protect your session history by exporting a backup. Restore only a backup you trust. Backups contain player names, game records and payment references; keep the file private.</p>
+    <div class="row mobile"><button type="button" id="poolExportBackup">Download Pool Manager backup</button><label class="secondary" style="display:inline-flex;align-items:center;padding:10px 14px;border-radius:8px;border:1px solid #ccd3df;cursor:pointer">Restore backup<input type="file" id="poolImportBackup" accept="application/json,.json" style="display:none"></label></div>
+    <div id="poolBackupMsg" class="notice hidden"></div>
+    <p class="hint">Pool Manager data is currently stored in this browser and device, not synchronised to Supabase or other devices. Export backups regularly before changing devices or clearing browser data.</p>
+  </div>
+  <div class="panel">
     <h3>Session history</h3>
     <div id="poolSessionHistory" class="muted">No previous sessions.</div>
   </div>
@@ -235,7 +243,7 @@ function hide(id){$(id).classList.add("hidden")}
 function busy(b,on,label){if(!b)return;b.disabled=on;if(on){b.dataset.old=b.textContent;b.textContent=label||"Please wait…"}else if(b.dataset.old){b.textContent=b.dataset.old;delete b.dataset.old}}  
 function show(which){["auth","dashboard","store","rider","admin"].forEach(id=>$(id).classList.toggle("hidden",id!==which));$("logoutBtn").classList.toggle("hidden",which!=="dashboard"&&which!=="admin");$("myStoreBtn").classList.toggle("hidden",which!=="dashboard")}  
 function storeURL(id){return location.origin+location.pathname+"?store="+encodeURIComponent(id)}  
-function activateTabs(){document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tabPanel").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab))}))}  
+function activateTabs(){document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{const target=b.dataset.tab;document.querySelectorAll(".tabs [data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===target));document.querySelectorAll(".tabPanel").forEach(x=>x.classList.toggle("hidden",x.id!==target));if(target==="poolPanel")poolRender();if(target==="overview")poolRender()}))}  
 
 // ---------------- ZEVON POOL MANAGER ----------------
 // Browser-local persistence for this account. Each game stores an immutable settings snapshot.
@@ -252,6 +260,7 @@ function poolRender(){
   $("poolGameCount").textContent=s?s.games.length:0;
   $("poolPlayerCount").textContent=s?s.players.length:0;
   $("poolChalkTotal").textContent=poolMoney(s?s.games.reduce((a,g)=>a+Number(g.snapshot.chalkDeduction||0),0):0);
+  if($("poolOverviewActive")){ $("poolOverviewActive").textContent=s?s.name:"No active session"; $("poolOverviewGames").textContent=s?s.games.length:0; $("poolOverviewPlayers").textContent=s?s.players.length:0; }
   $("poolSessionSelect").innerHTML=poolState.sessions.length?poolState.sessions.slice().reverse().map(x=>`<option value="${esc(x.id)}" ${x.id===poolState.activeSessionId?"selected":""}>${esc(x.name)} (${x.status})</option>`).join(""):'<option value="">No sessions yet</option>';
   $("poolSessionStatus").textContent=s?(s.status==="open"?"Open · Created "+new Date(s.createdAt).toLocaleString():"Closed · "+new Date(s.closedAt||s.createdAt).toLocaleString()):"No session selected.";
   ["poolSettingsForm","poolPlayerForm","poolGameForm","poolPaymentForm","poolCloseSession"].forEach(id=>{const el=$(id);if(el)el.disabled=!s||s.status!=="open"});
@@ -290,6 +299,34 @@ function poolUpdateCalculation(){
 }
 function setupPoolManager(){
   poolLoad();
+  // Portable, versioned backup for this browser-local Pool Manager.
+  $("poolExportBackup").addEventListener("click",()=>{
+    try{
+      const payload={app:"ZEVON Pool Manager",version:1,exportedAt:new Date().toISOString(),owner:user?.id||"signed-out",data:poolState};
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+      const url=URL.createObjectURL(blob),a=document.createElement("a");
+      a.href=url;a.download="zevon-pool-manager-backup-"+new Date().toISOString().slice(0,10)+".json";
+      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      msg("poolBackupMsg","Backup downloaded. Store it somewhere private and safe.","ok");
+    }catch(err){msg("poolBackupMsg","Backup could not be created: "+err.message,"error")}
+  });
+  $("poolImportBackup").addEventListener("change",async e=>{
+    const file=e.target.files?.[0];if(!file)return;
+    try{
+      if(file.size>10*1024*1024)throw new Error("Backup file is too large (maximum 10 MB).");
+      const parsed=JSON.parse(await file.text());
+      const data=parsed?.app==="ZEVON Pool Manager"?parsed.data:parsed;
+      if(!data||!Array.isArray(data.sessions))throw new Error("This file is not a valid Pool Manager backup.");
+      for(const session of data.sessions){
+        if(!session||typeof session.id!=="string"||typeof session.name!=="string"||!Array.isArray(session.players)||!Array.isArray(session.games)||!Array.isArray(session.payments)||!session.settings)throw new Error("Backup structure is incomplete. Nothing was changed.");
+        if(![session.settings.contribution,session.settings.openingCost,session.settings.chalkDeduction].every(v=>Number.isFinite(Number(v))&&Number(v)>=0))throw new Error("Backup contains invalid session settings. Nothing was changed.");
+      }
+      if(!confirm("Restore this Pool Manager backup? It will replace the Pool Manager records currently stored in this browser for this signed-in account. Download a backup of the current data first if you may need it."))return;
+      poolState={sessions:data.sessions,activeSessionId:data.activeSessionId||data.sessions.at(-1)?.id||null};
+      if(poolState.activeSessionId&&!poolState.sessions.some(s=>s.id===poolState.activeSessionId))poolState.activeSessionId=poolState.sessions.at(-1)?.id||null;
+      poolSave();poolRender();msg("poolBackupMsg","Backup restored successfully in this browser. Check the session and payment history.","ok");
+    }catch(err){msg("poolBackupMsg","Restore failed: "+err.message,"error")}finally{e.target.value=""}
+  });
   $("poolNewSessionForm").addEventListener("submit",e=>{
     e.preventDefault();
     const settings={contribution:Number($("poolContribution").value),openingCost:Number($("poolOpeningCost").value),chalkDeduction:Number($("poolChalkDeduction").value),chalkName:$("poolChalkName").value.trim()};
