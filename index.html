@@ -756,9 +756,18 @@ async function hLoadOrders(){
   $('hKitchenQueue').innerHTML=active.map(o=>{const oi=(items||[]).filter(x=>x.order_id===o.id);return `<article class="delivery-card"><b>Order #${esc(o.order_number)}</b> · ${esc(o.order_type)} · ${esc(o.status)}<p class="muted">${dateText(o.created_at)} · ${hMoney(o.subtotal)}</p>${oi.map(it=>{const next=it.preparation_status==='queued'?'preparing':it.preparation_status==='preparing'?'ready':it.preparation_status==='ready'?'served':null;return `<div class="row" style="border-top:1px solid #e1e6ee;padding:8px 0"><span>${esc(it.item_name)} × ${it.quantity}<small class="muted"> · ${esc(it.preparation_status)}</small></span>${next?`<button type="button" data-h-kitchen-item="${esc(it.id)}" data-h-next="${next}">Mark ${next}</button>`:''}</div>`}).join("")}</article>`}).join("");
 }
 async function hCreateBusiness(e){
-  e.preventDefault();const b=$('hCreateBusinessBtn');busy(b,true,"Creating…");
+  e.preventDefault();const b=$('hCreateBusinessBtn');busy(b,true,"Checking login…");
   try{
-    const {data:business,error:be}=await db.from("hospitality_businesses").insert({owner_id:user.id,business_name:$('hBusinessName').value.trim(),legal_name:$('hLegalName').value.trim()||null,business_phone:$('hBusinessPhone').value.trim()||null}).select("id").single();if(be)throw be;
+    // Verify the live Supabase identity immediately before the RLS-protected insert.
+    const {data:authData,error:authError}=await db.auth.getUser();
+    if(authError)throw new Error('Your ZEVON login session could not be verified. Sign out, sign in again, then retry. ('+authError.message+')');
+    const authenticatedUser=authData?.user;
+    if(!authenticatedUser?.id)throw new Error('You are not signed in to ZEVON. Sign in with your normal account, then retry.');
+    user=authenticatedUser;
+    busy(b,true,"Creating…");
+    const businessPayload={owner_id:authenticatedUser.id,business_name:$('hBusinessName').value.trim(),legal_name:$('hLegalName').value.trim()||null,business_phone:$('hBusinessPhone').value.trim()||null};
+    const {data:business,error:be}=await db.from("hospitality_businesses").insert(businessPayload).select("id").single();
+    if(be)throw new Error('Business record was rejected by Supabase security. Verified account: '+authenticatedUser.id+'. Details: '+be.message);
     const {data:property,error:pe}=await db.from("hospitality_properties").insert({business_id:business.id,property_name:$('hPropertyName').value.trim(),property_type:$('hPropertyType').value,town:$('hTown').value.trim()||null,area:$('hArea').value.trim()||null,address:$('hAddress').value.trim()||null,landmark:$('hLandmark').value.trim()||null}).select("id").single();if(pe)throw pe;
     const types=$('hPropertyType').value==='combined'?['accommodation','food_dining']:$('hPropertyType').value==='hotel'?['accommodation']:['food_dining'];
     const {error:de}=await db.from("hospitality_departments").insert(types.map(department_type=>({business_id:business.id,property_id:property.id,department_type,is_enabled:true})));if(de)throw de;
