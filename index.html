@@ -74,7 +74,7 @@
 <div class="tile"><div class="stat" id="lowStockCount">0</div><div class="statlabel">Low / out-of-stock products</div></div>  
 </div>  
 <label>Public storefront link</label><div class="row mobile"><input id="storeLink" readonly><button id="copyLink">Copy link</button><button id="openStore" class="secondary">Open storefront</button></div></div>  <div class="tabs">  
-<button data-tab="poolPanel">Pool Manager</button><button class="active" data-tab="overview">Overview</button><button data-tab="productsPanel">Products & Stock</button><button data-tab="financePanel">Finance</button><button data-tab="analysisPanel">Business Analyst</button><button data-tab="remindersPanel">Reminders</button><button data-tab="payoutPanel">Payment & Settlements</button><button data-tab="deliveryPanel">Deliveries</button>  
+<button data-tab="poolPanel">Pool Manager</button><button class="active" data-tab="overview">Overview</button><button data-tab="hospitalityPanel">Hospitality</button><button data-tab="productsPanel">Products & Stock</button><button data-tab="financePanel">Finance</button><button data-tab="analysisPanel">Business Analyst</button><button data-tab="remindersPanel">Reminders</button><button data-tab="payoutPanel">Payment & Settlements</button><button data-tab="deliveryPanel">Deliveries</button>  
 </div>  <div id="overview" class="tabPanel">  
 <div class="panel"><div class="row"><div style="flex:1"><h2>Pool Manager</h2><p class="muted">Run pool sessions, register players, record games and payments, track player balances and Chalk Person earnings, and review session history.</p></div><button type="button" data-tab="poolPanel">Open Pool Manager</button></div><div class="grid"><div class="tile"><div class="stat" id="poolOverviewActive">No active session</div><div class="statlabel">Active pool session</div></div><div class="tile"><div class="stat" id="poolOverviewGames">0</div><div class="statlabel">Games recorded</div></div><div class="tile"><div class="stat" id="poolOverviewPlayers">0</div><div class="statlabel">Players in active session</div></div></div></div>
 <div class="panel"><h2>Business overview</h2><p class="muted">Figures below use orders marked Paid and exclude delivery charges from product revenue.</p>  
@@ -109,6 +109,38 @@
 <p class="hint">Never enter a full bank account number here. Bank payout cannot be activated until secure server-side encryption and bank transfer integration are implemented.</p>  
 <button id="savePayoutMethod">Save payout destination</button></form><div id="payoutMethodMsg" class="notice hidden"></div></div>  
 <div class="panel"><h2>Settlement status</h2><p class="muted">No merchant payout has been sent. Your earnings ledger and transfer processing are separate from customer M-Pesa checkout.</p><div id="payoutStatusNote" class="notice">Payout processing is not active yet. Pending verification destinations cannot receive funds.</div></div>  
+</div>
+
+<div id="hospitalityPanel" class="tabPanel hidden">
+  <div class="panel"><h2>ZEVON Hospitality</h2><p class="muted">Manage accommodation and food & dining under your existing ZEVON account. Hospitality businesses and properties remain separate from Commerce merchant profiles.</p>
+    <div id="hospitalityMsg" class="notice hidden"></div>
+    <div class="grid"><div><label>Active property</label><select id="hPropertySelect"><option value="">Choose a property</option></select></div><div><label>Property department</label><div id="hDepartmentStatus" class="notice">Choose a property to load its departments.</div></div></div>
+  </div>
+  <div class="panel"><h3>Create Hospitality business & property</h3><p class="hint">Create a business first, then its first property. A combined property enables both Accommodation and Food & Dining.</p>
+    <form id="hSetupForm"><div class="grid">
+      <div><label>Business name</label><input id="hBusinessName" maxlength="160" required placeholder="e.g. Kerio Hospitality"></div>
+      <div><label>Legal name (optional)</label><input id="hLegalName" maxlength="160"></div>
+      <div><label>Business phone</label><input id="hBusinessPhone" type="tel" maxlength="30"></div>
+      <div><label>Property name</label><input id="hPropertyName" maxlength="160" required placeholder="e.g. Kerio Hotel & Restaurant"></div>
+      <div><label>Property type</label><select id="hPropertyType"><option value="restaurant">Restaurant</option><option value="hotel">Hotel / accommodation</option><option value="combined">Hotel & restaurant</option></select></div>
+      <div><label>Town / city</label><input id="hTown" maxlength="100" placeholder="Eldoret"></div>
+      <div><label>Area / neighbourhood</label><input id="hArea" maxlength="120"></div>
+      <div><label>Street address / directions</label><input id="hAddress" maxlength="250"></div>
+      <div><label>Landmark (optional)</label><input id="hLandmark" maxlength="160"></div>
+    </div><p><button id="hCreateBusinessBtn" type="submit">Create business & property</button></p></form>
+  </div>
+  <div class="panel"><div class="row"><h3 style="flex:1">Restaurant operations</h3><button type="button" class="secondary" id="hRefreshBtn">Refresh</button></div>
+    <div class="tabs" id="hOpsTabs">
+      <button type="button" class="active" data-htab="hMenuArea">Menu</button><button type="button" data-htab="hTablesArea">Dining tables</button><button type="button" data-htab="hOrdersArea">New order</button><button type="button" data-htab="hKitchenArea">Kitchen queue</button>
+    </div>
+    <div id="hMenuArea" class="hOpsPanel">
+      <h3>Menu categories</h3><form id="hCategoryForm" class="row"><input id="hCategoryName" maxlength="100" placeholder="Category name (e.g. Main meals)" required><button type="submit">Add category</button></form><div id="hCategoryList" class="row"></div>
+      <hr style="border:0;border-top:1px solid #e1e6ee;margin:16px 0"><h3>Menu items</h3><form id="hItemForm"><div class="grid"><div><label>Item name</label><input id="hItemName" maxlength="140" required></div><div><label>Category</label><select id="hItemCategory"><option value="">Uncategorised</option></select></div><div><label>Price (KSh)</label><input id="hItemPrice" type="number" min="0" step=".01" required></div><div><label>Preparation station (optional)</label><input id="hItemStation" maxlength="80" placeholder="Grill / Bar / Kitchen"></div><div><label>Description (optional)</label><input id="hItemDescription" maxlength="300"></div></div><p><button type="submit">Add menu item</button></p></form><div id="hMenuItems" class="grid"></div>
+    </div>
+    <div id="hTablesArea" class="hOpsPanel hidden"><h3>Dining tables</h3><form id="hTableForm" class="row"><input id="hTableNumber" maxlength="30" placeholder="Table number / name" required><input id="hTableCapacity" type="number" min="1" max="100" value="4" required><button type="submit">Add table</button></form><div id="hTableList" class="grid"></div></div>
+    <div id="hOrdersArea" class="hOpsPanel hidden"><h3>Create restaurant order</h3><form id="hOrderForm"><div class="grid"><div><label>Order type</label><select id="hOrderType"><option value="dine_in">Dine-in</option><option value="takeaway">Takeaway</option><option value="delivery">Delivery</option><option value="room_service">Room service</option></select></div><div><label>Dining table (dine-in)</label><select id="hOrderTable"><option value="">No table selected</option></select></div><div><label>Order notes</label><input id="hOrderNotes" maxlength="500" placeholder="Special instructions"></div></div><div class="row"><div style="flex:2"><label>Menu item</label><select id="hOrderItem"><option value="">Choose menu item</option></select></div><div><label>Quantity</label><input id="hOrderQty" type="number" min="1" max="100" value="1"></div><button type="button" id="hAddOrderItem" class="secondary">Add item</button></div><div id="hCartItems"></div><p><b>Order total: <span id="hCartTotal">KSh 0.00</span></b></p><button type="submit">Place order</button></form><div id="hOrderMsg" class="notice hidden"></div><h3 style="margin-top:18px">Recent orders</h3><div id="hRecentOrders"></div></div>
+    <div id="hKitchenArea" class="hOpsPanel hidden"><h3>Kitchen queue</h3><p class="hint">Kitchen staff can move each item through Queued → Preparing → Ready → Served. Each change is recorded.</p><div id="hKitchenQueue">Select a property to load the kitchen queue.</div></div>
+  </div>
 </div>
 
 <div id="poolPanel" class="tabPanel hidden">
@@ -438,7 +470,7 @@ function setupPoolManager(){
     poolSave();poolRender();e.target.reset();$("poolPaymentArea").classList.add("hidden");msg("poolPaymentMsg","Transaction record saved. Pending and Paid entries remain clearly distinguished for reconciliation.","ok");
   });
 }
-async function init(){activateTabs();toggleSignupPayoutFields();togglePayoutFields();$("expenseDate").value=new Date().toISOString().slice(0,10);const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;setupPoolManager();if(riderMode){show("rider");if(user)await prepareRiderForm()}else if(storeId){show("store");await loadPublic()}else if(adminMode&&user){show("admin");await loadAdmin()}else if(user){show("dashboard");await loadDashboard()}else{show("auth");if(adminMode){$("signupForm").classList.add("hidden");$("auth").querySelector(".muted").textContent="Administrator sign in only."}}}  
+async function init(){activateTabs();setupHospitality();toggleSignupPayoutFields();togglePayoutFields();$("expenseDate").value=new Date().toISOString().slice(0,10);const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;setupPoolManager();if(riderMode){show("rider");if(user)await prepareRiderForm()}else if(storeId){show("store");await loadPublic()}else if(adminMode&&user){show("admin");await loadAdmin()}else if(user){show("dashboard");await loadDashboard()}else{show("auth");if(adminMode){$("signupForm").classList.add("hidden");$("auth").querySelector(".muted").textContent="Administrator sign in only."}}}  
 async function prepareRiderForm(){
   updateRiderVehicleFields();$("riderAuth").classList.add("hidden");$("riderProfileForm").classList.add("hidden");$("riderDeliveryPanel").classList.add("hidden");
   const {data,error}=await db.from("rider_profiles").select("id,verification_status,is_available,terms_version").eq("id",user.id).maybeSingle();
@@ -664,6 +696,89 @@ $("refreshRiderDeliveries").addEventListener("click",()=>loadRiderDeliveries());
 $("refreshMerchantDeliveries").addEventListener("click",()=>loadMerchantDeliverySetup());
 // ---------------- END DELIVERY WORKFLOW ----------------
 
+
+// ---------------- HOSPITALITY MODULE ----------------
+let hBusinesses=[],hProperties=[],hCategories=[],hMenuItems=[],hTables=[],hCart=[];
+const hMoney=n=>money(n);
+function hActiveProperty(){return hProperties.find(p=>p.id===$("hPropertySelect").value)||null}
+function hOpsTab(id){document.querySelectorAll("#hOpsTabs [data-htab]").forEach(b=>b.classList.toggle("active",b.dataset.htab===id));document.querySelectorAll(".hOpsPanel").forEach(x=>x.classList.toggle("hidden",x.id!==id))}
+async function hLoadBusinesses(){
+  const {data,error}=await db.from("hospitality_businesses").select("id,business_name,legal_name,business_phone,created_at").eq("owner_id",user.id).order("created_at",{ascending:false});
+  if(error)throw error;hBusinesses=data||[];
+  if(!hBusinesses.length){hProperties=[];$('hPropertySelect').innerHTML='<option value="">No property yet — create your first business above</option>';hRenderAll();return}
+  const ids=hBusinesses.map(x=>x.id);
+  const {data:props,error:pe}=await db.from("hospitality_properties").select("id,business_id,property_name,property_type,town,area,address,is_active").in("business_id",ids).order("created_at",{ascending:false});
+  if(pe)throw pe;hProperties=props||[];
+  const old=$('hPropertySelect').value;
+  $('hPropertySelect').innerHTML='<option value="">Choose a property</option>'+hProperties.map(p=>`<option value="${esc(p.id)}">${esc(p.property_name)} · ${esc(p.property_type)}</option>`).join("");
+  if(hProperties.some(p=>p.id===old))$('hPropertySelect').value=old;else if(hProperties.length)$('hPropertySelect').value=hProperties[0].id;
+  await hLoadProperty();
+}
+async function hLoadProperty(){
+  const p=hActiveProperty();hCategories=[];hMenuItems=[];hTables=[];hCart=[];
+  if(!p){$('hDepartmentStatus').textContent="Choose a property to load its departments.";hRenderAll();return}
+  const {data:deps,error}=await db.from("hospitality_departments").select("department_type,is_enabled").eq("property_id",p.id);
+  if(error)throw error;
+  $('hDepartmentStatus').textContent=(deps||[]).map(d=>(d.department_type==="food_dining"?"Food & Dining":"Accommodation")+": "+(d.is_enabled?"Enabled":"Disabled")).join(" · ")||"No departments configured.";
+  const food=(deps||[]).some(d=>d.department_type==="food_dining"&&d.is_enabled);
+  if(!food){$('hMenuItems').innerHTML='<p class="muted">Food & Dining is not enabled for this property.</p>';return}
+  const [c,i,t]=await Promise.all([
+    db.from("hospitality_menu_categories").select("id,name,description,sort_order,is_active").eq("property_id",p.id).order("sort_order").order("name"),
+    db.from("hospitality_menu_items").select("id,category_id,name,description,price,image_path,prep_station,is_available,sort_order").eq("property_id",p.id).order("sort_order").order("name"),
+    db.from("hospitality_dining_tables").select("id,table_number,display_name,capacity,status").eq("property_id",p.id).order("table_number")
+  ]);
+  if(c.error)throw c.error;if(i.error)throw i.error;if(t.error)throw t.error;
+  hCategories=c.data||[];hMenuItems=i.data||[];hTables=t.data||[];hRenderAll();await hLoadOrders();
+}
+function hRenderAll(){
+  $('hCategoryList').innerHTML=hCategories.length?hCategories.map(c=>`<span class="status">${esc(c.name)}</span>`).join(" "):'<span class="muted">No categories yet.</span>';
+  $('hItemCategory').innerHTML='<option value="">Uncategorised</option>'+hCategories.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+  $('hMenuItems').innerHTML=hMenuItems.length?hMenuItems.map(i=>`<article class="product"><b>${esc(i.name)}</b><div class="price">${hMoney(i.price)}</div><p class="muted">${esc(hCategories.find(c=>c.id===i.category_id)?.name||"Uncategorised")} · ${esc(i.prep_station||"General kitchen")} · ${i.is_available?"Available":"Unavailable"}</p><p class="hint">${esc(i.description||"")}</p><button type="button" class="secondary" data-h-toggle-item="${esc(i.id)}">${i.is_available?"Mark unavailable":"Mark available"}</button></article>`).join(""):'<p class="muted">No menu items yet.</p>';
+  $('hTableList').innerHTML=hTables.length?hTables.map(t=>`<article class="product"><b>Table ${esc(t.table_number)}</b><p class="muted">Capacity ${t.capacity} · ${esc(t.status)}</p></article>`).join(""):'<p class="muted">No dining tables added yet.</p>';
+  $('hOrderItem').innerHTML='<option value="">Choose menu item</option>'+hMenuItems.filter(i=>i.is_available).map(i=>`<option value="${esc(i.id)}">${esc(i.name)} · ${hMoney(i.price)}</option>`).join("");
+  $('hOrderTable').innerHTML='<option value="">No table selected</option>'+hTables.filter(t=>t.status==='available'||t.status==='occupied').map(t=>`<option value="${esc(t.id)}">${esc(t.table_number)} · ${esc(t.status)}</option>`).join("");
+  hRenderCart();
+}
+function hRenderCart(){
+  $('hCartItems').innerHTML=hCart.length?hCart.map((x,n)=>`<div class="row" style="padding:7px 0;border-bottom:1px solid #e1e6ee"><span>${esc(x.name)} × ${x.quantity}</span><b>${hMoney(x.price*x.quantity)}</b><button type="button" class="danger" data-h-remove-cart="${n}">Remove</button></div>`).join(""):'<p class="muted">No items added to this order.</p>';
+  $('hCartTotal').textContent=hMoney(hCart.reduce((s,x)=>s+x.price*x.quantity,0));
+}
+async function hLoadOrders(){
+  const p=hActiveProperty();if(!p)return;
+  const {data,error}=await db.from("hospitality_orders").select("id,order_number,order_type,status,subtotal,notes,created_at,table_id").eq("property_id",p.id).order("created_at",{ascending:false}).limit(25);
+  if(error)throw error;const rows=data||[];
+  $('hRecentOrders').innerHTML=rows.length?'<div class="scroll"><table><thead><tr><th>Order</th><th>Type</th><th>Status</th><th>Total</th><th>Placed</th></tr></thead><tbody>'+rows.map(o=>`<tr><td>#${esc(o.order_number)}</td><td>${esc(o.order_type)}</td><td>${esc(o.status)}</td><td>${hMoney(o.subtotal)}</td><td>${dateText(o.created_at)}</td></tr>`).join("")+'</tbody></table></div>':'<p class="muted">No orders yet.</p>';
+  const active=rows.filter(o=>!['served','cancelled'].includes(o.status));
+  if(!active.length){$('hKitchenQueue').innerHTML='<p class="muted">Kitchen queue is clear.</p>';return}
+  const ids=active.map(o=>o.id);
+  const {data:items,error:ie}=await db.from("hospitality_order_items").select("id,order_id,item_name,unit_price,quantity,line_total,preparation_status,notes").in("order_id",ids).order("created_at");
+  if(ie)throw ie;
+  $('hKitchenQueue').innerHTML=active.map(o=>{const oi=(items||[]).filter(x=>x.order_id===o.id);return `<article class="delivery-card"><b>Order #${esc(o.order_number)}</b> · ${esc(o.order_type)} · ${esc(o.status)}<p class="muted">${dateText(o.created_at)} · ${hMoney(o.subtotal)}</p>${oi.map(it=>{const next=it.preparation_status==='queued'?'preparing':it.preparation_status==='preparing'?'ready':it.preparation_status==='ready'?'served':null;return `<div class="row" style="border-top:1px solid #e1e6ee;padding:8px 0"><span>${esc(it.item_name)} × ${it.quantity}<small class="muted"> · ${esc(it.preparation_status)}</small></span>${next?`<button type="button" data-h-kitchen-item="${esc(it.id)}" data-h-next="${next}">Mark ${next}</button>`:''}</div>`}).join("")}</article>`}).join("");
+}
+async function hCreateBusiness(e){
+  e.preventDefault();const b=$('hCreateBusinessBtn');busy(b,true,"Creating…");
+  try{
+    const {data:business,error:be}=await db.from("hospitality_businesses").insert({owner_id:user.id,business_name:$('hBusinessName').value.trim(),legal_name:$('hLegalName').value.trim()||null,business_phone:$('hBusinessPhone').value.trim()||null}).select("id").single();if(be)throw be;
+    const {data:property,error:pe}=await db.from("hospitality_properties").insert({business_id:business.id,property_name:$('hPropertyName').value.trim(),property_type:$('hPropertyType').value,town:$('hTown').value.trim()||null,area:$('hArea').value.trim()||null,address:$('hAddress').value.trim()||null,landmark:$('hLandmark').value.trim()||null}).select("id").single();if(pe)throw pe;
+    const types=$('hPropertyType').value==='combined'?['accommodation','food_dining']:$('hPropertyType').value==='hotel'?['accommodation']:['food_dining'];
+    const {error:de}=await db.from("hospitality_departments").insert(types.map(department_type=>({business_id:business.id,property_id:property.id,department_type,is_enabled:true})));if(de)throw de;
+    $('hSetupForm').reset();msg('hospitalityMsg','Hospitality business and property created successfully.','ok');await hLoadBusinesses();$('hPropertySelect').value=property.id;await hLoadProperty();
+  }catch(err){msg('hospitalityMsg','Could not create Hospitality property: '+err.message,'error')}finally{busy(b,false)}
+}
+function setupHospitality(){
+  $('hSetupForm').addEventListener('submit',hCreateBusiness);
+  $('hPropertySelect').addEventListener('change',()=>hLoadProperty().catch(e=>msg('hospitalityMsg',e.message,'error')));
+  $('hRefreshBtn').onclick=()=>hLoadProperty().catch(e=>msg('hospitalityMsg',e.message,'error'));
+  $('hOpsTabs').querySelectorAll('[data-htab]').forEach(b=>b.onclick=()=>hOpsTab(b.dataset.htab));
+  $('hCategoryForm').addEventListener('submit',async e=>{e.preventDefault();const p=hActiveProperty();if(!p)return msg('hospitalityMsg','Create or select a property first.','error');try{const {error}=await db.from('hospitality_menu_categories').insert({property_id:p.id,name:$('hCategoryName').value.trim()});if(error)throw error;$('hCategoryName').value='';await hLoadProperty();msg('hospitalityMsg','Menu category added.','ok')}catch(x){msg('hospitalityMsg',x.message,'error')}});
+  $('hItemForm').addEventListener('submit',async e=>{e.preventDefault();const p=hActiveProperty();if(!p)return msg('hospitalityMsg','Create or select a property first.','error');try{const {error}=await db.from('hospitality_menu_items').insert({property_id:p.id,category_id:$('hItemCategory').value||null,name:$('hItemName').value.trim(),description:$('hItemDescription').value.trim()||null,price:Number($('hItemPrice').value),prep_station:$('hItemStation').value.trim()||null});if(error)throw error;$('hItemForm').reset();await hLoadProperty();msg('hospitalityMsg','Menu item added.','ok')}catch(x){msg('hospitalityMsg',x.message,'error')}});
+  $('hTableForm').addEventListener('submit',async e=>{e.preventDefault();const p=hActiveProperty();if(!p)return msg('hospitalityMsg','Create or select a property first.','error');try{const {error}=await db.from('hospitality_dining_tables').insert({property_id:p.id,table_number:$('hTableNumber').value.trim(),capacity:Number($('hTableCapacity').value)});if(error)throw error;$('hTableForm').reset();$('hTableCapacity').value=4;await hLoadProperty();msg('hospitalityMsg','Dining table added.','ok')}catch(x){msg('hospitalityMsg',x.message,'error')}});
+  $('hAddOrderItem').onclick=()=>{const id=$('hOrderItem').value,item=hMenuItems.find(x=>x.id===id),qty=Number($('hOrderQty').value);if(!item)return msg('hOrderMsg','Choose a menu item first.','error');if(!Number.isInteger(qty)||qty<1||qty>100)return msg('hOrderMsg','Enter a quantity from 1 to 100.','error');const found=hCart.find(x=>x.id===id);if(found)found.quantity+=qty;else hCart.push({id:item.id,name:item.name,price:Number(item.price),quantity:qty});hRenderCart();$('hOrderItem').value='';$('hOrderQty').value=1;hide('hOrderMsg')};
+  $('hOrderForm').addEventListener('submit',async e=>{e.preventDefault();const p=hActiveProperty();if(!p)return msg('hOrderMsg','Create or select a property first.','error');if(!hCart.length)return msg('hOrderMsg','Add at least one menu item.','error');const type=$('hOrderType').value,table=$('hOrderTable').value;if(type==='dine_in'&&!table)return msg('hOrderMsg','Choose a table for a dine-in order.','error');const b=e.submitter;busy(b,true,'Placing…');try{const {data,error}=await db.rpc('hospitality_create_order',{p_property_id:p.id,p_order_type:type,p_items:hCart.map(x=>({menu_item_id:x.id,quantity:x.quantity})),p_table_id:table||null,p_notes:$('hOrderNotes').value.trim()||null});if(error)throw error;hCart=[];$('hOrderNotes').value='';hRenderCart();await hLoadProperty();msg('hOrderMsg','Order placed successfully. Reference: '+data,'ok')}catch(x){msg('hOrderMsg','Order could not be placed: '+x.message,'error')}finally{busy(b,false)}});
+  $('hospitalityPanel').addEventListener('click',async e=>{const toggle=e.target.closest('[data-h-toggle-item]');if(toggle){const item=hMenuItems.find(x=>x.id===toggle.dataset.hToggleItem);if(!item)return;try{const {error}=await db.from('hospitality_menu_items').update({is_available:!item.is_available}).eq('id',item.id);if(error)throw error;await hLoadProperty()}catch(x){msg('hospitalityMsg',x.message,'error')}return}const rem=e.target.closest('[data-h-remove-cart]');if(rem){hCart.splice(Number(rem.dataset.hRemoveCart),1);hRenderCart();return}const kitchen=e.target.closest('[data-h-kitchen-item]');if(kitchen){busy(kitchen,true,'Saving…');try{const {error}=await db.rpc('hospitality_update_kitchen_item',{p_order_item_id:kitchen.dataset.hKitchenItem,p_new_status:kitchen.dataset.hNext});if(error)throw error;await hLoadOrders()}catch(x){msg('hospitalityMsg','Kitchen update failed: '+x.message,'error')}finally{busy(kitchen,false)}}});
+  if(user)hLoadBusinesses().catch(e=>msg('hospitalityMsg','Hospitality could not load: '+e.message,'error'));
+}
+
 async function loadAdmin(){  
   if(!user){show("auth");return}  
   $("riderApplications").textContent="Checking administrator permissions…";  
@@ -694,7 +809,7 @@ async function saveRiderReview(id,button){
   try{const {error}=await db.from("rider_profiles").update({verification_status:status,is_available:status==="verified"?available:false}).eq("id",id);if(error)throw error;msg("adminMsg","Rider review saved.","ok");await loadRiderApplications()}catch(e){msg("adminMsg","Could not save review: "+e.message,"error")}finally{busy(button,false)}  
 }  
 $("refreshRiders").addEventListener("click",()=>loadRiderApplications().catch(e=>msg("adminMsg",e.message,"error")));  
-db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(riderMode&&user){show("rider");prepareRiderForm().catch(e=>msg("riderProfileMsg",e.message,"error"))}else if(adminMode&&user){show("admin");loadAdmin().catch(e=>msg("adminMsg",e.message,"error"))}else if(!storeId&&user&&$("dashboard").classList.contains("hidden")){show("dashboard");loadDashboard().catch(e=>msg("orderMsg",e.message,"error"))}});  
+db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(user&&$("hospitalityPanel"))hLoadBusinesses().catch(e=>msg("hospitalityMsg",e.message,"error"));if(riderMode&&user){show("rider");prepareRiderForm().catch(e=>msg("riderProfileMsg",e.message,"error"))}else if(adminMode&&user){show("admin");loadAdmin().catch(e=>msg("adminMsg",e.message,"error"))}else if(!storeId&&user&&$("dashboard").classList.contains("hidden")){show("dashboard");loadDashboard().catch(e=>msg("orderMsg",e.message,"error"))}});  
 init().catch(e=>{show("auth");msg("authMsg","Could not start ZEVON: "+e.message,"error")});  
 })();  
 </script>  </body></html>
