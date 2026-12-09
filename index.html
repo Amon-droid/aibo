@@ -300,7 +300,9 @@ function poolRender(){
   $("poolSessionSelect").innerHTML=poolState.sessions.length?poolState.sessions.slice().reverse().map(x=>`<option value="${esc(x.id)}" ${x.id===poolState.activeSessionId?"selected":""}>${esc(x.name)} (${x.status})</option>`).join(""):'<option value="">No sessions yet</option>';
   $("poolSessionStatus").textContent=s?(s.status==="open"?"Open · Created "+new Date(s.createdAt).toLocaleString():"Closed · "+new Date(s.closedAt||s.createdAt).toLocaleString()):"No session selected.";
   ["poolSettingsForm","poolPlayerForm","poolGameForm","poolPaymentForm","poolCloseSession","poolAddPlayerToggle"].forEach(id=>{const el=$(id);if(el)el.disabled=!s||s.status!=="open"});
-  $("poolNewSessionToggle").classList.toggle("hidden",!!(s&&s.status==="open"));
+  // Keep New session available even while another session is open.
+  // Submitting a new session safely closes the previous open session and preserves its history.
+  $("poolNewSessionToggle").classList.remove("hidden");
   if(s){
     $("poolEditContribution").value=s.settings.contribution;
     $("poolEditOpeningCost").value=s.settings.openingCost;
