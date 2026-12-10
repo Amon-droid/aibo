@@ -763,6 +763,33 @@ function hSupabaseError(label, err, uid){
   if(uid)parts.push('Signed-in user ID: '+uid);
   return parts.join(' | ');
 }
+function hAuthContextDiagnostic(session, verifiedUser){
+  // Decode only the JWT payload locally. Never display or transmit the access token.
+  const token=session?.access_token;
+  let claims=null,decodeError=null;
+  if(!token)decodeError='No access token in the active session';
+  else try{
+    const part=token.split('.')[1];
+    if(!part)throw new Error('JWT payload is missing');
+    const base64=part.replace(/-/g,'+').replace(/_/g,'/');
+    claims=JSON.parse(decodeURIComponent(Array.from(atob(base64.padEnd(Math.ceil(base64.length/4)*4,'='))).map(c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0')).join('')));
+  }catch(e){decodeError='Could not decode JWT claims: '+e.message;}
+  const role=claims?.role||'missing';
+  const subject=claims?.sub||'missing';
+  const expectedProject=new URL(URL).hostname;
+  const projectMatch=expectedProject==='qcubbcgyjklzjiepqshj.supabase.co';
+  const subjectMatch=!!verifiedUser?.id&&subject===verifiedUser.id;
+  const roleMatch=role==='authenticated';
+  const tokenExpired=!!claims?.exp&&claims.exp*1000<=Date.now();
+  return [
+    'Auth diagnostic: JWT role='+role,
+    'JWT subject matches verified user='+subjectMatch,
+    'Project host='+expectedProject,
+    'Expected project host matches='+projectMatch,
+    'JWT expired='+tokenExpired,
+    decodeError
+  ].filter(Boolean).join(' | ');
+}
 async function hCreateBusiness(e){
   e.preventDefault();const b=$('hCreateBusinessBtn');busy(b,true,"Checking login…");
   let createdBusinessId=null;
@@ -777,11 +804,18 @@ async function hCreateBusiness(e){
     const authenticatedUser=authData?.user;
     if(!authenticatedUser?.id)throw new Error('Supabase returned no authenticated user. Sign in again, then retry.');
     if(sessionUser.id!==authenticatedUser.id)throw new Error('The browser session and verified Supabase user do not match. Sign out and sign in again.');
+    const authDiagnostic=hAuthContextDiagnostic(sessionData.session,authenticatedUser);
+    const tokenPart=sessionData.session?.access_token?.split('.')[1]||'';
+    let jwtClaims=null;
+    try{const normalized=tokenPart.replace(/-/g,'+').replace(/_/g,'/');jwtClaims=JSON.parse(atob(normalized.padEnd(Math.ceil(normalized.length/4)*4,'=')));}catch(_e){}
+    if(!jwtClaims||jwtClaims.role!=='authenticated'||jwtClaims.sub!==authenticatedUser.id||new URL(URL).hostname!=='qcubbcgyjklzjiepqshj.supabase.co'){
+      throw new Error('Authentication context did not pass validation. '+authDiagnostic+'. Sign out and sign in again; do not change database policies.');
+    }
     user=authenticatedUser;
     busy(b,true,"Creating business…");
     const businessPayload={owner_id:authenticatedUser.id,business_name:$('hBusinessName').value.trim(),legal_name:$('hLegalName').value.trim()||null,business_phone:$('hBusinessPhone').value.trim()||null};
     const {data:business,error:be}=await db.from("hospitality_businesses").insert(businessPayload).select("id").single();
-    if(be)throw new Error(hSupabaseError('Business insert rejected by Supabase RLS/database.',be,authenticatedUser.id));
+    if(be)throw new Error(hSupabaseError('Business insert rejected by Supabase RLS/database.',be,authenticatedUser.id)+' | '+authDiagnostic+' | Submitted owner_id matches JWT subject='+String(businessPayload.owner_id===jwtClaims.sub));
     if(!business?.id)throw new Error('Supabase did not return the new business ID. No property was created.');
     createdBusinessId=business.id;
     busy(b,true,"Creating property…");
