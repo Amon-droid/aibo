@@ -544,7 +544,7 @@ async function saveSettlementPreference(mode){
  else{const r=await db.from("merchant_settlement_preferences").insert({merchant_id:user.id,settlement_mode:mode,settlement_frequency:"daily",default_payout_method_id:null});if(r.error)throw r.error}  
 }  
 async function processPendingPayoutOnboarding(account){  
- const meta=account?.user_metadata||{},pending=meta.zevon_payout_onboarding;if(!pending||payoutOnboardingProcessedFor===user.id)return;  
+ const meta=account?.user_metadata||{},pending=meta.data:{account_type:"merchant",business_name:"My Business",business_type:"general",;if(!pending||payoutOnboardingProcessedFor===user.id)return;  
  if(payoutOnboardingTask)return payoutOnboardingTask;  
  payoutOnboardingTask=(async()=>{try{  
   await saveSettlementPreference(pending.settlement_mode==="manual"?"manual":"automatic");  
