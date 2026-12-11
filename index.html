@@ -1,8 +1,7 @@
 <!doctype html>  <html lang="en">  
 <head>  
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">  
-<title>ZEVON | Hospitality Auth Diagnostic V4</title>
-<meta name="zevon-diagnostic-version" content="V4-JWT-CLAIMS">  
+<title>ZEVON | Everything Business. One Intelligence.</title>  
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  
 <style>  
 :root{font-family:Arial,sans-serif;color:#172033;background:#f4f6fa}*{box-sizing:border-box}body{margin:0}header{background:#101827;color:white;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:23px;font-weight:800;letter-spacing:2px}.brand small{display:block;font-size:10px;color:#b9c5d8;letter-spacing:1px}main{max-width:1150px;margin:22px auto;padding:0 14px}.panel,.tile{background:white;border:1px solid #e1e6ee;border-radius:13px;padding:17px;margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row button{flex:0 0 auto}h1{font-size:25px;margin:0 0 8px}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}.muted,.hint{color:#687386;font-size:13px}label{display:block;font-size:13px;font-weight:bold;margin:10px 0 5px}input,textarea,select{width:100%;padding:11px;border:1px solid #ccd4df;border-radius:8px;font:inherit;background:white}textarea{min-height:75px}button{border:0;border-radius:8px;padding:11px 14px;background:#2457d6;color:white;font-weight:bold;cursor:pointer}button:disabled{opacity:.55}.secondary{background:#e9eef8;color:#20365f}.danger{background:#b93636}.hidden{display:none!important}.notice{padding:11px;border-radius:8px;background:#edf3ff;color:#1b438f;margin:10px 0}.error{background:#fff0f0;color:#a32222}.ok{background:#eaf8ef;color:#17683c}.product{border:1px solid #e1e6ee;border-radius:10px;padding:13px}.product-photo{width:100%;height:170px;object-fit:cover;border-radius:8px;background:#eef1f5;display:block;margin:0 0 10px}.photo-thumb{width:76px;height:76px;object-fit:cover;border-radius:7px;border:1px solid #d8deea}.photo-item{display:inline-flex;flex-direction:column;gap:5px;margin:5px;vertical-align:top}.photo-actions{display:flex;gap:4px;flex-wrap:wrap}.photo-actions button{font-size:11px;padding:6px 8px}dialog{border:0;border-radius:12px;max-width:min(92vw,700px);padding:12px;box-shadow:0 10px 40px #0005}dialog::backdrop{background:#0009}dialog img{display:block;max-width:86vw;max-height:75vh;object-fit:contain}.price{font-weight:bold;color:#173eaa;margin:5px 0}.stat{font-size:24px;font-weight:bold}.statlabel{font-size:12px;color:#687386}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px;border-bottom:1px solid #e1e6ee;vertical-align:top}.status{background:#edf1f7;padding:3px 7px;border-radius:20px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}.tabs button{background:#e9eef8;color:#20365f}.tabs button.active{background:#2457d6;color:white}.metric{font-size:23px;font-weight:bold;margin:4px 0}.low{color:#a32222;font-weight:bold}.good{color:#17683c;font-weight:bold}.recommendation{border-left:4px solid #2457d6;padding:10px 12px;background:#f5f7fc;border-radius:6px;margin:9px 0}.delivery-card{border:1px solid #dce3ee;border-radius:10px;padding:13px;margin:10px 0;background:#fff}.delivery-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.delivery-actions button{flex:0 0 auto}.delivery-proof{max-width:100%;font-size:13px}.delivery-meta{font-size:12px;color:#687386;line-height:1.6}footer{text-align:center;color:#687386;padding:22px;font-size:12px}@media(max-width:560px){main{margin:12px auto}.panel{padding:13px}.row.mobile{display:block}.row.mobile>*{width:100%;margin:4px 0}}  
@@ -545,7 +544,7 @@ async function saveSettlementPreference(mode){
  else{const r=await db.from("merchant_settlement_preferences").insert({merchant_id:user.id,settlement_mode:mode,settlement_frequency:"daily",default_payout_method_id:null});if(r.error)throw r.error}  
 }  
 async function processPendingPayoutOnboarding(account){  
- const meta=account?.user_metadata||{},pending=meta.zevon_payout_onboarding;if(!pending||payoutOnboardingProcessedFor===user.id)return;  
+ const meta=account?.user_metadata||{},pending=meta.data:{account_type:"merchant",business_name:"My Business",business_type:"general",;if(!pending||payoutOnboardingProcessedFor===user.id)return;  
  if(payoutOnboardingTask)return payoutOnboardingTask;  
  payoutOnboardingTask=(async()=>{try{  
   await saveSettlementPreference(pending.settlement_mode==="manual"?"manual":"automatic");  
@@ -640,4 +639,4 @@ function renderPublic(){
       <div class="price">${money(p.price)}</div>
       <div class="muted">
         ${p.in_stock ? "In stock" : "Out of stock"}
-      </di
+      
