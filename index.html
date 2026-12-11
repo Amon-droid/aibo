@@ -74,7 +74,7 @@
 <div class="tile"><div class="stat" id="lowStockCount">0</div><div class="statlabel">Low / out-of-stock products</div></div>  
 </div>  
 <label>Public storefront link</label><div class="row mobile"><input id="storeLink" readonly><button id="copyLink">Copy link</button><button id="openStore" class="secondary">Open storefront</button></div></div>  <div class="tabs">  
-<button data-tab="poolPanel">Pool Manager</button><button class="active" data-tab="overview">Overview</button><button data-tab="hospitalityPanel">Hospitality</button><button data-tab="productsPanel">Products & Stock</button><button data-tab="financePanel">Finance</button><button data-tab="analysisPanel">Business Analyst</button><button data-tab="remindersPanel">Reminders</button><button data-tab="payoutPanel">Payment & Settlements</button><button data-tab="deliveryPanel">Deliveries</button>  
+<button data-tab="poolPanel">Pool Manager</button><button class="active" data-tab="overview">Overview</button><button data-tab="hospitalityPanel">Hospitality</button><button data-tab="productsPanel">Products & Stock</button><button data-tab="financePanel">Finance</button><button data-tab="analysisPanel">Business Analyst</button><button data-tab="intelligencePanel">ZEVON Intelligence</button><button data-tab="remindersPanel">Reminders</button><button data-tab="payoutPanel">Payment & Settlements</button><button data-tab="deliveryPanel">Deliveries</button>  
 </div>  <div id="overview" class="tabPanel">  
 <div class="panel"><div class="row"><div style="flex:1"><h2>Pool Manager</h2><p class="muted">Run pool sessions, register players, record games and payments, track player balances and Chalk Person earnings, and review session history.</p></div><button type="button" data-tab="poolPanel">Open Pool Manager</button></div><div class="grid"><div class="tile"><div class="stat" id="poolOverviewActive">No active session</div><div class="statlabel">Active pool session</div></div><div class="tile"><div class="stat" id="poolOverviewGames">0</div><div class="statlabel">Games recorded</div></div><div class="tile"><div class="stat" id="poolOverviewPlayers">0</div><div class="statlabel">Players in active session</div></div></div></div>
 <div class="panel"><h2>Business overview</h2><p class="muted">Figures below use orders marked Paid and exclude delivery charges from product revenue.</p>  
@@ -92,7 +92,17 @@
 <div class="panel"><h2>Record a business expense</h2><form id="expenseForm"><div class="grid"><div><label>Category</label><select id="expenseCategory" required><option value="Rent">Rent</option><option value="Transport">Transport</option><option value="Utilities">Utilities</option><option value="Salaries">Salaries</option><option value="Stock purchases">Stock purchases</option><option value="Marketing">Marketing</option><option value="Packaging">Packaging</option><option value="Repairs">Repairs</option><option value="Other">Other</option></select></div><div><label>Description</label><input id="expenseDescription" maxlength="200" required></div><div><label>Amount (KSh)</label><input id="expenseAmount" type="number" min=".01" step=".01" required></div><div><label>Date</label><input id="expenseDate" type="date" required></div></div><p><button id="saveExpense">Record expense</button></p></form><div id="expenseMsg" class="notice hidden"></div></div>  
 <div class="panel"><h2>Finance summary</h2><div class="grid"><div class="tile"><div class="metric" id="financeRevenue">KSh 0</div><div class="statlabel">Paid product revenue</div></div><div class="tile"><div class="metric" id="financeExpenses">KSh 0</div><div class="statlabel">Recorded expenses</div></div><div class="tile"><div class="metric" id="financeDifference">KSh 0</div><div class="statlabel">Revenue less recorded expenses</div></div></div><p class="hint">This is a cash/recorded-expense comparison, not a complete profit-and-loss statement. Product cost of goods sold, unpaid expenses, taxes and other costs may be missing.</p>  
 <h3>Recorded expenses</h3><div class="scroll"><table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th></th></tr></thead><tbody id="expenseRows"></tbody></table></div></div>  
-</div>  <div id="analysisPanel" class="tabPanel hidden"><div class="panel"><h2>ZEVON Business Analyst</h2><p class="muted">Evidence-based observations from the information currently recorded in your ZEVON account.</p><div id="analysisContent">Preparing analysis…</div><button id="refreshAnalysis" class="secondary">Refresh analysis</button></div></div>  
+</div>  <div id="analysisPanel" class="tabPanel hidden"><div class="panel"><h2>ZEVON Business Analyst</h2><p class="muted">Evidence-based observations from the information currently recorded in your ZEVON account.</p><div id="analysisContent">Preparing analysis…</div><button id="refreshAnalysis" class="secondary">Refresh analysis</button></div></div>
+<div id="intelligencePanel" class="tabPanel hidden">
+  <div class="panel">
+    <h2>ZEVON Intelligence</h2>
+    <p class="muted">Your AI business operator. Ask questions, think through decisions and develop business plans. This first prototype can converse and remember saved context; it does not yet execute business actions or read live business records.</p>
+    <div class="row mobile"><div><label for="intelligenceSessionSelect">Conversation history</label><select id="intelligenceSessionSelect"><option value="">Choose a conversation</option></select></div><button type="button" id="intelligenceNewChat">New conversation</button></div>
+    <div id="intelligenceStatus" class="notice">Preparing ZEVON Intelligence…</div>
+    <div id="intelligenceMessages" aria-live="polite" style="min-height:180px;max-height:52vh;overflow:auto;border:1px solid #e1e6ee;border-radius:10px;padding:12px;margin:12px 0;background:#f8faff"><p class="muted">Start a conversation with ZEVON Intelligence.</p></div>
+    <form id="intelligenceForm"><label for="intelligenceInput">Your message</label><textarea id="intelligenceInput" maxlength="8000" rows="3" placeholder="What would you like to work on?" required></textarea><p class="row"><button id="intelligenceSend" type="submit">Send message</button><span class="hint">Do not enter passwords, API keys, M-Pesa PINs or sensitive customer details.</span></p></form>
+  </div>
+</div>  
 <div id="remindersPanel" class="tabPanel hidden"><div class="panel"><h2>Business reminders</h2><form id="reminderForm"><div class="grid"><div><label>Reminder title</label><input id="reminderTitle" maxlength="150" required></div><div><label>Details</label><input id="reminderDescription" maxlength="500"></div><div><label>Due date and time</label><input id="reminderDue" type="datetime-local"></div></div><p><button id="saveReminder">Add reminder</button></p></form><div id="reminderMsg" class="notice hidden"></div><h3>Upcoming and open reminders</h3><div id="reminderRows"></div></div></div>  <div id="payoutPanel" class="tabPanel hidden">  
 <div class="panel"><h2>Merchant settlement preferences</h2><p class="muted">Choose how you want ZEVON to settle eligible merchant earnings. You can change this preference later.</p>  
 <label>Settlement preference</label><select id="settlementMode"><option value="automatic">Automatic daily settlement</option><option value="manual">Manual withdrawal requests</option></select>  
@@ -297,7 +307,8 @@ const URL="https://qcubbcgyjklzjiepqshj.supabase.co";
 const KEY="sb_publishable_k60zm0LE4iJGDc_Zh9Vxuw_Ajulv0no";  
 const PAYMENT_URL=URL+"/functions/v1/super-function";  
 const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);  
-let payoutOnboardingTask=null,payoutOnboardingProcessedFor=null;  
+let payoutOnboardingTask=null,payoutOnboardingProcessedFor=null;
+let intelligenceSessionId=null,intelligenceSessions=[],intelligenceSending=false;  
 let user=null,riderMode=new URLSearchParams(location.search).get("rider")==="1",adminMode=new URLSearchParams(location.search).get("admin")==="1",storeId=new URLSearchParams(location.search).get("store"),products=[],orders=[],publicProducts=[],cart=[],selectedPhotoFiles=[],editingImageUrls=[],expenses=[],reminders=[],movements=[],merchantDeliveries=[],riderDeliveries=[];  
 const money=n=>"KSh "+Number(n||0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});  
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));  
@@ -307,7 +318,7 @@ function hide(id){$(id).classList.add("hidden")}
 function busy(b,on,label){if(!b)return;b.disabled=on;if(on){b.dataset.old=b.textContent;b.textContent=label||"Please wait…"}else if(b.dataset.old){b.textContent=b.dataset.old;delete b.dataset.old}}  
 function show(which){["auth","dashboard","store","rider","admin"].forEach(id=>$(id).classList.toggle("hidden",id!==which));$("logoutBtn").classList.toggle("hidden",which!=="dashboard"&&which!=="admin");$("myStoreBtn").classList.toggle("hidden",which!=="dashboard");$("headerPoolBtn").classList.toggle("hidden",which!=="dashboard")}  
 function storeURL(id){return location.origin+location.pathname+"?store="+encodeURIComponent(id)}  
-function activateTabs(){document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{const target=b.dataset.tab;document.querySelectorAll(".tabs [data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===target));document.querySelectorAll(".tabPanel").forEach(x=>x.classList.toggle("hidden",x.id!==target));if(target==="poolPanel")poolRender();if(target==="overview")poolRender()}))}  
+function activateTabs(){document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{const target=b.dataset.tab;document.querySelectorAll(".tabs [data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===target));document.querySelectorAll(".tabPanel").forEach(x=>x.classList.toggle("hidden",x.id!==target));if(target==="poolPanel")poolRender();if(target==="overview")poolRender();if(target==="intelligencePanel")loadIntelligence().catch(e=>msg("intelligenceStatus","Could not load Intelligence: "+e.message,"error"))}))}  
 
 // ---------------- ZEVON POOL MANAGER ----------------
 // Browser-local persistence for this account. Each game stores an immutable settings snapshot.
@@ -570,7 +581,66 @@ $("payoutMethodType").addEventListener("change",togglePayoutFields);
 $("saveSettlementMode").onclick=async()=>{const b=$("saveSettlementMode");busy(b,true,"Saving…");try{await saveSettlementPreference($("settlementMode").value);msg("settlementMsg","Settlement preference saved. Transfers are not active yet.","ok")}catch(e){msg("settlementMsg","Could not save preference: "+e.message,"error")}finally{busy(b,false)}};  
 $("payoutMethodForm").onsubmit=async e=>{e.preventDefault();const t=$("payoutMethodType").value,method={method_type:t,account_name:$("payoutAccountName").value.trim()};if(t==="mpesa_number")method.phone_number=$("payoutPhone").value.trim();if(t==="mpesa_till"||t==="mpesa_paybill")method.business_shortcode=$("payoutShortcode").value.trim();if(t==="mpesa_paybill")method.account_reference=$("payoutReference").value.trim();if(t==="bank_account"){method.bank_name=$("payoutBankName").value.trim();method.bank_branch=$("payoutBankBranch").value.trim();method.bank_account_last4=$("payoutBankLast4").value.trim()}const b=$("savePayoutMethod");busy(b,true,"Saving…");try{await saveUnverifiedPayoutMethod(method);$("payoutMethodForm").reset();togglePayoutFields();msg("payoutMethodMsg","Payout destination saved as Pending verification. It cannot receive money yet.","ok");await loadPayoutSettings()}catch(x){msg("payoutMethodMsg","Could not save payout destination: "+x.message,"error")}finally{busy(b,false)}};  
   
-async function loadDashboard(){ $("storeLink").value=storeURL(user.id);await processPendingPayoutOnboarding(user);await Promise.all([loadProducts(),loadOrders(),loadExpenses(),loadReminders(),loadPayoutSettings()]);await loadStockHistory();await loadMerchantDeliverySetup();renderBusinessSummary()}  
+async function loadDashboard(){ $("storeLink").value=storeURL(user.id);await processPendingPayoutOnboarding(user);await Promise.all([loadProducts(),loadOrders(),loadExpenses(),loadReminders(),loadPayoutSettings()]);await loadStockHistory();await loadMerchantDeliverySetup();renderBusinessSummary()} 
+async function loadIntelligence(){
+  if(!user){msg("intelligenceStatus","Sign in to use ZEVON Intelligence.","error");return}
+  msg("intelligenceStatus","Loading your conversations…");
+  const {data,error}=await db.from("intelligence_sessions").select("id,title,created_at,updated_at,status").eq("user_id",user.id).eq("status","active").order("updated_at",{ascending:false}).limit(30);
+  if(error)throw error;
+  intelligenceSessions=data||[];
+  $("intelligenceSessionSelect").innerHTML='<option value="">Choose a conversation</option>'+intelligenceSessions.map(x=>`<option value="${esc(x.id)}">${esc(x.title||"New conversation")} · ${dateText(x.updated_at)}</option>`).join("");
+  if(intelligenceSessionId&&!intelligenceSessions.some(x=>x.id===intelligenceSessionId))intelligenceSessionId=null;
+  if(!intelligenceSessionId&&intelligenceSessions.length)intelligenceSessionId=intelligenceSessions[0].id;
+  $("intelligenceSessionSelect").value=intelligenceSessionId||"";
+  if(intelligenceSessionId)await loadIntelligenceMessages();
+  else {$ ("intelligenceMessages").innerHTML='<p class="muted">No conversations yet. Select New conversation to begin.</p>';msg("intelligenceStatus","Ready. Start your first conversation.","ok")}
+}
+async function loadIntelligenceMessages(){
+  if(!intelligenceSessionId)return;
+  const {data,error}=await db.from("intelligence_messages").select("id,role,content,created_at").eq("session_id",intelligenceSessionId).eq("user_id",user.id).order("created_at",{ascending:true}).limit(100);
+  if(error)throw error;
+  const rows=data||[];
+  $("intelligenceMessages").innerHTML=rows.length?rows.map(m=>`<div style="margin:10px 0;padding:10px 12px;border-radius:9px;background:${m.role==="assistant"?'#eaf0ff':'#fff'};border:1px solid #e1e6ee"><b>${m.role==="assistant"?"ZEVON Intelligence":"You"}</b><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px">${esc(m.content)}</div><small class="muted">${dateText(m.created_at)}</small></div>`).join(""):'<p class="muted">This conversation is empty. Send your first message.</p>';
+  const box=$("intelligenceMessages");box.scrollTop=box.scrollHeight;
+  msg("intelligenceStatus","Conversation ready.","ok");
+}
+async function createIntelligenceSession(){
+  if(!user)throw new Error("Sign in first.");
+  const {data,error}=await db.from("intelligence_sessions").insert({user_id:user.id,title:"New conversation",provider:"openai"}).select("id,title,created_at,updated_at,status").single();
+  if(error)throw error;
+  intelligenceSessionId=data.id;
+  intelligenceSessions=[data,...intelligenceSessions];
+  $("intelligenceSessionSelect").innerHTML='<option value="">Choose a conversation</option>'+intelligenceSessions.map(x=>`<option value="${esc(x.id)}">${esc(x.title||"New conversation")} · ${dateText(x.updated_at)}</option>`).join("");
+  $("intelligenceSessionSelect").value=intelligenceSessionId;
+  $("intelligenceMessages").innerHTML='<p class="muted">New conversation started. Ask ZEVON Intelligence anything about your business plans.</p>';
+  msg("intelligenceStatus","New conversation ready.","ok");
+}
+async function sendIntelligenceMessage(e){
+  e.preventDefault();
+  if(intelligenceSending)return;
+  const message=$("intelligenceInput").value.trim();if(!message)return;
+  const button=$("intelligenceSend");intelligenceSending=true;busy(button,true,"Thinking…");
+  try{
+    if(!intelligenceSessionId)await createIntelligenceSession();
+    const outgoing=message;$("intelligenceInput").value="";
+    msg("intelligenceStatus","ZEVON Intelligence is thinking…");
+    const {data,error}=await db.functions.invoke("zevon-intelligence",{body:{session_id:intelligenceSessionId,message:outgoing}});
+    if(error)throw new Error(error.message||"Could not reach the Intelligence service.");
+    if(data?.error)throw new Error(data.error);
+    await loadIntelligenceMessages();
+    const session=intelligenceSessions.find(x=>x.id===intelligenceSessionId);
+    if(session&&session.title==="New conversation"){
+      session.title=outgoing.slice(0,55)+(outgoing.length>55?"…":"");
+      await db.from("intelligence_sessions").update({title:session.title}).eq("id",intelligenceSessionId).eq("user_id",user.id);
+      await loadIntelligence();
+    }
+  }catch(err){msg("intelligenceStatus","Message not completed: "+(err.message||String(err)),"error");}
+  finally{intelligenceSending=false;busy(button,false);}
+}
+$("intelligenceNewChat").addEventListener("click",async()=>{try{await createIntelligenceSession()}catch(e){msg("intelligenceStatus","Could not start a conversation: "+e.message,"error")}});
+$("intelligenceSessionSelect").addEventListener("change",async e=>{intelligenceSessionId=e.target.value||null;try{if(intelligenceSessionId)await loadIntelligenceMessages();else $("intelligenceMessages").innerHTML='<p class="muted">Choose a conversation or start a new one.</p>'}catch(x){msg("intelligenceStatus",x.message,"error")}});
+$("intelligenceForm").addEventListener("submit",sendIntelligenceMessage);
+ 
 async function loadProducts(){const {data,error}=await db.from("products").select("id,user_id,name,price,purchase_cost,stock,low_stock_threshold,image_urls,created_at").eq("user_id",user.id).order("created_at",{ascending:false});if(error){$("products").textContent="Could not load products: "+error.message;msg("productMsg","Product data could not be loaded: "+error.message,"error");return}products=data||[];$("productCount").textContent=products.length;renderProducts();renderStockAlerts();renderBusinessSummary()}  
 function renderProducts(){if(!products.length){$("products").innerHTML='<p class="muted">No products yet. Add your first product above.</p>';return}const root=$("products");root.innerHTML=products.map(p=>{const low=Number(p.stock||0)<=Number(p.low_stock_threshold??5);return `<article class="product">${p.image_urls?.[0]?`<img class="product-photo" src="${esc(p.image_urls[0])}" alt="${esc(p.name)}" data-view-image="${esc(p.image_urls[0])}">`:``}<b>${esc(p.name)}</b><div class="price">${money(p.price)}</div><div class="muted">Purchase cost: ${p.purchase_cost==null?"Not recorded":money(p.purchase_cost)}</div><div class="${low?"low":"muted"}">Stock: ${Number(p.stock||0)} · Alert at ${Number(p.low_stock_threshold??5)}</div><div class="row" style="margin-top:9px"><button class="secondary" data-edit="${esc(p.id)}">Edit</button><button class="danger" data-del="${esc(p.id)}">Delete</button></div></article>`}).join("");root.querySelectorAll("[data-view-image]").forEach(img=>img.onclick=()=>showLargeImage(img.dataset.viewImage));root.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editProduct(b.dataset.edit));root.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>deleteProduct(b.dataset.del))}  
 function renderStockAlerts(){const low=products.filter(p=>Number(p.stock||0)<=Number(p.low_stock_threshold??5));$("lowStockCount").textContent=low.length;$("stockAlerts").innerHTML=low.length?low.map(p=>`<tr><td>${esc(p.name)}</td><td>${Number(p.stock||0)}</td><td>${Number(p.low_stock_threshold??5)}</td><td class="low">${Number(p.stock||0)===0?"OUT OF STOCK":"LOW STOCK"}</td></tr>`).join(""):'<tr><td colspan="4">No products currently below their alert threshold.</td></tr>';$("overviewStock").innerHTML=low.length?low.slice(0,6).map(p=>`<div class="recommendation"><b>${esc(p.name)}</b>: ${Number(p.stock||0)} left (alert at ${Number(p.low_stock_threshold??5)})</div>`).join(""):"No low-stock products right now."}  
