@@ -347,7 +347,7 @@
 const URL="https://qcubbcgyjklzjiepqshj.supabase.co";  
 const KEY="sb_publishable_k60zm0LE4iJGDc_Zh9Vxuw_Ajulv0no";  
 const PAYMENT_URL=URL+"/functions/v1/super-function";  
-const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);  
+const db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}),$=id=>document.getElementById(id);  
 let payoutOnboardingTask=null,payoutOnboardingProcessedFor=null;
 let intelligenceSessionId=null,intelligenceSessions=[],intelligenceBusinessAccounts=[],intelligenceSending=false,intelligenceProfile=null,intelligenceMemories=[];  
 let user=null,riderMode=new URLSearchParams(location.search).get("rider")==="1",adminMode=new URLSearchParams(location.search).get("admin")==="1",storeId=new URLSearchParams(location.search).get("store"),products=[],orders=[],publicProducts=[],cart=[],selectedPhotoFiles=[],editingImageUrls=[],expenses=[],reminders=[],movements=[],merchantDeliveries=[],riderDeliveries=[];  
@@ -885,8 +885,6 @@ $("intelligencePhotoInput").addEventListener("change",async()=>{
   finally{busy(button,false);}
 });
 $("intelligenceVideoInput").addEventListener("change",()=>previewIntelligenceMedia($("intelligenceVideoInput"),"video"));
-$("intelligenceAnalyzeMedia").addEventListener("click",analyzeIntelligenceMedia);
-$("intelligenceClearMedia").addEventListener("click",clearIntelligenceMedia);
 
 $("intelligenceForm").addEventListener("submit",sendIntelligenceMessage);
 
@@ -1214,6 +1212,6 @@ async function saveRiderReview(id,button){
 }  
 $("refreshRiders").addEventListener("click",()=>loadRiderApplications().catch(e=>msg("adminMsg",e.message,"error")));  
 db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(user&&$("hospitalityPanel"))hLoadBusinesses().catch(e=>msg("hospitalityMsg",e.message,"error"));if(riderMode&&user){show("rider");prepareRiderForm().catch(e=>msg("riderProfileMsg",e.message,"error"))}else if(adminMode&&user){show("admin");loadAdmin().catch(e=>msg("adminMsg",e.message,"error"))}else if(!storeId&&user&&$("dashboard").classList.contains("hidden")){show("dashboard");loadDashboard().catch(e=>msg("orderMsg",e.message,"error"))}});  
-init().catch(e=>{show("auth");msg("authMsg","Could not start ZEVON: "+e.message,"error")});  
+init().catch(e=>{if(user){show(riderMode?"rider":adminMode?"admin":"dashboard");const target=riderMode?"riderProfileMsg":adminMode?"adminMsg":"orderMsg";msg(target,"ZEVON started, but some account data could not load: "+e.message,"error")}else{show("auth");msg("authMsg","Could not start ZEVON: "+e.message,"error")}});  
 })();  
 </script>  </body></html>
