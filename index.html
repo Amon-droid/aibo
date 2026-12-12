@@ -23,6 +23,15 @@
 .pool-roster .product{flex:0 0 180px;min-width:180px;width:180px;display:flex;flex-direction:column;align-items:stretch;gap:7px;scroll-snap-align:start}
 .pool-roster .product button{width:100%;margin-top:auto}
 @media(max-width:560px){.pool-roster .product{flex-basis:155px;min-width:155px;width:155px;padding:10px}.pool-menu button{flex-basis:145px;font-size:12px;padding:10px 8px}}
+
+.intelligence-memory-box{border:1px solid #dce3ee;border-radius:11px;padding:13px;margin:14px 0;background:#fbfcff}
+.intelligence-memory-box h3{margin:4px 0 7px}
+.intelligence-memory-list{display:grid;gap:8px;margin-top:10px}
+.intelligence-memory-item{border:1px solid #e1e6ee;border-radius:8px;padding:10px;background:#fff}
+.intelligence-memory-item .row{justify-content:space-between}
+.intelligence-memory-item small{color:#687386}
+.intelligence-memory-item button{padding:6px 9px;font-size:12px}
+
 </style>  
 </head>  
 <body>  
@@ -97,6 +106,35 @@
   <div class="panel">
     <h2>ZEVON Intelligence</h2>
     <p class="muted">Ask ZEVON about general knowledge, science, technology, learning and business. It can also analyse records explicitly linked to the selected business. Answers currently use a curated knowledge library and authorised account records; coverage may be limited, so verify important facts. ZEVON does not move money, issue refunds or perform consequential actions.</p>
+
+    <div class="intelligence-memory-box">
+      <h3>Your personal profile</h3>
+      <p class="hint">These details help ZEVON recognise you across conversations. Only your signed-in account can view or edit them.</p>
+      <form id="intelligenceProfileForm">
+        <div class="grid">
+          <div><label for="intelligenceDisplayName">Full / display name</label><input id="intelligenceDisplayName" maxlength="120" autocomplete="name"></div>
+          <div><label for="intelligencePreferredName">What should ZEVON call you?</label><input id="intelligencePreferredName" maxlength="80"></div>
+          <div><label for="intelligenceRole">Your role</label><input id="intelligenceRole" maxlength="120" placeholder="e.g. Founder"></div>
+        </div>
+        <label for="intelligenceAboutMe">A little about you (optional)</label>
+        <textarea id="intelligenceAboutMe" maxlength="2000" rows="2" placeholder="Your goals, work or interests…"></textarea>
+        <p><button id="intelligenceSaveProfile" type="submit">Save profile</button></p>
+      </form>
+      <div id="intelligenceProfileMsg" class="notice hidden"></div>
+      <hr style="border:0;border-top:1px solid #e1e6ee;margin:15px 0">
+      <h3>Saved memories</h3>
+      <p class="hint">Add facts or preferences you want ZEVON to remember. You can remove them whenever you want. Never save passwords, PINs or API keys.</p>
+      <form id="intelligenceMemoryForm">
+        <label for="intelligenceMemoryContent">What should ZEVON remember?</label>
+        <textarea id="intelligenceMemoryContent" maxlength="1000" rows="2" placeholder="e.g. I prefer short, direct explanations." required></textarea>
+        <div class="row mobile">
+          <div><label for="intelligenceMemoryType">Memory type</label><select id="intelligenceMemoryType"><option value="fact">Personal fact</option><option value="preference">Preference</option><option value="business_context">Business context</option><option value="instruction">Instruction</option></select></div>
+          <button id="intelligenceSaveMemory" type="submit">Save memory</button>
+        </div>
+      </form>
+      <div id="intelligenceMemoryMsg" class="notice hidden"></div>
+      <div id="intelligenceMemoryList" class="intelligence-memory-list"><p class="muted">Loading saved memories…</p></div>
+    </div>
     <div class="row mobile"><div><label for="intelligenceBusinessSelect">Business for the next conversation</label><select id="intelligenceBusinessSelect"><option value="">General / personal conversation</option></select><small class="hint">Business records are included only after they are explicitly linked. Changing this selection does not change an already-open conversation.</small></div></div>
     <div class="row mobile"><div><label for="intelligenceSessionSelect">Conversation history</label><select id="intelligenceSessionSelect"><option value="">Choose a conversation</option></select></div><button type="button" id="intelligenceNewChat">New conversation</button></div>
     <div id="intelligenceStatus" class="notice">Preparing ZEVON Intelligence…</div>
@@ -317,7 +355,7 @@ const KEY="sb_publishable_k60zm0LE4iJGDc_Zh9Vxuw_Ajulv0no";
 const PAYMENT_URL=URL+"/functions/v1/super-function";  
 const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);  
 let payoutOnboardingTask=null,payoutOnboardingProcessedFor=null;
-let intelligenceSessionId=null,intelligenceSessions=[],intelligenceBusinessAccounts=[],intelligenceSending=false;  
+let intelligenceSessionId=null,intelligenceSessions=[],intelligenceBusinessAccounts=[],intelligenceSending=false,intelligenceProfile=null,intelligenceMemories=[];  
 let user=null,riderMode=new URLSearchParams(location.search).get("rider")==="1",adminMode=new URLSearchParams(location.search).get("admin")==="1",storeId=new URLSearchParams(location.search).get("store"),products=[],orders=[],publicProducts=[],cart=[],selectedPhotoFiles=[],editingImageUrls=[],expenses=[],reminders=[],movements=[],merchantDeliveries=[],riderDeliveries=[];  
 const money=n=>"KSh "+Number(n||0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});  
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));  
@@ -591,8 +629,85 @@ $("saveSettlementMode").onclick=async()=>{const b=$("saveSettlementMode");busy(b
 $("payoutMethodForm").onsubmit=async e=>{e.preventDefault();const t=$("payoutMethodType").value,method={method_type:t,account_name:$("payoutAccountName").value.trim()};if(t==="mpesa_number")method.phone_number=$("payoutPhone").value.trim();if(t==="mpesa_till"||t==="mpesa_paybill")method.business_shortcode=$("payoutShortcode").value.trim();if(t==="mpesa_paybill")method.account_reference=$("payoutReference").value.trim();if(t==="bank_account"){method.bank_name=$("payoutBankName").value.trim();method.bank_branch=$("payoutBankBranch").value.trim();method.bank_account_last4=$("payoutBankLast4").value.trim()}const b=$("savePayoutMethod");busy(b,true,"Saving…");try{await saveUnverifiedPayoutMethod(method);$("payoutMethodForm").reset();togglePayoutFields();msg("payoutMethodMsg","Payout destination saved as Pending verification. It cannot receive money yet.","ok");await loadPayoutSettings()}catch(x){msg("payoutMethodMsg","Could not save payout destination: "+x.message,"error")}finally{busy(b,false)}};  
   
 async function loadDashboard(){ $("storeLink").value=storeURL(user.id);await processPendingPayoutOnboarding(user);await Promise.all([loadProducts(),loadOrders(),loadExpenses(),loadReminders(),loadPayoutSettings()]);await loadStockHistory();await loadMerchantDeliverySetup();renderBusinessSummary()} 
+
+async function loadIntelligenceProfileAndMemory(){
+  if(!user)return;
+  const [{data:profile,error:profileError},{data:memories,error:memoryError}]=await Promise.all([
+    db.from("intelligence_profiles").select("display_name,preferred_name,role,about_me").eq("user_id",user.id).maybeSingle(),
+    db.from("intelligence_memory").select("id,memory_type,content,business_account_id,created_at,updated_at").eq("user_id",user.id).eq("status","active").order("updated_at",{ascending:false}).limit(50)
+  ]);
+  if(profileError)throw profileError;
+  if(memoryError)throw memoryError;
+  const metadata=user.user_metadata||{};
+  intelligenceProfile=profile||{
+    display_name:String(metadata.full_name||metadata.name||""),
+    preferred_name:"",role:"",about_me:""
+  };
+  $("intelligenceDisplayName").value=intelligenceProfile.display_name||"";
+  $("intelligencePreferredName").value=intelligenceProfile.preferred_name||"";
+  $("intelligenceRole").value=intelligenceProfile.role||"";
+  $("intelligenceAboutMe").value=intelligenceProfile.about_me||"";
+  intelligenceMemories=memories||[];
+  renderIntelligenceMemories();
+}
+function renderIntelligenceMemories(){
+  const root=$("intelligenceMemoryList");
+  if(!intelligenceMemories.length){root.innerHTML='<p class="muted">No saved personal memories yet. Add one above or tell ZEVON “Remember that…” in a conversation.</p>';return}
+  root.innerHTML=intelligenceMemories.map(m=>`<div class="intelligence-memory-item"><div class="row"><span><b>${esc(m.memory_type.replace(/_/g," "))}</b><br><small>${m.business_account_id?"Business-specific":"Personal"} · ${dateText(m.updated_at||m.created_at)}</small></span><button type="button" class="danger" data-delete-memory="${esc(m.id)}">Delete</button></div><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:7px">${esc(m.content)}</div></div>`).join("");
+  root.querySelectorAll("[data-delete-memory]").forEach(b=>b.addEventListener("click",async()=>{
+    if(!confirm("Delete this saved memory? ZEVON will no longer use it."))return;
+    busy(b,true,"Deleting…");
+    try{
+      const {error}=await db.from("intelligence_memory").delete().eq("id",b.dataset.deleteMemory).eq("user_id",user.id);
+      if(error)throw error;
+      intelligenceMemories=intelligenceMemories.filter(x=>x.id!==b.dataset.deleteMemory);
+      renderIntelligenceMemories();
+      msg("intelligenceMemoryMsg","Memory deleted.","ok");
+    }catch(e){msg("intelligenceMemoryMsg","Could not delete memory: "+e.message,"error")}
+    finally{busy(b,false)}
+  }));
+}
+$("intelligenceProfileForm").addEventListener("submit",async e=>{
+  e.preventDefault();const b=$("intelligenceSaveProfile");busy(b,true,"Saving…");
+  try{
+    const payload={
+      user_id:user.id,
+      display_name:$("intelligenceDisplayName").value.trim(),
+      preferred_name:$("intelligencePreferredName").value.trim(),
+      role:$("intelligenceRole").value.trim(),
+      about_me:$("intelligenceAboutMe").value.trim(),
+      updated_at:new Date().toISOString()
+    };
+    const {data,error}=await db.from("intelligence_profiles").upsert(payload,{onConflict:"user_id"}).select("display_name,preferred_name,role,about_me").single();
+    if(error)throw error;
+    intelligenceProfile=data;
+    msg("intelligenceProfileMsg","Your profile has been saved. ZEVON can now use these details in your conversations.","ok");
+  }catch(x){msg("intelligenceProfileMsg","Could not save your profile: "+x.message,"error")}
+  finally{busy(b,false)}
+});
+$("intelligenceMemoryForm").addEventListener("submit",async e=>{
+  e.preventDefault();const content=$("intelligenceMemoryContent").value.trim();
+  if(!content)return;
+  if(/password|passcode|api\s*key|secret key|access token|refresh token|m-?pesa pin|bank account number|national id number|passport number|credit card/i.test(content)){
+    msg("intelligenceMemoryMsg","For your security, do not save passwords, PINs, API keys, tokens or financial identity details.","error");return;
+  }
+  const b=$("intelligenceSaveMemory");busy(b,true,"Saving…");
+  try{
+    const {error}=await db.from("intelligence_memory").insert({
+      user_id:user.id,business_account_id:null,memory_type:$("intelligenceMemoryType").value,
+      content,source:"user_approved",status:"active"
+    });
+    if(error)throw error;
+    $("intelligenceMemoryContent").value="";
+    await loadIntelligenceProfileAndMemory();
+    msg("intelligenceMemoryMsg","Memory saved. ZEVON can use it in future conversations.","ok");
+  }catch(x){msg("intelligenceMemoryMsg","Could not save memory: "+x.message,"error")}
+  finally{busy(b,false)}
+});
+
 async function loadIntelligence(){
   if(!user){msg("intelligenceStatus","Sign in to use ZEVON Intelligence.","error");return}
+  await loadIntelligenceProfileAndMemory();
   msg("intelligenceStatus","Loading your conversations…");
   const [{data:businesses,error:businessError},{data,error}]=await Promise.all([
     db.from("business_accounts").select("id,business_name").order("business_name",{ascending:true}),
@@ -648,6 +763,7 @@ async function sendIntelligenceMessage(e){
     if(error)throw new Error(error.message||"Could not reach the Intelligence service.");
     if(data?.error)throw new Error(data.error);
     await loadIntelligenceMessages();
+    if(/^\s*(?:please\s+)?remember\b/i.test(outgoing))await loadIntelligenceProfileAndMemory();
     const latestAssistant=[...document.querySelectorAll('#intelligenceMessages [data-speak-text]')].pop();
     if(latestAssistant && $("intelligenceAutoSpeak").checked) speakIntelligenceText(latestAssistant.getAttribute("data-speak-text"));
     const session=intelligenceSessions.find(x=>x.id===intelligenceSessionId);
