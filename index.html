@@ -130,6 +130,29 @@
       <div id="intelligenceMemoryList" class="intelligence-memory-list"><p class="muted">Loading saved memories…</p></div>
       </details>
     </div>
+    <details id="intelligenceLibraryAdmin" class="intelligence-memory-box" style="display:none">
+      <summary style="cursor:pointer;font-weight:700">ZEVON Digital Book Library — administrator</summary>
+      <p class="hint">Register an educational book or chapter URL. ZEVON checks the source host, but you must verify the exact licence and whether it permits use in a commercial AI knowledge service. Unverified or non-commercial licences cannot be imported.</p>
+      <form id="intelligenceLibraryForm">
+        <div class="grid">
+          <div><label for="libraryBookTitle">Book / chapter title</label><input id="libraryBookTitle" maxlength="250" required></div>
+          <div><label for="libraryBookAuthor">Author(s)</label><input id="libraryBookAuthor" maxlength="250"></div>
+          <div><label for="libraryBookSubject">Subject</label><input id="libraryBookSubject" maxlength="100" placeholder="Biology, Physics, Business…" required></div>
+          <div><label for="libraryBookPublisher">Publisher</label><input id="libraryBookPublisher" maxlength="250"></div>
+          <div><label for="libraryBookEdition">Edition</label><input id="libraryBookEdition" maxlength="120"></div>
+          <div><label for="libraryBookYear">Publication year</label><input id="libraryBookYear" type="number" min="1000" max="2100"></div>
+          <div><label for="libraryBookSource">Source organisation</label><input id="libraryBookSource" maxlength="150" placeholder="e.g. Open Textbook Library" required></div>
+          <div><label for="libraryBookLicense">Licence shown by publisher</label><select id="libraryBookLicense" required><option value="UNKNOWN">Unknown / not checked</option><option value="CC-BY-4.0">CC BY 4.0</option><option value="CC0-1.0">CC0 1.0</option><option value="PUBLIC-DOMAIN-KE-VERIFIED">Public domain — verified for Kenya</option><option value="CC-BY-SA-4.0">CC BY-SA 4.0 (review required)</option><option value="CC-BY-NC-SA-4.0">CC BY-NC-SA 4.0 (not eligible for commercial ingestion)</option></select></div>
+        </div>
+        <label for="libraryBookUrl">Direct book / chapter text URL (HTTPS)</label><input id="libraryBookUrl" type="url" maxlength="1000" placeholder="https://…" required>
+        <label for="libraryBookLicenseUrl">Exact licence / rights statement URL</label><input id="libraryBookLicenseUrl" type="url" maxlength="1000" placeholder="https://…" required>
+        <p><button id="libraryRegisterBook" type="submit">Register book for rights review</button></p>
+      </form>
+      <div id="intelligenceLibraryMsg" class="notice hidden" aria-live="polite"></div>
+      <div class="row"><h3 style="flex:1">Registered books</h3><button type="button" class="secondary" id="libraryRefreshBooks">Refresh</button></div>
+      <div id="intelligenceLibraryBooks"><p class="muted">Loading book catalogue…</p></div>
+      <p class="hint">Current importer: HTTPS HTML, plain text and Markdown pages up to 8 MB. It splits readable text into searchable sections and attempts free local embeddings. PDF/EPUB files, complete multi-chapter crawling and page-accurate citations are not yet supported.</p>
+    </details>
     <div class="row mobile"><div><label for="intelligenceBusinessSelect">Business for the next conversation</label><select id="intelligenceBusinessSelect"><option value="">General / personal conversation</option></select><small class="hint">Business records are included only after they are explicitly linked. Changing this selection does not change an already-open conversation.</small></div></div>
     <div class="row mobile"><div><label for="intelligenceSessionSelect">Conversation history</label><select id="intelligenceSessionSelect"><option value="">Choose a conversation</option></select></div><button type="button" id="intelligenceNewChat">New conversation</button></div>
     <div id="intelligenceStatus" class="notice">Preparing ZEVON Intelligence…</div>
@@ -748,9 +771,50 @@ $("intelligenceMemoryForm").addEventListener("submit",async e=>{
   finally{busy(b,false)}
 });
 
+async function libraryAdminCall(payload){
+  const {data,error}=await db.functions.invoke("zevon-library-ingest",{body:payload});
+  if(error)throw new Error(error.message||"Could not reach the ZEVON library service.");
+  if(data?.error)throw new Error(data.error);
+  return data||{};
+}
+function renderIntelligenceLibraryBooks(books){
+  const root=$("intelligenceLibraryBooks");
+  if(!books.length){root.innerHTML='<p class="muted">No books registered yet.</p>';return}
+  root.innerHTML=books.map(book=>{
+    const state=String(book.rights_status||"pending_review");
+    const ingest=String(book.ingestion_status||"registered");
+    const safeUrl=esc(book.source_url||"");
+    return `<article class="intelligence-memory-item" style="margin:9px 0"><b>${esc(book.title)}</b><div class="hint">${esc(book.author||"Author not recorded")} · ${esc(book.subject||"General")} · ${esc(book.source_name||"Source")}</div><div class="hint">Rights: <b>${esc(state)}</b> · Import: <b>${esc(ingest)}</b> · Sections: ${Number(book.total_chunks||0)}</div><div class="hint"><a href="${safeUrl}" target="_blank" rel="noopener">Open original source</a> · Licence: ${esc(book.license_code||"Unknown")}</div>${book.last_error?`<p class="hint" style="color:#b42318">${esc(book.last_error)}</p>`:""}<div class="row" style="margin-top:8px;gap:7px">${state==="pending_review"?`<button type="button" class="secondary" data-library-approve="${esc(book.id)}">Approve verified rights</button>`:""}${state==="approved"&&ingest!=="indexed"?`<button type="button" data-library-ingest="${esc(book.id)}">Import text</button>`:""}${ingest==="indexed"?'<span class="hint">Indexed and searchable</span>':""}</div></article>`;
+  }).join("");
+  root.querySelectorAll("[data-library-approve]").forEach(button=>button.addEventListener("click",async()=>{
+    if(!confirm("Have you checked the original rights statement and confirmed that it permits this material to be stored and retrieved in ZEVON's commercial AI knowledge library? Only approve CC BY 4.0, CC0 1.0, or public domain verified for Kenya. Do not approve material that prohibits AI ingestion."))return;
+    busy(button,true,"Checking…");try{await libraryAdminCall({action:"approve_rights",book_id:button.dataset.libraryApprove,confirm_rights:true});msg("intelligenceLibraryMsg","Rights approval recorded. You can now import this source.","ok");await loadIntelligenceLibraryAdmin()}catch(e){msg("intelligenceLibraryMsg",e.message,"error")}finally{busy(button,false)}
+  }));
+  root.querySelectorAll("[data-library-ingest]").forEach(button=>button.addEventListener("click",async()=>{
+    if(!confirm("Import the text at this URL into ZEVON's private searchable book library? This only works if you have verified the rights."))return;
+    busy(button,true,"Importing…");try{const result=await libraryAdminCall({action:"ingest",book_id:button.dataset.libraryIngest});msg("intelligenceLibraryMsg",`Imported ${Number(result.chunks_indexed||0)} searchable sections. Embeddings created: ${Number(result.embeddings_created||0)}.`,"ok");await loadIntelligenceLibraryAdmin()}catch(e){msg("intelligenceLibraryMsg",e.message,"error");await loadIntelligenceLibraryAdmin().catch(()=>{})}finally{busy(button,false)}
+  }));
+}
+async function loadIntelligenceLibraryAdmin(){
+  const panel=$("intelligenceLibraryAdmin");if(!panel)return;
+  try{const result=await libraryAdminCall({action:"list_books"});panel.style.display="block";renderIntelligenceLibraryBooks(result.books||[])}
+  catch(e){panel.style.display="none";if(!/administrator|authorised|authorized/i.test(e.message))console.warn("Library admin panel unavailable",e.message)}
+}
+if($("intelligenceLibraryForm")){
+  $("intelligenceLibraryForm").addEventListener("submit",async e=>{
+    e.preventDefault();const button=$("libraryRegisterBook");busy(button,true,"Registering…");
+    try{
+      const payload={action:"register_book",title:$("libraryBookTitle").value.trim(),author:$("libraryBookAuthor").value.trim(),subject:$("libraryBookSubject").value.trim(),publisher:$("libraryBookPublisher").value.trim(),edition:$("libraryBookEdition").value.trim(),publication_year:$("libraryBookYear").value||null,source_name:$("libraryBookSource").value.trim(),source_url:$("libraryBookUrl").value.trim(),license_code:$("libraryBookLicense").value,license_url:$("libraryBookLicenseUrl").value.trim()};
+      await libraryAdminCall(payload);$("intelligenceLibraryForm").reset();msg("intelligenceLibraryMsg","Book registered as pending rights review. It will not be imported until its licence is verified.","ok");await loadIntelligenceLibraryAdmin();
+    }catch(x){msg("intelligenceLibraryMsg",x.message,"error")}finally{busy(button,false)}
+  });
+  $("libraryRefreshBooks").addEventListener("click",()=>loadIntelligenceLibraryAdmin().catch(e=>msg("intelligenceLibraryMsg",e.message,"error")));
+}
+
 async function loadIntelligence(){
   if(!user){msg("intelligenceStatus","Sign in to use ZEVON Intelligence.","error");return}
   await loadIntelligenceProfileAndMemory();
+  loadIntelligenceLibraryAdmin().catch(e=>console.warn("Book library panel unavailable",e));
   msg("intelligenceStatus","Loading your conversations…");
   const [{data:businesses,error:businessError},{data,error}]=await Promise.all([
     db.from("business_accounts").select("id,business_name").order("business_name",{ascending:true}),
