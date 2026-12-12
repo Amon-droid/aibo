@@ -130,30 +130,7 @@
       <div id="intelligenceMemoryList" class="intelligence-memory-list"><p class="muted">Loading saved memories…</p></div>
       </details>
     </div>
-    <details id="intelligenceLibraryAdmin" class="intelligence-memory-box" style="display:none">
-      <summary style="cursor:pointer;font-weight:700">ZEVON Digital Book Library — administrator</summary>
-      <p class="hint">Register an educational book or chapter URL. ZEVON checks the source host, but you must verify the exact licence and whether it permits use in a commercial AI knowledge service. Unverified or non-commercial licences cannot be imported.</p>
-      <form id="intelligenceLibraryForm">
-        <div class="grid">
-          <div><label for="libraryBookTitle">Book / chapter title</label><input id="libraryBookTitle" maxlength="250" required></div>
-          <div><label for="libraryBookAuthor">Author(s)</label><input id="libraryBookAuthor" maxlength="250"></div>
-          <div><label for="libraryBookSubject">Subject</label><input id="libraryBookSubject" maxlength="100" placeholder="Biology, Physics, Business…" required></div>
-          <div><label for="libraryBookPublisher">Publisher</label><input id="libraryBookPublisher" maxlength="250"></div>
-          <div><label for="libraryBookEdition">Edition</label><input id="libraryBookEdition" maxlength="120"></div>
-          <div><label for="libraryBookYear">Publication year</label><input id="libraryBookYear" type="number" min="1000" max="2100"></div>
-          <div><label for="libraryBookSource">Source organisation</label><input id="libraryBookSource" maxlength="150" placeholder="e.g. Open Textbook Library" required></div>
-          <div><label for="libraryBookLicense">Licence shown by publisher</label><select id="libraryBookLicense" required><option value="UNKNOWN">Unknown / not checked</option><option value="CC-BY-4.0">CC BY 4.0</option><option value="CC0-1.0">CC0 1.0</option><option value="PUBLIC-DOMAIN-KE-VERIFIED">Public domain — verified for Kenya</option><option value="CC-BY-SA-4.0">CC BY-SA 4.0 (review required)</option><option value="CC-BY-NC-SA-4.0">CC BY-NC-SA 4.0 (not eligible for commercial ingestion)</option></select></div>
-        </div>
-        <label for="libraryBookUrl">Direct book / chapter text URL (HTTPS)</label><input id="libraryBookUrl" type="url" maxlength="1000" placeholder="https://…" required>
-        <label for="libraryBookLicenseUrl">Exact licence / rights statement URL</label><input id="libraryBookLicenseUrl" type="url" maxlength="1000" placeholder="https://…" required>
-        <p><button id="libraryRegisterBook" type="submit">Register book for rights review</button></p>
-      </form>
-      <div id="intelligenceLibraryMsg" class="notice hidden" aria-live="polite"></div>
-      <div class="row"><h3 style="flex:1">Registered books</h3><button type="button" class="secondary" id="libraryRefreshBooks">Refresh</button></div>
-      <div id="intelligenceLibraryBooks"><p class="muted">Loading book catalogue…</p></div>
-      <p class="hint">Current importer: HTTPS HTML, plain text and Markdown pages up to 8 MB. It splits readable text into searchable sections and attempts free local embeddings. PDF/EPUB files, complete multi-chapter crawling and page-accurate citations are not yet supported.</p>
-    </details>
-    <div class="row mobile"><div><label for="intelligenceBusinessSelect">Business for the next conversation</label><select id="intelligenceBusinessSelect"><option value="">General / personal conversation</option></select><small class="hint">Business records are included only after they are explicitly linked. Changing this selection does not change an already-open conversation.</small></div></div>
+<div class="row mobile"><div><label for="intelligenceBusinessSelect">Business for the next conversation</label><select id="intelligenceBusinessSelect"><option value="">General / personal conversation</option></select><small class="hint">Business records are included only after they are explicitly linked. Changing this selection does not change an already-open conversation.</small></div></div>
     <div class="row mobile"><div><label for="intelligenceSessionSelect">Conversation history</label><select id="intelligenceSessionSelect"><option value="">Choose a conversation</option></select></div><button type="button" id="intelligenceNewChat">New conversation</button></div>
     <div id="intelligenceStatus" class="notice">Preparing ZEVON Intelligence…</div>
     <div id="intelligenceMessages" aria-live="polite" style="min-height:180px;max-height:52vh;overflow:auto;border:1px solid #e1e6ee;border-radius:10px;padding:12px;margin:12px 0;background:#f8faff"><p class="muted">Start a conversation with ZEVON Intelligence.</p></div>
@@ -360,7 +337,30 @@
 <div class="panel"><h2>Checkout</h2><form id="checkout"><label>Your name</label><input id="customerName" maxlength="120" required><label>M-Pesa phone number</label><input id="phone" type="tel" placeholder="0712345678 or 254712345678" required><label>Delivery address / location</label><textarea id="address" maxlength="500" required placeholder="Estate / building, street, town, nearest landmark and recipient directions"></textarea><label>Delivery fee (KSh)</label><input id="deliveryFee" type="number" min="0" step=".01" value="0" required><p class="hint">Delivery is recorded separately. M-Pesa currently collects the product subtotal.</p><button id="placeOrder">Place order & request M-Pesa</button></form><div id="checkoutMsg" class="notice hidden"></div></div></section>  
 <section id="admin" class="hidden">  
 <div class="panel"><h1>ZEVON administration</h1><p class="muted">Private rider application review. Only approved platform administrators can access these records.</p><div class="row"><button id="refreshRiders" type="button">Refresh applications</button><span id="adminCount" class="muted"></span></div><div id="adminMsg" class="notice hidden"></div></div>  
-<div id="riderApplications" class="panel">Checking administrator access…</div>  
+<div id="riderApplications" class="panel">Checking administrator access…</div>
+<details id="intelligenceLibraryAdmin" class="panel" open>
+      <summary style="cursor:pointer;font-weight:700;font-size:1.15rem">ZEVON Digital Book Library</summary>
+      <p class="hint">Register an educational book or chapter URL. ZEVON checks the source host, but you must verify the exact licence and whether it permits use in a commercial AI knowledge service. Unverified or non-commercial licences cannot be imported.</p>
+      <form id="intelligenceLibraryForm">
+        <div class="grid">
+          <div><label for="libraryBookTitle">Book / chapter title</label><input id="libraryBookTitle" maxlength="250" required></div>
+          <div><label for="libraryBookAuthor">Author(s)</label><input id="libraryBookAuthor" maxlength="250"></div>
+          <div><label for="libraryBookSubject">Subject</label><input id="libraryBookSubject" maxlength="100" placeholder="Biology, Physics, Business…" required></div>
+          <div><label for="libraryBookPublisher">Publisher</label><input id="libraryBookPublisher" maxlength="250"></div>
+          <div><label for="libraryBookEdition">Edition</label><input id="libraryBookEdition" maxlength="120"></div>
+          <div><label for="libraryBookYear">Publication year</label><input id="libraryBookYear" type="number" min="1000" max="2100"></div>
+          <div><label for="libraryBookSource">Source organisation</label><input id="libraryBookSource" maxlength="150" placeholder="e.g. Open Textbook Library" required></div>
+          <div><label for="libraryBookLicense">Licence shown by publisher</label><select id="libraryBookLicense" required><option value="UNKNOWN">Unknown / not checked</option><option value="CC-BY-4.0">CC BY 4.0</option><option value="CC0-1.0">CC0 1.0</option><option value="PUBLIC-DOMAIN-KE-VERIFIED">Public domain — verified for Kenya</option><option value="CC-BY-SA-4.0">CC BY-SA 4.0 (review required)</option><option value="CC-BY-NC-SA-4.0">CC BY-NC-SA 4.0 (not eligible for commercial ingestion)</option></select></div>
+        </div>
+        <label for="libraryBookUrl">Direct book / chapter text URL (HTTPS)</label><input id="libraryBookUrl" type="url" maxlength="1000" placeholder="https://…" required>
+        <label for="libraryBookLicenseUrl">Exact licence / rights statement URL</label><input id="libraryBookLicenseUrl" type="url" maxlength="1000" placeholder="https://…" required>
+        <p><button id="libraryRegisterBook" type="submit">Register book for rights review</button></p>
+      </form>
+      <div id="intelligenceLibraryMsg" class="notice hidden" aria-live="polite"></div>
+      <div class="row"><h3 style="flex:1">Registered books</h3><button type="button" class="secondary" id="libraryRefreshBooks">Refresh</button></div>
+      <div id="intelligenceLibraryBooks"><p class="muted">Loading book catalogue…</p></div>
+      <p class="hint">Current importer: HTTPS HTML, plain text and Markdown sources up to 8 MB. It can follow supported chapter links within a registered book directory, split text into searchable sections and attempt built-in embeddings. PDF/EPUB ingestion and page-accurate citations are not yet supported.</p>
+    </details>  
 </section>  
 </main>  
 <dialog id="imageViewer"><img id="largeProductImage" alt="Product photo"><p style="text-align:right;margin:10px 0 0"><button type="button" id="closeImageViewer">Close</button></p></dialog>  
@@ -797,8 +797,17 @@ function renderIntelligenceLibraryBooks(books){
 }
 async function loadIntelligenceLibraryAdmin(){
   const panel=$("intelligenceLibraryAdmin");if(!panel)return;
-  try{const result=await libraryAdminCall({action:"list_books"});panel.style.display="block";renderIntelligenceLibraryBooks(result.books||[])}
-  catch(e){panel.style.display="none";if(!/administrator|authorised|authorized/i.test(e.message))console.warn("Library admin panel unavailable",e.message)}
+  panel.style.display="block";
+  try{
+    const result=await libraryAdminCall({action:"list_books"});
+    renderIntelligenceLibraryBooks(result.books||[]);
+    msg("intelligenceLibraryMsg","Book catalogue loaded.","ok");
+  }catch(e){
+    const root=$("intelligenceLibraryBooks");
+    if(root)root.innerHTML='<p class="muted">The panel is visible, but the catalogue could not load. Check the library administrator permission and service response.</p>';
+    msg("intelligenceLibraryMsg","Library service error: "+(e.message||"Unknown error"),"error");
+    console.warn("Library admin panel error",e);
+  }
 }
 if($("intelligenceLibraryForm")){
   $("intelligenceLibraryForm").addEventListener("submit",async e=>{
@@ -1320,6 +1329,7 @@ async function loadAdmin(){
   if(permissionError)throw new Error("Could not verify administrator access: "+permissionError.message);  
   if(allowed!==true){show("auth");msg("authMsg","This account is not authorised for ZEVON administration. Sign in with the designated administrator account.","error");return}  
   await loadRiderApplications();  
+  await loadIntelligenceLibraryAdmin();
 }  
 async function loadRiderApplications(){  
   $("riderApplications").textContent="Loading rider applications…";  
