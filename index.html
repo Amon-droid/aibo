@@ -108,21 +108,15 @@
     <p class="muted">Ask ZEVON about general knowledge, science, technology, learning and business. It can also analyse records explicitly linked to the selected business. Answers currently use a curated knowledge library and authorised account records; coverage may be limited, so verify important facts. Selected photos and sampled video frames can be classified locally in your browser; they are not uploaded for this analysis. ZEVON does not move money, issue refunds or perform consequential actions.</p>
 
     <div class="intelligence-memory-box">
-      <h3>Your personal profile</h3>
-      <p class="hint">These details help ZEVON recognise you across conversations. Only your signed-in account can view or edit them.</p>
-      <form id="intelligenceProfileForm">
-        <div class="grid">
-          <div><label for="intelligenceDisplayName">Full / display name</label><input id="intelligenceDisplayName" maxlength="120" autocomplete="name"></div>
-          <div><label for="intelligencePreferredName">What should ZEVON call you?</label><input id="intelligencePreferredName" maxlength="80"></div>
-          <div><label for="intelligenceRole">Your role</label><input id="intelligenceRole" maxlength="120" placeholder="e.g. Founder"></div>
-        </div>
-        <label for="intelligenceAboutMe">A little about you (optional)</label>
-        <textarea id="intelligenceAboutMe" maxlength="2000" rows="2" placeholder="Your goals, work or interests…"></textarea>
-        <p><button id="intelligenceSaveProfile" type="submit">Save profile</button></p>
+      <h3>Your profile</h3>
+      <p class="hint">ZEVON recognises you by the name on your account. You do not need to fill in a long profile.</p>
+      <form id="intelligenceProfileForm" class="row mobile">
+        <div><label for="intelligenceDisplayName">Your name</label><input id="intelligenceDisplayName" maxlength="120" autocomplete="name" placeholder="Your name"></div>
+        <button id="intelligenceSaveProfile" type="submit">Save name</button>
       </form>
       <div id="intelligenceProfileMsg" class="notice hidden"></div>
-      <hr style="border:0;border-top:1px solid #e1e6ee;margin:15px 0">
-      <h3>Saved memories</h3>
+      <details style="margin-top:10px"><summary style="cursor:pointer;color:#53627a;font-size:13px">Memory settings (optional)</summary>
+      <h3 style="margin-top:12px">Saved memories</h3>
       <p class="hint">Add facts or preferences you want ZEVON to remember. You can remove them whenever you want. Never save passwords, PINs or API keys.</p>
       <form id="intelligenceMemoryForm">
         <label for="intelligenceMemoryContent">What should ZEVON remember?</label>
@@ -134,32 +128,19 @@
       </form>
       <div id="intelligenceMemoryMsg" class="notice hidden"></div>
       <div id="intelligenceMemoryList" class="intelligence-memory-list"><p class="muted">Loading saved memories…</p></div>
+      </details>
     </div>
     <div class="row mobile"><div><label for="intelligenceBusinessSelect">Business for the next conversation</label><select id="intelligenceBusinessSelect"><option value="">General / personal conversation</option></select><small class="hint">Business records are included only after they are explicitly linked. Changing this selection does not change an already-open conversation.</small></div></div>
     <div class="row mobile"><div><label for="intelligenceSessionSelect">Conversation history</label><select id="intelligenceSessionSelect"><option value="">Choose a conversation</option></select></div><button type="button" id="intelligenceNewChat">New conversation</button></div>
     <div id="intelligenceStatus" class="notice">Preparing ZEVON Intelligence…</div>
     <div id="intelligenceMessages" aria-live="polite" style="min-height:180px;max-height:52vh;overflow:auto;border:1px solid #e1e6ee;border-radius:10px;padding:12px;margin:12px 0;background:#f8faff"><p class="muted">Start a conversation with ZEVON Intelligence.</p></div>
-    <div class="row" id="intelligenceVoiceToolbar" style="margin:10px 0;align-items:center">
-      <button type="button" id="intelligenceMic" class="secondary">🎙 Speak to ZEVON</button>
-      <button type="button" id="intelligenceStopVoice" class="secondary">■ Stop voice</button>
-      <label style="display:flex;align-items:center;gap:7px;font-weight:normal;margin:0"><input id="intelligenceAutoSpeak" type="checkbox" style="width:auto"> Read new answers aloud</label>
-      <select id="intelligenceVoiceLanguage" aria-label="Voice language" style="max-width:150px"><option value="en-KE">English (Kenya)</option><option value="sw-KE">Kiswahili</option><option value="en-US">English</option></select>
-    </div>
-    <p class="hint" id="intelligenceVoiceStatus">Free voice uses speech support built into your browser/device. Microphone input depends on browser support and permission.</p>
-    <div class="intelligence-memory-box" style="margin-top:12px">
-      <b>Camera and video</b>
-      <p class="hint">Choose a photo from your phone or use the camera. You can also record/select a video. Your browser or phone will ask for permission where required.</p>
-      <div class="row mobile">
-        <div><label for="intelligencePhotoInput">Take or choose a photo</label><input id="intelligencePhotoInput" type="file" accept="image/*" capture="environment"></div>
-        <div><label for="intelligenceVideoInput">Record or choose a video</label><input id="intelligenceVideoInput" type="file" accept="video/*" capture="environment"></div>
-      </div>
-      <div id="intelligenceMediaPreview" class="hint" aria-live="polite">No media selected.</div>
-      <p class="row"><button type="button" id="intelligenceAnalyzeMedia">Analyse on this device</button><button type="button" id="intelligenceClearMedia" class="secondary">Clear media</button></p>
-      <div id="intelligenceVisionStatus" class="notice" aria-live="polite">Choose a photo or video, then select Analyse. The first analysis downloads a small model to your browser.</div>
-      <div id="intelligenceVisionResults" class="recommendation hidden" aria-live="polite"></div>
-      <p class="hint">Free on-device object classification. Your selected media is processed in this browser and is not uploaded for analysis. Results are suggestions, not guaranteed facts. Video analysis samples three frames. This is not full ChatGPT-style visual question answering or OCR.</p>
-    </div>
-    <form id="intelligenceForm"><label for="intelligenceInput">Your message</label><textarea id="intelligenceInput" maxlength="8000" rows="3" placeholder="Type or speak your question…" required></textarea><p class="row"><button id="intelligenceSend" type="submit">Send message</button><span class="hint">Do not enter passwords, API keys, M-Pesa PINs or sensitive customer details.</span></p></form>
+    <p class="hint" id="intelligenceVoiceStatus">Use the microphone to speak. Use the camera button to attach a photo.</p>
+    <input id="intelligencePhotoInput" type="file" accept="image/*" capture="environment" class="hidden" aria-label="Take or choose a photo">
+    <input id="intelligenceVideoInput" type="file" accept="video/*" capture="environment" class="hidden" aria-label="Choose a video">
+    <div id="intelligenceMediaPreview" class="hint" aria-live="polite"></div>
+    <div id="intelligenceVisionStatus" class="notice hidden" aria-live="polite"></div>
+    <div id="intelligenceVisionResults" class="recommendation hidden" aria-live="polite"></div>
+    <form id="intelligenceForm"><label for="intelligenceInput">Message</label><textarea id="intelligenceInput" maxlength="8000" rows="3" placeholder="Message ZEVON…" required></textarea><div class="row" style="align-items:center;gap:7px"><button type="button" id="intelligenceCamera" class="secondary" aria-label="Take or attach a photo" title="Camera">📷</button><button type="button" id="intelligenceMic" class="secondary" aria-label="Speak message" title="Speak">🎙</button><button type="button" id="intelligenceStopVoice" class="secondary" title="Stop voice">■</button><label style="display:flex;align-items:center;gap:6px;font-weight:normal;margin:0"><input id="intelligenceAutoSpeak" type="checkbox" style="width:auto"> Read replies aloud</label><select id="intelligenceVoiceLanguage" aria-label="Voice language" style="max-width:125px"><option value="en-KE">English (Kenya)</option><option value="sw-KE">Kiswahili</option><option value="en-US">English</option></select><button id="intelligenceSend" type="submit">Send</button></div><small class="hint">Photos are classified on this device and their suggested labels are added to your message. Microphone access requires your permission.</small></form>
   </div>
 </div>  
 <div id="remindersPanel" class="tabPanel hidden"><div class="panel"><h2>Business reminders</h2><form id="reminderForm"><div class="grid"><div><label>Reminder title</label><input id="reminderTitle" maxlength="150" required></div><div><label>Details</label><input id="reminderDescription" maxlength="500"></div><div><label>Due date and time</label><input id="reminderDue" type="datetime-local"></div></div><p><button id="saveReminder">Add reminder</button></p></form><div id="reminderMsg" class="notice hidden"></div><h3>Upcoming and open reminders</h3><div id="reminderRows"></div></div></div>  <div id="payoutPanel" class="tabPanel hidden">  
@@ -657,9 +638,7 @@ async function loadIntelligenceProfileAndMemory(){
     preferred_name:"",role:"",about_me:""
   };
   $("intelligenceDisplayName").value=intelligenceProfile.display_name||"";
-  $("intelligencePreferredName").value=intelligenceProfile.preferred_name||"";
-  $("intelligenceRole").value=intelligenceProfile.role||"";
-  $("intelligenceAboutMe").value=intelligenceProfile.about_me||"";
+
   intelligenceMemories=memories||[];
   renderIntelligenceMemories();
 }
@@ -693,15 +672,15 @@ $("intelligenceProfileForm").addEventListener("submit",async e=>{
     const payload={
       user_id:user.id,
       display_name:$("intelligenceDisplayName").value.trim(),
-      preferred_name:$("intelligencePreferredName").value.trim(),
-      role:$("intelligenceRole").value.trim(),
-      about_me:$("intelligenceAboutMe").value.trim(),
+      preferred_name:intelligenceProfile?.preferred_name||"",
+      role:intelligenceProfile?.role||"",
+      about_me:intelligenceProfile?.about_me||"",
       updated_at:new Date().toISOString()
     };
     const {data,error}=await db.from("intelligence_profiles").upsert(payload,{onConflict:"user_id"}).select("display_name,preferred_name,role,about_me").single();
     if(error)throw error;
     intelligenceProfile=data;
-    msg("intelligenceProfileMsg","Your profile has been saved. ZEVON can now use these details in your conversations.","ok");
+    msg("intelligenceProfileMsg","Your name has been saved. ZEVON can use it to recognise your account.","ok");
   }catch(x){msg("intelligenceProfileMsg","Could not save your profile: "+x.message,"error")}
   finally{busy(b,false)}
 });
@@ -888,7 +867,23 @@ async function analyzeIntelligenceMedia(){
   }catch(e){setVisionStatus("Could not analyse this media: "+(e.message||String(e)),"error");}
   finally{busy(button,false);}
 }
-$("intelligencePhotoInput").addEventListener("change",()=>previewIntelligenceMedia($("intelligencePhotoInput"),"image"));
+$("intelligenceCamera").addEventListener("click",()=>$("intelligencePhotoInput").click());
+$("intelligencePhotoInput").addEventListener("change",async()=>{
+  previewIntelligenceMedia($("intelligencePhotoInput"),"image");
+  if(!intelligenceMediaElement||intelligenceMediaKind!=="image")return;
+  const button=$("intelligenceCamera");busy(button,true,"Reading photo…");
+  try{
+    const model=await getZevonVisionModel();const img=intelligenceMediaElement;
+    if(!img.complete)await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("The photo could not be opened."));});
+    const predictions=await model.classify(img,5);
+    renderVisionResults("image",predictions);
+    const labels=predictions.map(x=>`${x.className} (${Math.round(x.probability*100)}%)`).join(", ");
+    const prompt=`I attached a photo. A basic on-device classifier suggests it may contain: ${labels}. These labels may be wrong. Please help me interpret this. `;
+    $("intelligenceInput").value=prompt+$("intelligenceInput").value;
+    setVisionStatus("Photo classified on this device. Review the suggested labels in your message before sending.","ok");
+  }catch(err){setVisionStatus("Could not read photo: "+(err.message||String(err)),"error");}
+  finally{busy(button,false);}
+});
 $("intelligenceVideoInput").addEventListener("change",()=>previewIntelligenceMedia($("intelligenceVideoInput"),"video"));
 $("intelligenceAnalyzeMedia").addEventListener("click",analyzeIntelligenceMedia);
 $("intelligenceClearMedia").addEventListener("click",clearIntelligenceMedia);
