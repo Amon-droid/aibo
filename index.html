@@ -105,7 +105,7 @@
 <div id="intelligencePanel" class="tabPanel hidden">
   <div class="panel">
     <h2>ZEVON Intelligence</h2>
-    <p class="muted">Ask ZEVON about general knowledge, science, technology, learning and business. It can also analyse records explicitly linked to the selected business. Answers currently use a curated knowledge library and authorised account records; coverage may be limited, so verify important facts. ZEVON does not move money, issue refunds or perform consequential actions.</p>
+    <p class="muted">Ask ZEVON about general knowledge, science, technology, learning and business. It can also analyse records explicitly linked to the selected business. Answers currently use a curated knowledge library and authorised account records; coverage may be limited, so verify important facts. Selected photos and sampled video frames can be classified locally in your browser; they are not uploaded for this analysis. ZEVON does not move money, issue refunds or perform consequential actions.</p>
 
     <div class="intelligence-memory-box">
       <h3>Your personal profile</h3>
@@ -146,6 +146,19 @@
       <select id="intelligenceVoiceLanguage" aria-label="Voice language" style="max-width:150px"><option value="en-KE">English (Kenya)</option><option value="sw-KE">Kiswahili</option><option value="en-US">English</option></select>
     </div>
     <p class="hint" id="intelligenceVoiceStatus">Free voice uses speech support built into your browser/device. Microphone input depends on browser support and permission.</p>
+    <div class="intelligence-memory-box" style="margin-top:12px">
+      <b>Camera and video</b>
+      <p class="hint">Choose a photo from your phone or use the camera. You can also record/select a video. Your browser or phone will ask for permission where required.</p>
+      <div class="row mobile">
+        <div><label for="intelligencePhotoInput">Take or choose a photo</label><input id="intelligencePhotoInput" type="file" accept="image/*" capture="environment"></div>
+        <div><label for="intelligenceVideoInput">Record or choose a video</label><input id="intelligenceVideoInput" type="file" accept="video/*" capture="environment"></div>
+      </div>
+      <div id="intelligenceMediaPreview" class="hint" aria-live="polite">No media selected.</div>
+      <p class="row"><button type="button" id="intelligenceAnalyzeMedia">Analyse on this device</button><button type="button" id="intelligenceClearMedia" class="secondary">Clear media</button></p>
+      <div id="intelligenceVisionStatus" class="notice" aria-live="polite">Choose a photo or video, then select Analyse. The first analysis downloads a small model to your browser.</div>
+      <div id="intelligenceVisionResults" class="recommendation hidden" aria-live="polite"></div>
+      <p class="hint">Free on-device object classification. Your selected media is processed in this browser and is not uploaded for analysis. Results are suggestions, not guaranteed facts. Video analysis samples three frames. This is not full ChatGPT-style visual question answering or OCR.</p>
+    </div>
     <form id="intelligenceForm"><label for="intelligenceInput">Your message</label><textarea id="intelligenceInput" maxlength="8000" rows="3" placeholder="Type or speak your question…" required></textarea><p class="row"><button id="intelligenceSend" type="submit">Send message</button><span class="hint">Do not enter passwords, API keys, M-Pesa PINs or sensitive customer details.</span></p></form>
   </div>
 </div>  
@@ -653,7 +666,14 @@ async function loadIntelligenceProfileAndMemory(){
 function renderIntelligenceMemories(){
   const root=$("intelligenceMemoryList");
   if(!intelligenceMemories.length){root.innerHTML='<p class="muted">No saved personal memories yet. Add one above or tell ZEVON “Remember that…” in a conversation.</p>';return}
-  root.innerHTML=intelligenceMemories.map(m=>`<div class="intelligence-memory-item"><div class="row"><span><b>${esc(m.memory_type.replace(/_/g," "))}</b><br><small>${m.business_account_id?"Business-specific":"Personal"} · ${dateText(m.updated_at||m.created_at)}</small></span><button type="button" class="danger" data-delete-memory="${esc(m.id)}">Delete</button></div><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:7px">${esc(m.content)}</div></div>`).join("");
+  root.innerHTML=intelligenceMemories.map(m=>`<div class="intelligence-memory-item"><div class="row"><span><b>${esc(m.memory_type.replace(/_/g," "))}</b><br><small>${m.business_account_id?"Business-specific":"Personal"} · ${dateText(m.updated_at||m.created_at)}</small></span><span class="row"><button type="button" class="secondary" data-edit-memory="${esc(m.id)}">Edit</button><button type="button" class="danger" data-delete-memory="${esc(m.id)}">Delete</button></span></div><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:7px">${esc(m.content)}</div></div>`).join("");
+  root.querySelectorAll("[data-edit-memory]").forEach(b=>b.addEventListener("click",async()=>{
+    const item=intelligenceMemories.find(x=>String(x.id)===b.dataset.editMemory);if(!item)return;
+    const revised=prompt("Edit this saved memory:",item.content);if(revised===null)return;
+    const content=revised.trim();if(!content){msg("intelligenceMemoryMsg","A memory cannot be empty. Delete it instead.","error");return;}
+    if(/password|passcode|api\s*key|secret key|access token|refresh token|m-?pesa pin|bank account number|national id number|passport number|credit card/i.test(content)){msg("intelligenceMemoryMsg","For your security, do not save passwords, PINs, API keys, tokens or financial identity details.","error");return;}
+    busy(b,true,"Saving…");try{const {error}=await db.from("intelligence_memory").update({content,updated_at:new Date().toISOString()}).eq("id",item.id).eq("user_id",user.id);if(error)throw error;item.content=content;item.updated_at=new Date().toISOString();renderIntelligenceMemories();msg("intelligenceMemoryMsg","Memory updated.","ok");}catch(e){msg("intelligenceMemoryMsg","Could not update memory: "+e.message,"error");}finally{busy(b,false);}
+  }));
   root.querySelectorAll("[data-delete-memory]").forEach(b=>b.addEventListener("click",async()=>{
     if(!confirm("Delete this saved memory? ZEVON will no longer use it."))return;
     busy(b,true,"Deleting…");
@@ -778,6 +798,101 @@ async function sendIntelligenceMessage(e){
 $("intelligenceNewChat").addEventListener("click",async()=>{try{await createIntelligenceSession()}catch(e){msg("intelligenceStatus","Could not start a conversation: "+e.message,"error")}});
 $("intelligenceSessionSelect").addEventListener("change",async e=>{intelligenceSessionId=e.target.value||null;try{if(intelligenceSessionId)await loadIntelligenceMessages();else $("intelligenceMessages").innerHTML='<p class="muted">Choose a conversation or start a new one.</p>'}catch(x){msg("intelligenceStatus",x.message,"error")}});
 $("intelligenceBusinessSelect").addEventListener("change",()=>{if(intelligenceSessionId)msg("intelligenceStatus","Business selection applies to new conversations only. Your current conversation keeps its original business scope.","ok")});
+let intelligenceMediaObjectUrl=null,intelligenceMediaKind=null,intelligenceMediaElement=null,intelligenceVisionModel=null,intelligenceVisionModelPromise=null,intelligenceLastVisionSummary="";
+function setVisionStatus(text,type="") { const el=$("intelligenceVisionStatus");el.textContent=text;el.className="notice"+(type?" "+type:""); }
+function clearIntelligenceMedia(){
+  if(intelligenceMediaObjectUrl){URL.revokeObjectURL(intelligenceMediaObjectUrl);intelligenceMediaObjectUrl=null;}
+  intelligenceMediaKind=null;intelligenceMediaElement=null;intelligenceLastVisionSummary="";
+  $("intelligencePhotoInput").value="";$("intelligenceVideoInput").value="";
+  $("intelligenceMediaPreview").textContent="No media selected.";$("intelligenceVisionResults").classList.add("hidden");
+  setVisionStatus("Media cleared. Choose a photo or video when you are ready.");
+}
+function previewIntelligenceMedia(input,kind){
+  const file=input.files&&input.files[0];const root=$("intelligenceMediaPreview");if(!file){return;}
+  const max=kind==="video"?50*1024*1024:12*1024*1024;
+  if(file.size>max){input.value="";root.textContent=`${kind==="video"?"Video":"Photo"} is too large. Maximum size is ${kind==="video"?"50":"12"} MB.`;return;}
+  if(!file.type.startsWith(kind+"/")){input.value="";root.textContent="That file type is not supported.";return;}
+  if(intelligenceMediaObjectUrl)URL.revokeObjectURL(intelligenceMediaObjectUrl);
+  if(kind==="image")$("intelligenceVideoInput").value="";else $("intelligencePhotoInput").value="";
+  intelligenceMediaObjectUrl=URL.createObjectURL(file);intelligenceMediaKind=kind;intelligenceLastVisionSummary="";$("intelligenceVisionResults").classList.add("hidden");
+  root.innerHTML="";const media=document.createElement(kind==="image"?"img":"video");media.controls=kind==="video";media.playsInline=true;media.preload="metadata";media.style.maxWidth="100%";media.style.maxHeight="240px";media.style.display="block";media.src=intelligenceMediaObjectUrl;intelligenceMediaElement=media;
+  const label=document.createElement("p");label.className="hint";label.textContent=`Selected ${kind}: ${file.name} (${(file.size/1048576).toFixed(1)} MB). Ready for on-device analysis.`;root.append(media,label);
+  setVisionStatus("Media selected. Select ‘Analyse on this device’ to begin.");
+}
+function loadVisionScript(src,ready){return new Promise((resolve,reject)=>{
+  if(ready()){resolve();return;}const existing=document.querySelector(`script[data-zevon-vision="${src}"]`);
+  if(existing){existing.addEventListener("load",resolve,{once:true});existing.addEventListener("error",()=>reject(new Error("Could not load the on-device vision library.")),{once:true});return;}
+  const script=document.createElement("script");script.src=src;script.async=true;script.dataset.zevonVision=src;script.onload=resolve;script.onerror=()=>reject(new Error("Could not load the on-device vision library. Check your internet connection and try again."));document.head.appendChild(script);
+});}
+async function getZevonVisionModel(){
+  if(intelligenceVisionModel)return intelligenceVisionModel;
+  if(intelligenceVisionModelPromise)return intelligenceVisionModelPromise;
+  intelligenceVisionModelPromise=(async()=>{
+    setVisionStatus("Loading free on-device vision engine. First download may take a little while…");
+    await loadVisionScript("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js",()=>!!window.tf);
+    await loadVisionScript("https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1",()=>!!window.mobilenet);
+    if(!window.tf||!window.mobilenet)throw new Error("The on-device vision libraries did not initialise.");
+    let backendReady=false;try{backendReady=await window.tf.setBackend("webgl");}catch(_){}if(!backendReady)await window.tf.setBackend("cpu");
+    await window.tf.ready();
+    intelligenceVisionModel=await window.mobilenet.load({version:2,alpha:0.5});
+    return intelligenceVisionModel;
+  })();
+  try{return await intelligenceVisionModelPromise;}catch(e){intelligenceVisionModelPromise=null;throw e;}
+}
+function waitForVideoSeek(video,time){return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{cleanup();reject(new Error("The video took too long to prepare a frame."));},10000);
+  const cleanup=()=>{clearTimeout(timer);video.removeEventListener("seeked",done);video.removeEventListener("error",failed);};
+  const done=()=>{cleanup();resolve();};const failed=()=>{cleanup();reject(new Error("This video frame could not be read."));};
+  video.addEventListener("seeked",done,{once:true});video.addEventListener("error",failed,{once:true});
+  try{video.currentTime=time;if(Math.abs(video.currentTime-time)<0.05&&!video.seeking){cleanup();resolve();}}catch(e){cleanup();reject(e);}
+});}
+async function classifyIntelligenceVideo(video,model){
+  await new Promise((resolve,reject)=>{if(video.readyState>=1&&Number.isFinite(video.duration)){resolve();return;}const timer=setTimeout(()=>reject(new Error("Could not read video details. Try a shorter MP4 video.")),10000);video.addEventListener("loadedmetadata",()=>{clearTimeout(timer);resolve();},{once:true});video.addEventListener("error",()=>{clearTimeout(timer);reject(new Error("This video format could not be opened by your browser."));},{once:true});});
+  if(!Number.isFinite(video.duration)||video.duration<=0)throw new Error("The video duration could not be read.");
+  if(video.duration>90)throw new Error("For phone performance, please choose a video no longer than 90 seconds.");
+  const canvas=document.createElement("canvas");canvas.width=224;canvas.height=224;const ctx=canvas.getContext("2d");const frameResults=[];
+  const times=[Math.min(0.1,video.duration/4),video.duration/2,Math.max(0,video.duration-0.15)];
+  for(let i=0;i<times.length;i++){
+    setVisionStatus(`Analysing video frame ${i+1} of ${times.length} on your device…`);
+    await waitForVideoSeek(video,times[i]);ctx.drawImage(video,0,0,224,224);frameResults.push(await model.classify(canvas,3));
+  }
+  return frameResults;
+}
+function renderVisionResults(kind,results){
+  const root=$("intelligenceVisionResults");root.classList.remove("hidden");
+  const escapeText=esc;let summary="";
+  if(kind==="image"){
+    summary=results.map(x=>`${x.className} (${Math.round(x.probability*100)}%)`).join("; ");
+    root.innerHTML="<b>Likely image contents</b><ol>"+results.map(x=>`<li>${escapeText(x.className)} — ${Math.round(x.probability*100)}%</li>`).join("")+"</ol>";
+  }else{
+    const counts=new Map();results.forEach((frame,i)=>frame.forEach(x=>{const old=counts.get(x.className)||{hits:0,best:0};old.hits++;old.best=Math.max(old.best,x.probability);counts.set(x.className,old);}));
+    const ranked=Array.from(counts.entries()).map(([name,v])=>({name,hits:v.hits,best:v.best})).sort((a,b)=>b.hits-a.hits||b.best-a.best).slice(0,6);
+    summary=ranked.map(x=>`${x.name} (seen in ${x.hits} frame predictions; best ${Math.round(x.best*100)}%)`).join("; ");
+    root.innerHTML=`<b>Likely contents across sampled video frames</b><ol>${ranked.map(x=>`<li>${escapeText(x.name)} — appeared in ${x.hits} frame predictions (best confidence ${Math.round(x.best*100)}%)</li>`).join("")}</ol><p class="hint">Only three frames were sampled; events between them may be missed.</p>`;
+  }
+  intelligenceLastVisionSummary=`On-device ${kind} classification suggestions (not verified): ${summary}. This is object classification, not full scene understanding.`;
+  const ask=document.createElement("button");ask.type="button";ask.className="secondary";ask.textContent="Use these findings in chat";ask.addEventListener("click",()=>{$("intelligenceInput").value="Help me interpret these on-device visual classification suggestions: "+intelligenceLastVisionSummary;$("intelligenceInput").focus();});root.append(ask);
+}
+async function analyzeIntelligenceMedia(){
+  if(!intelligenceMediaElement||!intelligenceMediaKind){setVisionStatus("Choose a photo or video first.","error");return;}
+  const button=$("intelligenceAnalyzeMedia");busy(button,true,"Analysing…");$("intelligenceVisionResults").classList.add("hidden");
+  try{
+    const model=await getZevonVisionModel();let results;
+    if(intelligenceMediaKind==="image"){
+      const img=intelligenceMediaElement;
+      if(!img.complete)await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("The selected photo could not be opened."));});
+      if(!img.naturalWidth)throw new Error("The selected photo could not be opened.");
+      setVisionStatus("Classifying your photo on this device…");results=await model.classify(img,5);
+    }else{results=await classifyIntelligenceVideo(intelligenceMediaElement,model);}
+    renderVisionResults(intelligenceMediaKind,results);setVisionStatus("Analysis finished on this device. Your media was not uploaded.","ok");
+  }catch(e){setVisionStatus("Could not analyse this media: "+(e.message||String(e)),"error");}
+  finally{busy(button,false);}
+}
+$("intelligencePhotoInput").addEventListener("change",()=>previewIntelligenceMedia($("intelligencePhotoInput"),"image"));
+$("intelligenceVideoInput").addEventListener("change",()=>previewIntelligenceMedia($("intelligenceVideoInput"),"video"));
+$("intelligenceAnalyzeMedia").addEventListener("click",analyzeIntelligenceMedia);
+$("intelligenceClearMedia").addEventListener("click",clearIntelligenceMedia);
+
 $("intelligenceForm").addEventListener("submit",sendIntelligenceMessage);
 
 // Free device/browser speech: no paid AI or speech API is used.
