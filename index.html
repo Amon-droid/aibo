@@ -96,7 +96,7 @@
 <div id="intelligencePanel" class="tabPanel hidden">
   <div class="panel">
     <h2>ZEVON Intelligence</h2>
-    <p class="muted">Your no-cost AI business operator. Ask natural-language questions about general knowledge, science, technology, learning and business. ZEVON can also analyse records explicitly linked to the selected business. Its answers come from a growing curated knowledge library and verified account records, not a paid generative AI model. This version does not move money, issue refunds or perform other consequential actions.</p>
+    <p class="muted">Ask ZEVON about general knowledge, science, technology, learning and business. It can also analyse records explicitly linked to the selected business. Answers currently use a curated knowledge library and authorised account records; coverage may be limited, so verify important facts. ZEVON does not move money, issue refunds or perform consequential actions.</p>
     <div class="row mobile"><div><label for="intelligenceBusinessSelect">Business for the next conversation</label><select id="intelligenceBusinessSelect"><option value="">General / personal conversation</option></select><small class="hint">Business records are included only after they are explicitly linked. Changing this selection does not change an already-open conversation.</small></div></div>
     <div class="row mobile"><div><label for="intelligenceSessionSelect">Conversation history</label><select id="intelligenceSessionSelect"><option value="">Choose a conversation</option></select></div><button type="button" id="intelligenceNewChat">New conversation</button></div>
     <div id="intelligenceStatus" class="notice">Preparing ZEVON Intelligence…</div>
@@ -603,7 +603,7 @@ async function loadIntelligence(){
   $("intelligenceBusinessSelect").innerHTML='<option value="">General / personal conversation</option>'+businessOptions;
   intelligenceSessions=data||[];
   const businessName=id=>intelligenceBusinessAccounts.find(b=>b.id===id)?.business_name||"Business";
-  $("intelligenceSessionSelect").innerHTML='<option value="">Choose a conversation</option>'+intelligenceSessions.map(x=>`<option value="${esc(x.id)}">${esc(x.title||"New conversation")}${x.business_account_id?" · "+esc(businessName(x.business_account_id)):" · General"} · ${dateText(x.updated_at)}</option>`).join("");
+  $("intelligenceSessionSelect").innerHTML='<option value="">Choose a conversation</option>'+intelligenceSessions.map(x=>`<option value="${esc(x.id)}">${esc(x.title||"New conversation")}${x.business_account_id?" · "+esc(businessName(x.business_account_id)):" · General"}</option>`).join("");
   if(intelligenceSessionId&&!intelligenceSessions.some(x=>x.id===intelligenceSessionId))intelligenceSessionId=null;
   if(!intelligenceSessionId&&intelligenceSessions.length)intelligenceSessionId=intelligenceSessions[0].id;
   $("intelligenceSessionSelect").value=intelligenceSessionId||"";
@@ -617,7 +617,7 @@ async function loadIntelligenceMessages(){
   const {data,error}=await db.from("intelligence_messages").select("id,role,content,created_at").eq("session_id",intelligenceSessionId).eq("user_id",user.id).order("created_at",{ascending:true}).limit(100);
   if(error)throw error;
   const rows=data||[];
-  $("intelligenceMessages").innerHTML=rows.length?rows.map(m=>`<div style="margin:10px 0;padding:10px 12px;border-radius:9px;background:${m.role==="assistant"?'#eaf0ff':'#fff'};border:1px solid #e1e6ee"><b>${m.role==="assistant"?"ZEVON Intelligence":"You"}</b><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px">${esc(m.content)}</div>${m.role==="assistant"?`<button type="button" class="secondary" data-speak-text="${esc(m.content)}" style="margin-top:9px;padding:7px 10px;font-size:12px">🔊 Listen</button>`:""}<small class="muted" style="display:block;margin-top:6px">${dateText(m.created_at)}</small></div>`).join(""):'<p class="muted">This conversation is empty. Send your first message.</p>';
+  $("intelligenceMessages").innerHTML=rows.length?rows.map(m=>`<div style="margin:10px 0;padding:10px 12px;border-radius:9px;background:${m.role==="assistant"?'#eaf0ff':'#fff'};border:1px solid #e1e6ee"><b>${m.role==="assistant"?"ZEVON Intelligence":"You"}</b><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px">${esc(m.content)}</div>${m.role==="assistant"?`<button type="button" class="secondary" data-speak-text="${esc(m.content)}" style="margin-top:9px;padding:7px 10px;font-size:12px">🔊 Listen</button>`:""}</div>`).join(""):'<p class="muted">This conversation is empty. Send your first message.</p>';
   const box=$("intelligenceMessages");box.scrollTop=box.scrollHeight;
   msg("intelligenceStatus","Conversation ready.","ok");
 }
@@ -629,7 +629,7 @@ async function createIntelligenceSession(){
   intelligenceSessionId=data.id;
   intelligenceSessions=[data,...intelligenceSessions];
   const businessName=id=>intelligenceBusinessAccounts.find(b=>b.id===id)?.business_name||"Business";
-  $("intelligenceSessionSelect").innerHTML='<option value="">Choose a conversation</option>'+intelligenceSessions.map(x=>`<option value="${esc(x.id)}">${esc(x.title||"New conversation")}${x.business_account_id?" · "+esc(businessName(x.business_account_id)):" · General"} · ${dateText(x.updated_at)}</option>`).join("");
+  $("intelligenceSessionSelect").innerHTML='<option value="">Choose a conversation</option>'+intelligenceSessions.map(x=>`<option value="${esc(x.id)}">${esc(x.title||"New conversation")}${x.business_account_id?" · "+esc(businessName(x.business_account_id)):" · General"}</option>`).join("");
   $("intelligenceSessionSelect").value=intelligenceSessionId;
   $("intelligenceMessages").innerHTML='<p class="muted">New conversation started. Ask ZEVON Intelligence anything about your business plans.</p>';
   msg("intelligenceStatus","New conversation ready.","ok");
