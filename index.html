@@ -23,6 +23,9 @@
 .pool-roster .product{flex:0 0 180px;min-width:180px;width:180px;display:flex;flex-direction:column;align-items:stretch;gap:7px;scroll-snap-align:start}
 .pool-roster .product button{width:100%;margin-top:auto}
 @media(max-width:560px){.pool-roster .product{flex-basis:155px;min-width:155px;width:155px;padding:10px}.pool-menu button{flex-basis:145px;font-size:12px;padding:10px 8px}}
+
+.intelligence-toolbar{display:flex;gap:9px;justify-content:space-between;align-items:center;margin:12px 0}.intelligence-history{border:1px solid #dce3ee;border-radius:11px;padding:12px;margin:10px 0;background:#f8faff}.intelligence-history-list{max-height:280px;overflow:auto;margin-top:9px}.intelligence-history-item{display:flex;gap:8px;align-items:center;border-bottom:1px solid #e4e9f1;padding:8px 2px}.intelligence-history-open{flex:1;min-width:0;text-align:left;background:transparent;color:#172033;padding:8px;border-radius:7px}.intelligence-history-open strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.intelligence-history-open small{display:block;color:#687386;font-weight:normal;margin-top:4px}.intelligence-history-open.selected{background:#e8efff;color:#173eaa}.intelligence-history-delete{background:#fff0f0;color:#a32222;padding:7px 9px;font-size:12px}.intelligence-current-title{font-weight:bold;font-size:15px;margin-top:14px;color:#263653}
+
 </style>  
 </head>  
 <body>  
@@ -97,8 +100,14 @@
   <div class="panel">
     <h2>ZEVON Intelligence</h2>
     <p class="muted">Ask anything. ZEVON can help with products, shopping, business, learning and general knowledge. Merchants get automatic access to the business records they are authorised to see.</p>
-    <div class="row mobile"><div style="flex:1"><label for="intelligenceSessionSelect">Recent conversations</label><select id="intelligenceSessionSelect"><option value="">New conversation</option></select></div><button type="button" id="intelligenceNewChat">New chat</button></div>
+    <div class="intelligence-toolbar"><button type="button" id="intelligenceHistoryToggle" class="secondary" aria-expanded="false">☰ History</button><button type="button" id="intelligenceNewChat">＋ New chat</button></div>
+    <div id="intelligenceHistory" class="intelligence-history hidden">
+      <label for="intelligenceHistorySearch">Search saved conversations</label>
+      <input id="intelligenceHistorySearch" type="search" placeholder="Search your chats…" autocomplete="off">
+      <div id="intelligenceHistoryList" class="intelligence-history-list"><p class="muted">Your saved conversations will appear here.</p></div>
+    </div>
     <div id="intelligenceStatus" class="notice">Ready when you are.</div>
+    <div id="intelligenceCurrentTitle" class="intelligence-current-title">New conversation</div>
     <div id="intelligenceMessages" aria-live="polite" style="min-height:240px;max-height:58vh;overflow:auto;border:1px solid #e1e6ee;border-radius:12px;padding:14px;margin:12px 0;background:#f8faff"><p class="muted">Hello. What would you like to know?</p></div>
     <form id="intelligenceForm"><label for="intelligenceInput">Ask ZEVON</label><textarea id="intelligenceInput" maxlength="8000" rows="3" placeholder="Ask anything… e.g. Find black running shoes and show me prices." required></textarea><p class="row"><button id="intelligenceSend" type="submit">Ask</button><span class="hint">No forms or setup questions. Just ask.</span></p></form>
   </div>
@@ -585,42 +594,62 @@ $("payoutMethodForm").onsubmit=async e=>{e.preventDefault();const t=$("payoutMet
 async function loadDashboard(){ $("storeLink").value=storeURL(user.id);await processPendingPayoutOnboarding(user);await Promise.all([loadProducts(),loadOrders(),loadExpenses(),loadReminders(),loadPayoutSettings()]);await loadStockHistory();await loadMerchantDeliverySetup();renderBusinessSummary()} 
 async function loadIntelligence(){
   if(!user){msg("intelligenceStatus","Sign in to use ZEVON Intelligence.","error");return}
-  msg("intelligenceStatus","Loading your conversations…");
-  const {data,error}=await db.from("intelligence_sessions").select("id,title,business_account_id,created_at,updated_at,status").eq("user_id",user.id).eq("status","active").order("updated_at",{ascending:false}).limit(30);
+  msg("intelligenceStatus","Loading your saved conversations…");
+  const {data,error}=await db.from("intelligence_sessions").select("id,title,business_account_id,created_at,updated_at,status").eq("user_id",user.id).eq("status","active").order("updated_at",{ascending:false}).limit(100);
   if(error)throw error;
   intelligenceSessions=data||[];
-  $("intelligenceSessionSelect").innerHTML='<option value="">New conversation</option>'+intelligenceSessions.map(x=>`<option value="${esc(x.id)}">${esc(x.title||"Conversation")} · ${dateText(x.updated_at)}</option>`).join("");
   if(intelligenceSessionId&&!intelligenceSessions.some(x=>x.id===intelligenceSessionId))intelligenceSessionId=null;
   if(!intelligenceSessionId&&intelligenceSessions.length)intelligenceSessionId=intelligenceSessions[0].id;
-  $("intelligenceSessionSelect").value=intelligenceSessionId||"";
+  renderIntelligenceHistory();
   if(intelligenceSessionId)await loadIntelligenceMessages();
-  else {$("intelligenceMessages").innerHTML='<p class="muted">Hello. Ask me anything about products, shopping, business or general knowledge.</p>';msg("intelligenceStatus","Ready. Ask anything.","ok")}
+  else {$ ("intelligenceCurrentTitle").textContent="New conversation";$("intelligenceMessages").innerHTML='<p class="muted">Hello. Ask me anything about products, shopping, business or general knowledge.</p>';msg("intelligenceStatus","Ready. Ask anything.","ok")}
+}
+function renderIntelligenceHistory(){
+  const root=$("intelligenceHistoryList"),term=($("intelligenceHistorySearch")?.value||"").trim().toLowerCase();
+  const rows=intelligenceSessions.filter(x=>(x.title||"Conversation").toLowerCase().includes(term));
+  root.innerHTML=rows.length?rows.map(x=>`<div class="intelligence-history-item"><button type="button" class="intelligence-history-open ${x.id===intelligenceSessionId?"selected":""}" data-open-chat="${esc(x.id)}"><strong>${esc(x.title||"Conversation")}</strong><small>${dateText(x.updated_at)}</small></button><button type="button" class="intelligence-history-delete" data-delete-chat="${esc(x.id)}" aria-label="Delete conversation">Delete</button></div>`).join(""):'<p class="muted">'+(term?'No matching conversations.':'No saved conversations yet.')+'</p>';
+  root.querySelectorAll("[data-open-chat]").forEach(b=>b.addEventListener("click",async()=>{intelligenceSessionId=b.dataset.openChat;renderIntelligenceHistory();try{await loadIntelligenceMessages();if(window.innerWidth<700){$("intelligenceHistory").classList.add("hidden");$("intelligenceHistoryToggle").setAttribute("aria-expanded","false")}}catch(e){msg("intelligenceStatus",e.message,"error")}}));
+  root.querySelectorAll("[data-delete-chat]").forEach(b=>b.addEventListener("click",()=>deleteIntelligenceSession(b.dataset.deleteChat)));
 }
 async function loadIntelligenceMessages(){
   if(!intelligenceSessionId)return;
+  const session=intelligenceSessions.find(x=>x.id===intelligenceSessionId);
+  $("intelligenceCurrentTitle").textContent=session?.title||"Conversation";
   const {data,error}=await db.from("intelligence_messages").select("id,role,content,created_at").eq("session_id",intelligenceSessionId).eq("user_id",user.id).order("created_at",{ascending:true}).limit(100);
   if(error)throw error;
   const rows=data||[];
   $("intelligenceMessages").innerHTML=rows.length?rows.map(m=>`<div style="margin:10px 0;padding:10px 12px;border-radius:9px;background:${m.role==="assistant"?'#eaf0ff':'#fff'};border:1px solid #e1e6ee"><b>${m.role==="assistant"?"ZEVON":"You"}</b><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px">${esc(m.content)}</div><small class="muted">${dateText(m.created_at)}</small></div>`).join(""):'<p class="muted">Ask your first question.</p>';
-  const box=$("intelligenceMessages");box.scrollTop=box.scrollHeight;msg("intelligenceStatus","Ready.","ok");
+  const box=$("intelligenceMessages");box.scrollTop=box.scrollHeight;msg("intelligenceStatus","Conversation ready.","ok");
 }
 async function createIntelligenceSession(){
   if(!user)throw new Error("Sign in first.");
-  const {data,error}=await db.from("intelligence_sessions").insert({user_id:user.id,business_account_id:null,title:"New conversation",provider:"openai"}).select("id,title,business_account_id,created_at,updated_at,status").single();
+  const {data,error}=await db.from("intelligence_sessions").insert({user_id:user.id,business_account_id:null,title:"New conversation",provider:"zevon_rules"}).select("id,title,business_account_id,created_at,updated_at,status").single();
   if(error)throw error;intelligenceSessionId=data.id;intelligenceSessions=[data,...intelligenceSessions];
-  $("intelligenceSessionSelect").innerHTML='<option value="">New conversation</option>'+intelligenceSessions.map(x=>`<option value="${esc(x.id)}">${esc(x.title||"Conversation")} · ${dateText(x.updated_at)}</option>`).join("");
-  $("intelligenceSessionSelect").value=intelligenceSessionId;$("intelligenceMessages").innerHTML='<p class="muted">New chat. Ask anything.</p>';msg("intelligenceStatus","Ready.","ok");
+  renderIntelligenceHistory();$("intelligenceCurrentTitle").textContent="New conversation";$("intelligenceMessages").innerHTML='<p class="muted">New chat. Ask anything.</p>';msg("intelligenceStatus","Ready.","ok");
+}
+async function deleteIntelligenceSession(id){
+  const session=intelligenceSessions.find(x=>x.id===id);if(!session)return;
+  if(!confirm(`Delete “${session.title||"Conversation"}” and all its messages? This cannot be undone.`))return;
+  try{
+    const {error:messageError}=await db.from("intelligence_messages").delete().eq("session_id",id).eq("user_id",user.id);if(messageError)throw messageError;
+    const {error:sessionError}=await db.from("intelligence_sessions").delete().eq("id",id).eq("user_id",user.id);if(sessionError)throw sessionError;
+    intelligenceSessions=intelligenceSessions.filter(x=>x.id!==id);
+    if(intelligenceSessionId===id){intelligenceSessionId=null;if(intelligenceSessions.length)intelligenceSessionId=intelligenceSessions[0].id; if(intelligenceSessionId)await loadIntelligenceMessages();else{$("intelligenceCurrentTitle").textContent="New conversation";$("intelligenceMessages").innerHTML='<p class="muted">Start a new conversation whenever you are ready.</p>'}}
+    renderIntelligenceHistory();msg("intelligenceStatus","Conversation deleted.","ok");
+  }catch(e){msg("intelligenceStatus","Could not delete conversation: "+e.message,"error")}
 }
 async function sendIntelligenceMessage(e){
   e.preventDefault();if(intelligenceSending)return;const message=$("intelligenceInput").value.trim();if(!message)return;
   const button=$("intelligenceSend");intelligenceSending=true;busy(button,true,"Thinking…");
   try{if(!intelligenceSessionId)await createIntelligenceSession();const outgoing=message;$("intelligenceInput").value="";msg("intelligenceStatus","ZEVON is thinking…");
     const {data,error}=await db.functions.invoke("zevon-intelligence",{body:{session_id:intelligenceSessionId,message:outgoing}});if(error){let detail=error.message||"Could not reach ZEVON Intelligence.";try{const context=error.context;if(context&&typeof context.json==="function"){const payload=await context.json();detail=payload.provider_message||payload.error||detail}}catch(_){}throw new Error(detail)}if(data?.error)throw new Error(data.provider_message||data.error);await loadIntelligenceMessages();
-    const session=intelligenceSessions.find(x=>x.id===intelligenceSessionId);if(session&&session.title==="New conversation"){session.title=outgoing.slice(0,55)+(outgoing.length>55?"…":"");await db.from("intelligence_sessions").update({title:session.title}).eq("id",intelligenceSessionId).eq("user_id",user.id);await loadIntelligence()}
+    const session=intelligenceSessions.find(x=>x.id===intelligenceSessionId);if(session&&session.title==="New conversation"){session.title=outgoing.slice(0,55)+(outgoing.length>55?"…":"");await db.from("intelligence_sessions").update({title:session.title,updated_at:new Date().toISOString()}).eq("id",intelligenceSessionId).eq("user_id",user.id);await loadIntelligence()}
+    renderIntelligenceHistory();
   }catch(err){msg("intelligenceStatus","Message not completed: "+(err.message||String(err)),"error")}finally{intelligenceSending=false;busy(button,false)}
 }
+$("intelligenceHistoryToggle").addEventListener("click",()=>{const panel=$("intelligenceHistory"),opening=panel.classList.contains("hidden");panel.classList.toggle("hidden",!opening);$("intelligenceHistoryToggle").setAttribute("aria-expanded",String(opening));if(opening)$("intelligenceHistorySearch").focus()});
+$("intelligenceHistorySearch").addEventListener("input",renderIntelligenceHistory);
 $("intelligenceNewChat").addEventListener("click",async()=>{try{await createIntelligenceSession()}catch(e){msg("intelligenceStatus","Could not start chat: "+e.message,"error")}});
-$("intelligenceSessionSelect").addEventListener("change",async e=>{intelligenceSessionId=e.target.value||null;try{if(intelligenceSessionId)await loadIntelligenceMessages();else $("intelligenceMessages").innerHTML='<p class="muted">Ask anything.</p>'}catch(x){msg("intelligenceStatus",x.message,"error")}});
 $("intelligenceForm").addEventListener("submit",sendIntelligenceMessage);
 
 async function loadProducts(){const {data,error}=await db.from("products").select("id,user_id,name,price,purchase_cost,stock,low_stock_threshold,image_urls,created_at").eq("user_id",user.id).order("created_at",{ascending:false});if(error){$("products").textContent="Could not load products: "+error.message;msg("productMsg","Product data could not be loaded: "+error.message,"error");return}products=data||[];$("productCount").textContent=products.length;renderProducts();renderStockAlerts();renderBusinessSummary()}  
