@@ -96,24 +96,11 @@
 <div id="intelligencePanel" class="tabPanel hidden">
   <div class="panel">
     <h2>ZEVON Intelligence</h2>
-    <p class="muted">Your AI business operator. Choose a business to keep its Intelligence context separate. It reads only records explicitly linked to that business. It can recommend and draft, but it does not execute business-changing actions yet.</p>
-    <div class="row mobile"><div><label for="intelligenceBusinessSelect">Business context for the next conversation</label><select id="intelligenceBusinessSelect"><option value="">General chat — no business records</option></select></div><button type="button" id="intelligenceNewChat">New conversation</button></div>
-    <p class="hint">Changing this selection does not change an existing conversation. Start a new conversation to use a different business context.</p>
-    <div class="panel" style="margin:12px 0;background:#fbfcff">
-      <h3>Link existing records to a business</h3>
-      <p class="muted">Choose each record deliberately. Nothing is assigned automatically. Only records you own can be linked, and a record can belong to only one business context.</p>
-      <div class="grid">
-        <div><label for="intelligenceRecordType">Record type</label><select id="intelligenceRecordType"><option value="products">Products</option><option value="orders">Orders</option><option value="expenses">Expenses</option><option value="reminders">Reminders</option><option value="deliveries">Deliveries</option></select></div>
-        <div><label for="intelligenceRecordSelect">Record to link</label><select id="intelligenceRecordSelect"><option value="">Select a business first</option></select></div>
-      </div>
-      <p><button type="button" id="intelligenceLinkRecord">Link selected record</button></p>
-      <div id="intelligenceLinkStatus" class="notice">Select a business context to manage its linked records.</div>
-      <div id="intelligenceLinkedRecords"></div>
-    </div>
-    <div class="row mobile"><div><label for="intelligenceSessionSelect">Conversation history</label><select id="intelligenceSessionSelect"><option value="">Choose a conversation</option></select></div></div>
-    <div id="intelligenceStatus" class="notice">Preparing ZEVON Intelligence…</div>
-    <div id="intelligenceMessages" aria-live="polite" style="min-height:180px;max-height:52vh;overflow:auto;border:1px solid #e1e6ee;border-radius:10px;padding:12px;margin:12px 0;background:#f8faff"><p class="muted">Start a conversation with ZEVON Intelligence.</p></div>
-    <form id="intelligenceForm"><label for="intelligenceInput">Your message</label><textarea id="intelligenceInput" maxlength="8000" rows="3" placeholder="What would you like to work on?" required></textarea><p class="row"><button id="intelligenceSend" type="submit">Send message</button><span class="hint">Do not enter passwords, API keys, M-Pesa PINs or sensitive customer details.</span></p></form>
+    <p class="muted">Ask anything. ZEVON can help with products, shopping, business, learning and general knowledge. Merchants get automatic access to the business records they are authorised to see.</p>
+    <div class="row mobile"><div style="flex:1"><label for="intelligenceSessionSelect">Recent conversations</label><select id="intelligenceSessionSelect"><option value="">New conversation</option></select></div><button type="button" id="intelligenceNewChat">New chat</button></div>
+    <div id="intelligenceStatus" class="notice">Ready when you are.</div>
+    <div id="intelligenceMessages" aria-live="polite" style="min-height:240px;max-height:58vh;overflow:auto;border:1px solid #e1e6ee;border-radius:12px;padding:14px;margin:12px 0;background:#f8faff"><p class="muted">Hello. What would you like to know?</p></div>
+    <form id="intelligenceForm"><label for="intelligenceInput">Ask ZEVON</label><textarea id="intelligenceInput" maxlength="8000" rows="3" placeholder="Ask anything… e.g. Find black running shoes and show me prices." required></textarea><p class="row"><button id="intelligenceSend" type="submit">Ask</button><span class="hint">No forms or setup questions. Just ask.</span></p></form>
   </div>
 </div>  
 <div id="remindersPanel" class="tabPanel hidden"><div class="panel"><h2>Business reminders</h2><form id="reminderForm"><div class="grid"><div><label>Reminder title</label><input id="reminderTitle" maxlength="150" required></div><div><label>Details</label><input id="reminderDescription" maxlength="500"></div><div><label>Due date and time</label><input id="reminderDue" type="datetime-local"></div></div><p><button id="saveReminder">Add reminder</button></p></form><div id="reminderMsg" class="notice hidden"></div><h3>Upcoming and open reminders</h3><div id="reminderRows"></div></div></div>  <div id="payoutPanel" class="tabPanel hidden">  
@@ -597,143 +584,44 @@ $("payoutMethodForm").onsubmit=async e=>{e.preventDefault();const t=$("payoutMet
 async function loadDashboard(){ $("storeLink").value=storeURL(user.id);await processPendingPayoutOnboarding(user);await Promise.all([loadProducts(),loadOrders(),loadExpenses(),loadReminders(),loadPayoutSettings()]);await loadStockHistory();await loadMerchantDeliverySetup();renderBusinessSummary()} 
 async function loadIntelligence(){
   if(!user){msg("intelligenceStatus","Sign in to use ZEVON Intelligence.","error");return}
-  msg("intelligenceStatus","Loading your conversations and business access…");
-  const [sessionsResult,membershipsResult]=await Promise.all([
-    db.from("intelligence_sessions").select("id,title,business_account_id,created_at,updated_at,status").eq("user_id",user.id).eq("status","active").order("updated_at",{ascending:false}).limit(30),
-    db.from("business_memberships").select("business_id,role,is_active").eq("user_id",user.id).eq("is_active",true)
-  ]);
-  if(sessionsResult.error)throw sessionsResult.error;
-  if(membershipsResult.error)throw membershipsResult.error;
-  intelligenceSessions=sessionsResult.data||[];
-  intelligenceMemberships=membershipsResult.data||[];
-  const businessIds=[...new Set(intelligenceMemberships.map(x=>x.business_id).filter(Boolean))];
-  if(businessIds.length){
-    const {data,error}=await db.from("business_accounts").select("id,business_name,business_type,country").in("id",businessIds).order("business_name");
-    if(error)throw error;
-    intelligenceBusinesses=data||[];
-  }else intelligenceBusinesses=[];
-  const businessName=id=>intelligenceBusinesses.find(b=>String(b.id)===String(id))?.business_name||"Business";
-  $("intelligenceBusinessSelect").innerHTML='<option value="">General chat — no business records</option>'+intelligenceBusinesses.map(b=>`<option value="${esc(b.id)}">${esc(b.business_name)}${b.business_type?" · "+esc(b.business_type):""} · ref ${esc(String(b.id).slice(0,6))}</option>`).join("");
-  $("intelligenceSessionSelect").innerHTML='<option value="">Choose a conversation</option>'+intelligenceSessions.map(x=>`<option value="${esc(x.id)}">${esc(x.title||"New conversation")} · ${esc(x.business_account_id?businessName(x.business_account_id):"General chat")} · ${dateText(x.updated_at)}</option>`).join("");
+  msg("intelligenceStatus","Loading your conversations…");
+  const {data,error}=await db.from("intelligence_sessions").select("id,title,business_account_id,created_at,updated_at,status").eq("user_id",user.id).eq("status","active").order("updated_at",{ascending:false}).limit(30);
+  if(error)throw error;
+  intelligenceSessions=data||[];
+  $("intelligenceSessionSelect").innerHTML='<option value="">New conversation</option>'+intelligenceSessions.map(x=>`<option value="${esc(x.id)}">${esc(x.title||"Conversation")} · ${dateText(x.updated_at)}</option>`).join("");
   if(intelligenceSessionId&&!intelligenceSessions.some(x=>x.id===intelligenceSessionId))intelligenceSessionId=null;
   if(!intelligenceSessionId&&intelligenceSessions.length)intelligenceSessionId=intelligenceSessions[0].id;
   $("intelligenceSessionSelect").value=intelligenceSessionId||"";
-  const currentSession=intelligenceSessions.find(x=>x.id===intelligenceSessionId);
-  if(currentSession)$("intelligenceBusinessSelect").value=currentSession.business_account_id||"";
-  await refreshIntelligenceLinkRecords();
   if(intelligenceSessionId)await loadIntelligenceMessages();
-  else {$ ("intelligenceMessages").innerHTML='<p class="muted">No conversations yet. Select a business context if needed, then start a new conversation.</p>';msg("intelligenceStatus","Ready. Start your first conversation.","ok")}
+  else {$("intelligenceMessages").innerHTML='<p class="muted">Hello. Ask me anything about products, shopping, business or general knowledge.</p>';msg("intelligenceStatus","Ready. Ask anything.","ok")}
 }
 async function loadIntelligenceMessages(){
   if(!intelligenceSessionId)return;
   const {data,error}=await db.from("intelligence_messages").select("id,role,content,created_at").eq("session_id",intelligenceSessionId).eq("user_id",user.id).order("created_at",{ascending:true}).limit(100);
   if(error)throw error;
   const rows=data||[];
-  $("intelligenceMessages").innerHTML=rows.length?rows.map(m=>`<div style="margin:10px 0;padding:10px 12px;border-radius:9px;background:${m.role==="assistant"?'#eaf0ff':'#fff'};border:1px solid #e1e6ee"><b>${m.role==="assistant"?"ZEVON Intelligence":"You"}</b><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px">${esc(m.content)}</div><small class="muted">${dateText(m.created_at)}</small></div>`).join(""):'<p class="muted">This conversation is empty. Send your first message.</p>';
-  const box=$("intelligenceMessages");box.scrollTop=box.scrollHeight;
-  msg("intelligenceStatus","Conversation ready.","ok");
+  $("intelligenceMessages").innerHTML=rows.length?rows.map(m=>`<div style="margin:10px 0;padding:10px 12px;border-radius:9px;background:${m.role==="assistant"?'#eaf0ff':'#fff'};border:1px solid #e1e6ee"><b>${m.role==="assistant"?"ZEVON":"You"}</b><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px">${esc(m.content)}</div><small class="muted">${dateText(m.created_at)}</small></div>`).join(""):'<p class="muted">Ask your first question.</p>';
+  const box=$("intelligenceMessages");box.scrollTop=box.scrollHeight;msg("intelligenceStatus","Ready.","ok");
 }
 async function createIntelligenceSession(){
   if(!user)throw new Error("Sign in first.");
-  const businessId=$("intelligenceBusinessSelect").value||null;
-  if(businessId&&!intelligenceBusinesses.some(b=>String(b.id)===String(businessId)))throw new Error("That business is not in your active membership list.");
-  const {data,error}=await db.from("intelligence_sessions").insert({user_id:user.id,business_account_id:businessId,title:"New conversation",provider:"openai"}).select("id,title,business_account_id,created_at,updated_at,status").single();
-  if(error)throw error;
-  intelligenceSessionId=data.id;
-  intelligenceSessions=[data,...intelligenceSessions];
-  const businessName=id=>intelligenceBusinesses.find(b=>String(b.id)===String(id))?.business_name||"Business";
-  $("intelligenceSessionSelect").innerHTML='<option value="">Choose a conversation</option>'+intelligenceSessions.map(x=>`<option value="${esc(x.id)}">${esc(x.title||"New conversation")} · ${esc(x.business_account_id?businessName(x.business_account_id):"General chat")} · ${dateText(x.updated_at)}</option>`).join("");
-  $("intelligenceSessionSelect").value=intelligenceSessionId;
-  $("intelligenceMessages").innerHTML='<p class="muted">New conversation started. Ask ZEVON Intelligence anything about your plans or selected business.</p>';
-  msg("intelligenceStatus",businessId?"New business-specific conversation ready.":"New general conversation ready.","ok");
+  const {data,error}=await db.from("intelligence_sessions").insert({user_id:user.id,business_account_id:null,title:"New conversation",provider:"openai"}).select("id,title,business_account_id,created_at,updated_at,status").single();
+  if(error)throw error;intelligenceSessionId=data.id;intelligenceSessions=[data,...intelligenceSessions];
+  $("intelligenceSessionSelect").innerHTML='<option value="">New conversation</option>'+intelligenceSessions.map(x=>`<option value="${esc(x.id)}">${esc(x.title||"Conversation")} · ${dateText(x.updated_at)}</option>`).join("");
+  $("intelligenceSessionSelect").value=intelligenceSessionId;$("intelligenceMessages").innerHTML='<p class="muted">New chat. Ask anything.</p>';msg("intelligenceStatus","Ready.","ok");
 }
 async function sendIntelligenceMessage(e){
-  e.preventDefault();
-  if(intelligenceSending)return;
-  const message=$("intelligenceInput").value.trim();if(!message)return;
+  e.preventDefault();if(intelligenceSending)return;const message=$("intelligenceInput").value.trim();if(!message)return;
   const button=$("intelligenceSend");intelligenceSending=true;busy(button,true,"Thinking…");
-  try{
-    if(!intelligenceSessionId)await createIntelligenceSession();
-    const outgoing=message;$("intelligenceInput").value="";
-    msg("intelligenceStatus","ZEVON Intelligence is thinking…");
-    const {data,error}=await db.functions.invoke("zevon-intelligence",{body:{session_id:intelligenceSessionId,message:outgoing}});
-    if(error)throw new Error(error.message||"Could not reach the Intelligence service.");
-    if(data?.error)throw new Error(data.error);
-    await loadIntelligenceMessages();
-    const session=intelligenceSessions.find(x=>x.id===intelligenceSessionId);
-    if(session&&session.title==="New conversation"){
-      session.title=outgoing.slice(0,55)+(outgoing.length>55?"…":"");
-      await db.from("intelligence_sessions").update({title:session.title}).eq("id",intelligenceSessionId).eq("user_id",user.id);
-      await loadIntelligence();
-    }
-  }catch(err){msg("intelligenceStatus","Message not completed: "+(err.message||String(err)),"error");}
-  finally{intelligenceSending=false;busy(button,false);}
+  try{if(!intelligenceSessionId)await createIntelligenceSession();const outgoing=message;$("intelligenceInput").value="";msg("intelligenceStatus","ZEVON is thinking…");
+    const {data,error}=await db.functions.invoke("zevon-intelligence",{body:{session_id:intelligenceSessionId,message:outgoing}});if(error)throw new Error(error.message||"Could not reach ZEVON Intelligence.");if(data?.error)throw new Error(data.error);await loadIntelligenceMessages();
+    const session=intelligenceSessions.find(x=>x.id===intelligenceSessionId);if(session&&session.title==="New conversation"){session.title=outgoing.slice(0,55)+(outgoing.length>55?"…":"");await db.from("intelligence_sessions").update({title:session.title}).eq("id",intelligenceSessionId).eq("user_id",user.id);await loadIntelligence()}
+  }catch(err){msg("intelligenceStatus","Message not completed: "+(err.message||String(err)),"error")}finally{intelligenceSending=false;busy(button,false)}
 }
-function intelligenceRecordsFor(type){
-  if(type==="products")return (products||[]).map(x=>({id:x.id,label:`${x.name} · ${money(x.price)} · stock ${Number(x.stock||0)}`}));
-  if(type==="orders")return (orders||[]).map(x=>({id:x.id,label:`Order #${String(x.id).slice(0,8)} · ${x.status||"Pending"} · ${x.payment_status||"Unpaid"} · ${money(x.subtotal)}`}));
-  if(type==="expenses")return (expenses||[]).map(x=>({id:x.id,label:`${x.category||"Expense"} · ${money(x.amount)} · ${x.expense_date||"No date"}`}));
-  if(type==="reminders")return (reminders||[]).map(x=>({id:x.id,label:`${x.title} · ${x.due_at?dateText(x.due_at):"No due date"}`}));
-  if(type==="deliveries")return (merchantDeliveries||[]).map(x=>({id:x.id,label:`Delivery for order #${String(x.order_id).slice(0,8)} · ${x.status||"Unknown"} · ${dateText(x.created_at)}`}));
-  return [];
-}
-function intelligenceRecordLabel(link){
-  const type=["product_id","order_id","expense_id","reminder_id","delivery_id"].find(k=>link[k]);
-  if(!type)return "Unknown record";
-  const map={product_id:"products",order_id:"orders",expense_id:"expenses",reminder_id:"reminders",delivery_id:"deliveries"};
-  const record=intelligenceRecordsFor(map[type]).find(x=>String(x.id)===String(link[type]));
-  return `${map[type]} · ${record?.label||"Linked record"}`;
-}
-async function refreshIntelligenceLinkRecords(){
-  const businessId=$("intelligenceBusinessSelect").value||"";
-  const type=$("intelligenceRecordType").value||"products";
-  const recordSelect=$("intelligenceRecordSelect");
-  if(!businessId){recordSelect.innerHTML='<option value="">Select a business first</option>';$("intelligenceLinkedRecords").innerHTML="";$("intelligenceLinkStatus").textContent="Select a business context to manage its linked records.";intelligenceRecordLinks=[];return}
-  const membership=intelligenceMemberships.find(x=>String(x.business_id)===String(businessId));
-  const canManage=membership&&["owner","admin"].includes(String(membership.role).toLowerCase());
-  $("intelligenceLinkRecord").disabled=!canManage;
-  if(!canManage)$("intelligenceLinkStatus").textContent="You can use this business context, but only its owner or an admin can link records.";
-  const {data,error}=await db.from("intelligence_record_links").select("id,product_id,order_id,expense_id,reminder_id,delivery_id,created_at").eq("business_account_id",businessId).order("created_at",{ascending:false});
-  if(error){intelligenceRecordLinks=[];$("intelligenceLinkedRecords").innerHTML="";$("intelligenceLinkStatus").textContent="Could not load linked records: "+error.message;return}
-  intelligenceRecordLinks=data||[];
-  const options=intelligenceRecordsFor(type);
-  recordSelect.innerHTML=options.length?'<option value="">Choose a record</option>'+options.map(x=>`<option value="${esc(x.id)}">${esc(x.label)}</option>`).join(""):'<option value="">No records of this type are available</option>';
-  $("intelligenceLinkedRecords").innerHTML=intelligenceRecordLinks.length?'<h4>Records currently linked to this business</h4>'+intelligenceRecordLinks.map(link=>`<div class="recommendation"><div class="row"><span>${esc(intelligenceRecordLabel(link))}</span>${canManage?`<button type="button" class="danger" data-intelligence-unlink="${esc(link.id)}">Unlink</button>`:""}</div></div>`).join(""):'<p class="hint">No records are linked yet. Link only records that genuinely belong to this business.</p>';
-  $("intelligenceLinkedRecords").querySelectorAll("[data-intelligence-unlink]").forEach(b=>b.addEventListener("click",()=>unlinkIntelligenceRecord(b.dataset.intelligenceUnlink,b)));
-  if(canManage)$("intelligenceLinkStatus").textContent="Choose a record and link it. Existing records remain unchanged.";
-}
-async function linkIntelligenceRecord(){
-  const businessId=$("intelligenceBusinessSelect").value;
-  const type=$("intelligenceRecordType").value;
-  const recordId=$("intelligenceRecordSelect").value;
-  if(!businessId){msg("intelligenceLinkStatus","Choose a business first.","error");return}
-  if(!recordId){msg("intelligenceLinkStatus","Choose a record to link.","error");return}
-  const field={products:"product_id",orders:"order_id",expenses:"expense_id",reminders:"reminder_id",deliveries:"delivery_id"}[type];
-  if(!field)throw new Error("Unsupported record type.");
-  const button=$("intelligenceLinkRecord");busy(button,true,"Linking…");
-  try{
-    const payload={business_account_id:businessId,created_by:user.id,[field]:recordId};
-    const {error}=await db.from("intelligence_record_links").insert(payload);
-    if(error)throw error;
-    msg("intelligenceLinkStatus","Record linked to this business. It can now be used in new Intelligence conversations.","ok");
-    await refreshIntelligenceLinkRecords();
-  }catch(e){msg("intelligenceLinkStatus","Could not link record: "+(e.message||String(e)),"error")}
-  finally{busy(button,false)}
-}
-async function unlinkIntelligenceRecord(id,button){
-  if(!confirm("Remove this record from the business Intelligence context? The original business record will not be deleted."))return;
-  busy(button,true,"Unlinking…");
-  try{const {error}=await db.from("intelligence_record_links").delete().eq("id",id);if(error)throw error;msg("intelligenceLinkStatus","Record unlinked. The original record was not changed.","ok");await refreshIntelligenceLinkRecords()}
-  catch(e){msg("intelligenceLinkStatus","Could not unlink record: "+e.message,"error")}
-  finally{busy(button,false)}
-}
-$("intelligenceNewChat").addEventListener("click",async()=>{try{await createIntelligenceSession()}catch(e){msg("intelligenceStatus","Could not start a conversation: "+e.message,"error")}});
-$("intelligenceSessionSelect").addEventListener("change",async e=>{intelligenceSessionId=e.target.value||null;try{const session=intelligenceSessions.find(x=>x.id===intelligenceSessionId);if(session){$("intelligenceBusinessSelect").value=session.business_account_id||"";await refreshIntelligenceLinkRecords();await loadIntelligenceMessages()}else $("intelligenceMessages").innerHTML='<p class="muted">Choose a conversation or start a new one.</p>'}catch(x){msg("intelligenceStatus",x.message,"error")}});
-$("intelligenceBusinessSelect").addEventListener("change",()=>{refreshIntelligenceLinkRecords();const session=intelligenceSessions.find(x=>x.id===intelligenceSessionId);if(session&&String(session.business_account_id||"")!==String($("intelligenceBusinessSelect").value||""))msg("intelligenceStatus","Business selection applies to your next conversation. The current conversation keeps its original business context.","ok")});
-$("intelligenceRecordType").addEventListener("change",refreshIntelligenceLinkRecords);
-$("intelligenceLinkRecord").addEventListener("click",linkIntelligenceRecord);
+$("intelligenceNewChat").addEventListener("click",async()=>{try{await createIntelligenceSession()}catch(e){msg("intelligenceStatus","Could not start chat: "+e.message,"error")}});
+$("intelligenceSessionSelect").addEventListener("change",async e=>{intelligenceSessionId=e.target.value||null;try{if(intelligenceSessionId)await loadIntelligenceMessages();else $("intelligenceMessages").innerHTML='<p class="muted">Ask anything.</p>'}catch(x){msg("intelligenceStatus",x.message,"error")}});
 $("intelligenceForm").addEventListener("submit",sendIntelligenceMessage);
- 
+
 async function loadProducts(){const {data,error}=await db.from("products").select("id,user_id,name,price,purchase_cost,stock,low_stock_threshold,image_urls,created_at").eq("user_id",user.id).order("created_at",{ascending:false});if(error){$("products").textContent="Could not load products: "+error.message;msg("productMsg","Product data could not be loaded: "+error.message,"error");return}products=data||[];$("productCount").textContent=products.length;renderProducts();renderStockAlerts();renderBusinessSummary()}  
 function renderProducts(){if(!products.length){$("products").innerHTML='<p class="muted">No products yet. Add your first product above.</p>';return}const root=$("products");root.innerHTML=products.map(p=>{const low=Number(p.stock||0)<=Number(p.low_stock_threshold??5);return `<article class="product">${p.image_urls?.[0]?`<img class="product-photo" src="${esc(p.image_urls[0])}" alt="${esc(p.name)}" data-view-image="${esc(p.image_urls[0])}">`:``}<b>${esc(p.name)}</b><div class="price">${money(p.price)}</div><div class="muted">Purchase cost: ${p.purchase_cost==null?"Not recorded":money(p.purchase_cost)}</div><div class="${low?"low":"muted"}">Stock: ${Number(p.stock||0)} · Alert at ${Number(p.low_stock_threshold??5)}</div><div class="row" style="margin-top:9px"><button class="secondary" data-edit="${esc(p.id)}">Edit</button><button class="danger" data-del="${esc(p.id)}">Delete</button></div></article>`}).join("");root.querySelectorAll("[data-view-image]").forEach(img=>img.onclick=()=>showLargeImage(img.dataset.viewImage));root.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editProduct(b.dataset.edit));root.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>deleteProduct(b.dataset.del))}  
 function renderStockAlerts(){const low=products.filter(p=>Number(p.stock||0)<=Number(p.low_stock_threshold??5));$("lowStockCount").textContent=low.length;$("stockAlerts").innerHTML=low.length?low.map(p=>`<tr><td>${esc(p.name)}</td><td>${Number(p.stock||0)}</td><td>${Number(p.low_stock_threshold??5)}</td><td class="low">${Number(p.stock||0)===0?"OUT OF STOCK":"LOW STOCK"}</td></tr>`).join(""):'<tr><td colspan="4">No products currently below their alert threshold.</td></tr>';$("overviewStock").innerHTML=low.length?low.slice(0,6).map(p=>`<div class="recommendation"><b>${esc(p.name)}</b>: ${Number(p.stock||0)} left (alert at ${Number(p.low_stock_threshold??5)})</div>`).join(""):"No low-stock products right now."}  
