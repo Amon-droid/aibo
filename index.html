@@ -199,7 +199,7 @@
       <div style="flex:1"><h2>Pool Manager</h2><p class="muted">Manage players, games, contributions, balances and payment records. Each completed game keeps its own settings snapshot.</p></div>
       <button type="button" class="secondary" id="poolNewSessionToggle">New session</button>
     </div>
-    <div class="notice">Pool Manager data syncs to your signed-in ZEVON account. A local backup is also kept on this device.</div><p id="poolCloudStatus" class="hint" role="status">Connecting Pool Manager to your account…</p>
+    <div class="notice">Pool Manager data syncs to your signed-in ZEVON account. A local backup is also kept on this device. Financial ledger entries are a separate accounting layer and are not yet connected to every screen action.</div><p id="poolCloudStatus" class="hint" role="status">Connecting Pool Manager to your account…</p>
     <div class="grid">
       <div class="tile"><div class="stat" id="poolActiveName">No active session</div><div class="statlabel">Active session</div></div>
       <div class="tile"><div class="stat" id="poolGameCount">0</div><div class="statlabel">Games recorded</div></div>
@@ -213,9 +213,9 @@
     <form id="poolNewSessionForm">
       <div class="grid">
         <div><label>Session name</label><input id="poolSessionName" maxlength="100" placeholder="e.g. Friday evening pool" required></div>
-        <div><label>Agreed amount per player per game (KSh)</label><input id="poolContribution" type="number" min="0" step="0.01" value="50" required></div>
-        <div><label>Opening fee / opener benefit (KSh)</label><input id="poolOpeningCost" type="number" min="0" step="0.01" value="0" required></div>
-        <div><label>Chalk Person deduction per game (KSh)</label><input id="poolChalkDeduction" type="number" min="0" step="0.01" value="0" required></div>
+        <div><label>Agreed amount per player per game (KSh)</label><input id="poolContribution" type="number" min="0" step="1" value="100" required></div>
+        <div><label>Opening fee / opener benefit (KSh)</label><input id="poolOpeningCost" type="number" min="0" step="1" value="20" required></div>
+        <div><label>Chalk Person deduction per game (KSh)</label><input id="poolChalkDeduction" type="number" min="0" step="1" value="10" required></div>
       </div>
       <p class="hint">The opener pays the agreed amount less the opening fee unless the opener is also spared. A spared opener pays nothing and receives a positive balance credit equal to the opening fee. Every other spared player pays nothing.</p>
       <button type="submit">Start new session</button>
@@ -257,7 +257,7 @@
       <form id="poolPaymentForm">
         <div class="grid">
           <div><label>Player / payer</label><select id="poolPaymentPlayer" required><option value="">Choose player</option></select></div>
-          <div><label>Amount (KSh)</label><input id="poolPaymentAmount" type="number" min="0.01" step="0.01" required></div>
+          <div><label>Amount (KSh)</label><input id="poolPaymentAmount" type="number" min="1" step="1" required></div>
           <div><label>Payment method</label><select id="poolPaymentMethod"><option value="M-Pesa">M-Pesa</option><option value="Bank transfer">Bank transfer</option><option value="Cash">Cash</option></select></div>
           <div><label>Payment status</label><select id="poolPaymentStatus"><option value="Paid">Paid</option><option value="Pending">Pending</option></select></div>
           <div><label>Transaction reference (optional for cash)</label><input id="poolPaymentReference" maxlength="100" placeholder="M-Pesa / bank reference"></div>
@@ -272,9 +272,9 @@
       <p class="hint">Changes apply to future games only. Previous games keep their original settings and balances.</p>
       <form id="poolSettingsForm">
         <div class="grid">
-          <div><label>Agreed amount per player (KSh)</label><input id="poolEditContribution" type="number" min="0" step="0.01" required></div>
-          <div><label>Opening fee / opener benefit (KSh)</label><input id="poolEditOpeningCost" type="number" min="0" step="0.01" required></div>
-          <div><label>Chalk Person deduction per game (KSh)</label><input id="poolEditChalkDeduction" type="number" min="0" step="0.01" required></div>
+          <div><label>Agreed amount per player (KSh)</label><input id="poolEditContribution" type="number" min="0" step="1" required></div>
+          <div><label>Opening fee / opener benefit (KSh)</label><input id="poolEditOpeningCost" type="number" min="0" step="1" required></div>
+          <div><label>Chalk Person deduction per game (KSh)</label><input id="poolEditChalkDeduction" type="number" min="0" step="1" required></div>
         </div>
         <button type="submit">Save future-game settings</button>
         <span id="poolSettingsMsg" class="muted"></span>
@@ -366,7 +366,7 @@ function activateTabs(){document.querySelectorAll("[data-tab]").forEach(b=>b.add
 let poolState={sessions:[],activeSessionId:null};
 let poolStorageKey=null;
 let poolGamePlayerIds=null;
-const poolMoney=n=>"KSh "+Number(n||0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});
+const poolMoney=n=>"KSh "+Number(n||0).toLocaleString("en-KE",{maximumFractionDigits:0});
 const poolId=()=>("p"+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
 function poolCurrent(){return poolState.sessions.find(s=>s.id===poolState.activeSessionId)||null}
 function poolActivePlayers(s){return (s?.players||[]).filter(p=>p.active!==false)}
@@ -510,13 +510,13 @@ async function setupPoolManager(){
   $("poolNewSessionForm").addEventListener("submit",e=>{
     e.preventDefault();
     const settings={contribution:Number($("poolContribution").value),openingCost:Number($("poolOpeningCost").value),chalkDeduction:Number($("poolChalkDeduction").value),chalkName:"Chalk Person"};
-    if([settings.contribution,settings.openingCost,settings.chalkDeduction].some(x=>!Number.isFinite(x)||x<0)){msg("poolSessionMsg","Enter valid zero-or-positive amounts.","error");return}
+    if([settings.contribution,settings.openingCost,settings.chalkDeduction].some(x=>!Number.isSafeInteger(x)||x<0)){msg("poolSessionMsg","Enter valid zero-or-positive amounts.","error");return}
     if(settings.openingCost>settings.contribution){msg("poolSessionMsg","Opening fee cannot exceed the agreed amount per player.","error");return}
     const s={id:poolId(),name:$("poolSessionName").value.trim(),createdAt:new Date().toISOString(),status:"open",settings,players:[],games:[],payments:[]};
     if(!s.name){msg("poolSessionMsg","Enter a session name.","error");return}
     const old=poolCurrent();if(old&&old.status==="open"){old.status="closed";old.closedAt=new Date().toISOString()}
     poolState.sessions.push(s);poolState.activeSessionId=s.id;poolGamePlayerIds=[];poolSave();poolRender();e.target.reset();
-    $("poolContribution").value=50;$("poolOpeningCost").value=0;$("poolChalkDeduction").value=0;$("poolNewSessionArea").classList.add("hidden");
+    $("poolContribution").value=100;$("poolOpeningCost").value=20;$("poolChalkDeduction").value=10;$("poolNewSessionArea").classList.add("hidden");
     msg("poolSessionMsg","New session started. Add the players once; all active players will automatically be included in each game.","ok");
   });
   $("poolSessionSelect").addEventListener("change",e=>{poolState.activeSessionId=e.target.value||null;poolGamePlayerIds=null;poolSave();poolRender()});
@@ -524,7 +524,7 @@ async function setupPoolManager(){
   $("poolSettingsForm").addEventListener("submit",e=>{
     e.preventDefault();const s=poolCurrent();if(!s||s.status!=="open")return;
     const v={contribution:Number($("poolEditContribution").value),openingCost:Number($("poolEditOpeningCost").value),chalkDeduction:Number($("poolEditChalkDeduction").value),chalkName:"Chalk Person"};
-    if([v.contribution,v.openingCost,v.chalkDeduction].some(x=>!Number.isFinite(x)||x<0)){msg("poolSettingsMsg","Enter valid zero-or-positive amounts.","error");return}
+    if([v.contribution,v.openingCost,v.chalkDeduction].some(x=>!Number.isSafeInteger(x)||x<0)){msg("poolSettingsMsg","Enter valid zero-or-positive amounts.","error");return}
     if(v.openingCost>v.contribution){msg("poolSettingsMsg","Opening fee cannot exceed the agreed amount per player.","error");return}
     s.settings=v;poolSave();poolRender();msg("poolSettingsMsg","Settings saved. Existing games keep their original snapshots; only future games use these settings.","ok");
   });
@@ -561,7 +561,7 @@ async function setupPoolManager(){
   $("poolPaymentForm").addEventListener("submit",e=>{
     e.preventDefault();const s=poolCurrent();if(!s||s.status!=="open")return;
     const player=s.players.find(p=>p.id===$("poolPaymentPlayer").value),amount=Number($("poolPaymentAmount").value);
-    if(!player||!Number.isFinite(amount)||amount<=0){msg("poolPaymentMsg","Choose a player and enter a valid payment amount.","error");return}
+    if(!player||!Number.isSafeInteger(amount)||amount<=0){msg("poolPaymentMsg","Choose a player and enter a valid payment amount.","error");return}
     s.payments.push({id:poolId(),createdAt:new Date().toISOString(),playerId:player.id,playerName:player.name,amount,method:$("poolPaymentMethod").value,status:$("poolPaymentStatus").value,reference:$("poolPaymentReference").value.trim()});
     poolSave();poolRender();e.target.reset();$("poolPaymentArea").classList.add("hidden");msg("poolPaymentMsg","Transaction record saved. Pending and Paid entries remain clearly distinguished for reconciliation.","ok");
   });
