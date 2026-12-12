@@ -199,7 +199,7 @@
       <div style="flex:1"><h2>Pool Manager</h2><p class="muted">Manage players, games, contributions, balances and payment records. Each completed game keeps its own settings snapshot.</p></div>
       <button type="button" class="secondary" id="poolNewSessionToggle">New session</button>
     </div>
-    <div class="notice">Pool Manager records are saved in this browser on this device, separately for the signed-in ZEVON account. This version does not yet sync Pool Manager data between devices.</div>
+    <div class="notice">Pool Manager data syncs to your signed-in ZEVON account. A local backup is also kept on this device.</div><p id="poolCloudStatus" class="hint" role="status">Connecting Pool Manager to your account…</p>
     <div class="grid">
       <div class="tile"><div class="stat" id="poolActiveName">No active session</div><div class="statlabel">Active session</div></div>
       <div class="tile"><div class="stat" id="poolGameCount">0</div><div class="statlabel">Games recorded</div></div>
@@ -370,8 +370,52 @@ const poolMoney=n=>"KSh "+Number(n||0).toLocaleString("en-KE",{minimumFractionDi
 const poolId=()=>("p"+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
 function poolCurrent(){return poolState.sessions.find(s=>s.id===poolState.activeSessionId)||null}
 function poolActivePlayers(s){return (s?.players||[]).filter(p=>p.active!==false)}
-function poolSave(){if(!poolStorageKey)return;try{localStorage.setItem(poolStorageKey,JSON.stringify(poolState))}catch(e){msg("poolSessionMsg","Could not save Pool Manager data in this browser: "+e.message,"error")}}
-function poolLoad(){poolStorageKey="zevon_pool_manager_v1_"+(user?.id||"signed-out");try{const raw=localStorage.getItem(poolStorageKey);if(raw){const parsed=JSON.parse(raw);if(parsed&&Array.isArray(parsed.sessions))poolState=parsed}}catch(e){poolState={sessions:[],activeSessionId:null}}poolRender()}
+let poolSyncTimer=null,poolSyncInFlight=false,poolSyncQueued=false;
+function poolSetCloudStatus(text,type=""){const el=$("poolCloudStatus");if(!el)return;el.textContent=text;el.className="hint"+(type?" "+type:"")}
+function poolSave(){
+  if(!poolStorageKey)return;
+  try{localStorage.setItem(poolStorageKey,JSON.stringify(poolState))}catch(e){msg("poolSessionMsg","Local backup could not be updated: "+e.message,"error")}
+  if(!user?.id){poolSetCloudStatus("Sign in to sync Pool Manager data.","error");return}
+  clearTimeout(poolSyncTimer);
+  poolSyncTimer=setTimeout(async()=>{
+    if(poolSyncInFlight){poolSyncQueued=true;return}
+    poolSyncInFlight=true;
+    try{
+      const snapshot=JSON.parse(JSON.stringify(poolState));
+      const {error}=await db.from("pool_app_state").upsert({owner_id:user.id,state:snapshot,schema_version:1,updated_at:new Date().toISOString()},{onConflict:"owner_id"});
+      if(error)throw error;
+      poolSetCloudStatus("Synced to your ZEVON account · "+new Date().toLocaleTimeString(),"good");
+    }catch(e){poolSetCloudStatus("Cloud sync failed. Your device backup is safe: "+(e.message||"Unknown error"),"error")}
+    finally{poolSyncInFlight=false;if(poolSyncQueued){poolSyncQueued=false;poolSave()}}
+  },450);
+}
+async function poolLoad(){
+  poolStorageKey="zevon_pool_manager_v1_"+(user?.id||"signed-out");
+  let localState=null;
+  try{const raw=localStorage.getItem(poolStorageKey);if(raw){const parsed=JSON.parse(raw);if(parsed&&Array.isArray(parsed.sessions))localState=parsed}}catch(e){localState=null}
+  if(!user?.id){poolState=localState||{sessions:[],activeSessionId:null};poolRender();poolSetCloudStatus("Sign in to sync Pool Manager data.","error");return}
+  poolSetCloudStatus("Loading Pool Manager from your ZEVON account…");
+  try{
+    const {data,error}=await db.from("pool_app_state").select("state,updated_at").eq("owner_id",user.id).maybeSingle();
+    if(error)throw error;
+    if(data?.state&&Array.isArray(data.state.sessions)){
+      poolState=data.state;
+      try{localStorage.setItem(poolStorageKey,JSON.stringify(poolState))}catch(_){ }
+      poolSetCloudStatus("Loaded from your ZEVON account · "+new Date(data.updated_at).toLocaleString(),"good");
+    }else if(localState){
+      poolState=localState;
+      poolSetCloudStatus("Uploading your existing device records to your ZEVON account…");
+      poolSave();
+    }else{
+      poolState={sessions:[],activeSessionId:null};
+      poolSetCloudStatus("Connected to your ZEVON account. New records will sync automatically.","good");
+    }
+  }catch(e){
+    poolState=localState||{sessions:[],activeSessionId:null};
+    poolSetCloudStatus("Could not load cloud data. Device backup is shown; no cloud changes were made. "+(e.message||""),"error");
+  }
+  poolRender();
+}
 function poolRender(){
   const s=poolCurrent();
   const active=poolActivePlayers(s);
@@ -432,8 +476,8 @@ function poolUpdateCalculation(){
   const openerLine=openerId?(openerId===sparedId?`Opener (${openerName}) is spared: pays KSh 0 and receives a positive balance credit of ${poolMoney(fee)}.`:`Opener (${openerName}) pays ${poolMoney(agreed-fee)} (${poolMoney(agreed)} agreed fee less ${poolMoney(fee)} opening fee).`):`Choose the opener${fee>0?" (required when an opening fee is set)":""}.`;
   $("poolGameCalculation").textContent=`${ids.length} active player(s) included automatically. ${sparedId?"One player is spared and pays KSh 0.":"No player spared."} Agreed amount: ${poolMoney(agreed)} each. ${openerLine} Other non-spared players pay ${poolMoney(agreed)} each. Total collected: ${poolMoney(pot)}. Chalk Person deduction: ${poolMoney(s.settings.chalkDeduction)}. Winner receives: ${poolMoney(payout)}.`;
 }
-function setupPoolManager(){
-  poolLoad();
+async function setupPoolManager(){
+  await poolLoad();
   $("headerPoolBtn").onclick=()=>{document.querySelector('.tabs [data-tab="poolPanel"]').click()};
   $("poolNewSessionToggle").onclick=()=>{$("poolNewSessionArea").classList.toggle("hidden")};
   $("poolCancelNewSession").onclick=()=>{$("poolNewSessionArea").classList.add("hidden")};
@@ -522,7 +566,7 @@ function setupPoolManager(){
     poolSave();poolRender();e.target.reset();$("poolPaymentArea").classList.add("hidden");msg("poolPaymentMsg","Transaction record saved. Pending and Paid entries remain clearly distinguished for reconciliation.","ok");
   });
 }
-async function init(){activateTabs();setupHospitality();toggleSignupPayoutFields();togglePayoutFields();$("expenseDate").value=new Date().toISOString().slice(0,10);const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;setupPoolManager();if(riderMode){show("rider");if(user)await prepareRiderForm()}else if(storeId){show("store");await loadPublic()}else if(adminMode&&user){show("admin");await loadAdmin()}else if(user){show("dashboard");await loadDashboard()}else{show("auth");if(adminMode){$("signupForm").classList.add("hidden");$("auth").querySelector(".muted").textContent="Administrator sign in only."}}}  
+async function init(){activateTabs();setupHospitality();toggleSignupPayoutFields();togglePayoutFields();$("expenseDate").value=new Date().toISOString().slice(0,10);const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;await setupPoolManager();if(riderMode){show("rider");if(user)await prepareRiderForm()}else if(storeId){show("store");await loadPublic()}else if(adminMode&&user){show("admin");await loadAdmin()}else if(user){show("dashboard");await loadDashboard()}else{show("auth");if(adminMode){$("signupForm").classList.add("hidden");$("auth").querySelector(".muted").textContent="Administrator sign in only."}}}  
 async function prepareRiderForm(){
   updateRiderVehicleFields();$("riderAuth").classList.add("hidden");$("riderProfileForm").classList.add("hidden");$("riderDeliveryPanel").classList.add("hidden");
   const {data,error}=await db.from("rider_profiles").select("id,verification_status,is_available,terms_version").eq("id",user.id).maybeSingle();
@@ -538,8 +582,8 @@ $("riderSignupForm").addEventListener("submit",async e=>{e.preventDefault();cons
 $("riderLoginForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("riderLoginBtn");busy(b,true,"Signing in…");try{const {data,error}=await db.auth.signInWithPassword({email:$("riderLoginEmail").value.trim(),password:$("riderLoginPassword").value});if(error)throw error;user=data.user;prepareRiderForm()}catch(x){msg("riderAuthMsg",x.message||"Rider sign in failed.","error")}finally{busy(b,false)}});  
 async function uploadRiderFile(file,folder){if(!file)throw new Error("A required verification document is missing.");if(file.size>5*1024*1024)throw new Error(file.name+" is larger than 5 MB.");const ext=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"");const path=user.id+"/"+folder+"-"+crypto.randomUUID()+"."+ext;const {error}=await db.storage.from("rider-verification").upload(path,file,{upsert:false,contentType:file.type||undefined});if(error)throw error;return path}  
 $("riderProfileForm").addEventListener("submit",async e=>{e.preventDefault();if(!user){msg("riderProfileMsg","Please sign in first.","error");return}if(!$("riderTerms").checked){msg("riderProfileMsg","You must accept the rider agreement before submitting.","error");return}const v=$("riderVehicle").value;if(!v){msg("riderProfileMsg","Choose your vehicle type.","error");return}if(v!=="bicycle"&&!$("riderLicense").files[0]){msg("riderProfileMsg","Upload your driving licence.","error");return}const b=$("submitRiderApplication");busy(b,true,"Uploading documents…");try{const profile=await uploadRiderFile($("riderProfilePhoto").files[0],"profile-photo"),front=await uploadRiderFile($("riderIdFront").files[0],"national-id-front"),back=await uploadRiderFile($("riderIdBack").files[0],"national-id-back");let license=null;if(v!=="bicycle")license=await uploadRiderFile($("riderLicense").files[0],"driving-license");const {error}=await db.from("rider_profiles").insert({id:user.id,full_name:$("riderFullName").value.trim(),phone:$("riderPhone").value.trim(),vehicle_type:v,vehicle_registration:$("riderVehicleReg").value.trim()||null,profile_photo_path:profile,national_id_front_path:front,national_id_back_path:back,driving_license_path:license,terms_accepted:true,terms_version:"1.0"});if(error)throw error;$("riderProfileForm").classList.add("hidden");msg("riderProfileMsg","Your rider application has been submitted and is pending verification.","ok")}catch(x){msg("riderProfileMsg","Application was not submitted: "+(x.message||"Unknown error"),"error")}finally{busy(b,false)}});  
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();hide("authMsg");const b=$("loginBtn");busy(b,true,"Signing in…");try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;user=data.user;show("dashboard");await loadDashboard()}catch(x){msg("authMsg",x.message||"Sign in failed.","error")}finally{busy(b,false)}});  
-$("signupForm").addEventListener("submit",async e=>{e.preventDefault();hide("authMsg");const b=$("signupBtn");busy(b,true,"Creating…");try{const method=selectedSignupPayout();if(method)validatePayoutInput(method);const onboarding={settlement_mode:$("signupSettlementMode").value,method};const {data,error}=await db.auth.signUp({email:$("signupEmail").value.trim(),password:$("signupPassword").value,options:{emailRedirectTo:location.origin+location.pathname,data:{zevon_payout_onboarding:onboarding}}});if(error)throw error;if(data.session){user=data.user;show("dashboard");await loadDashboard()}else msg("authMsg","Account created. Confirm your email, then sign in. Your settlement preference and any payout destination entered here will be saved as unverified after sign-in.","ok")}catch(x){msg("authMsg",x.message||"Sign up failed.","error")}finally{busy(b,false)}});  
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();hide("authMsg");const b=$("loginBtn");busy(b,true,"Signing in…");try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;user=data.user;await poolLoad();show("dashboard");await loadDashboard()}catch(x){msg("authMsg",x.message||"Sign in failed.","error")}finally{busy(b,false)}});  
+$("signupForm").addEventListener("submit",async e=>{e.preventDefault();hide("authMsg");const b=$("signupBtn");busy(b,true,"Creating…");try{const method=selectedSignupPayout();if(method)validatePayoutInput(method);const onboarding={settlement_mode:$("signupSettlementMode").value,method};const {data,error}=await db.auth.signUp({email:$("signupEmail").value.trim(),password:$("signupPassword").value,options:{emailRedirectTo:location.origin+location.pathname,data:{zevon_payout_onboarding:onboarding}}});if(error)throw error;if(data.session){user=data.user;await poolLoad();show("dashboard");await loadDashboard()}else msg("authMsg","Account created. Confirm your email, then sign in. Your settlement preference and any payout destination entered here will be saved as unverified after sign-in.","ok")}catch(x){msg("authMsg",x.message||"Sign up failed.","error")}finally{busy(b,false)}});  
 $("logoutBtn").onclick=async()=>{const {error}=await db.auth.signOut();if(error){msg("orderMsg",error.message,"error");return}user=null;show("auth")};  
 $("myStoreBtn").onclick=()=>location.href=storeURL(user.id);  
 $("copyLink").onclick=async()=>{try{await navigator.clipboard.writeText($("storeLink").value);msg("productMsg","Storefront link copied.","ok")}catch(e){$("storeLink").select();msg("productMsg","Select and copy the link.","")}};  
