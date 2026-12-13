@@ -144,7 +144,7 @@ hr{border:0;border-top:1px solid #303b4d}
 <div id="intelligencePanel" class="tabPanel hidden">
   <div class="panel">
     <h2>ZEVON Intelligence</h2>
-    <p class="muted">Ask ZEVON about general knowledge, science, technology, learning and business. It can also analyse records explicitly linked to the selected business. Answers currently use a curated knowledge library and authorised account records; coverage may be limited, so verify important facts. Selected photos and sampled video frames can be classified locally in your browser; they are not uploaded for this analysis. ZEVON does not move money, issue refunds or perform consequential actions.</p>
+    <p class="muted">Ask questions, explore ideas, learn new skills, solve problems and get help running your business. ZEVON gives clear answers and can use relevant business information when you choose a business conversation.</p>
 
     <div class="intelligence-memory-box">
       <h3>Your profile</h3>
@@ -171,22 +171,7 @@ hr{border:0;border-top:1px solid #303b4d}
     </div>
 <div class="row mobile"><div><label for="intelligenceBusinessSelect">Business for the next conversation</label><select id="intelligenceBusinessSelect"><option value="">General / personal conversation</option></select><small class="hint">Business records are included only after they are explicitly linked. Changing this selection does not change an already-open conversation.</small></div></div>
     <div class="row mobile"><div><label for="intelligenceSessionSelect">Conversation history</label><select id="intelligenceSessionSelect"><option value="">Choose a conversation</option></select></div><button type="button" id="intelligenceNewChat">New conversation</button></div>
-    <details id="intelligenceResearchPanel" class="panel" open style="margin-top:12px">
-      <summary style="cursor:pointer;font-weight:700">🔎 Research libraries (free sources)</summary>
-      <p class="hint">Search scholarly records and openly accessible research from OpenAlex, arXiv and PubMed Central. Results are source discoveries, not verified conclusions. A title or abstract is not the full paper.</p>
-      <form id="intelligenceResearchForm">
-        <label for="intelligenceResearchQuery">What should ZEVON research?</label>
-        <input id="intelligenceResearchQuery" maxlength="500" required placeholder="e.g. Effects of drought on maize yields in East Africa">
-        <div class="grid" style="margin:8px 0">
-          <label style="font-weight:normal"><input type="checkbox" class="researchSourceChoice" value="openalex" checked style="width:auto"> OpenAlex — scholarly research</label>
-          <label style="font-weight:normal"><input type="checkbox" class="researchSourceChoice" value="arxiv" checked style="width:auto"> arXiv — science and computing preprints</label>
-          <label style="font-weight:normal"><input type="checkbox" class="researchSourceChoice" value="pubmed" checked style="width:auto"> PubMed Central — biomedical research</label>
-        </div>
-        <button id="intelligenceResearchButton" type="submit">Search research libraries</button>
-      </form>
-      <div id="intelligenceResearchStatus" class="notice" aria-live="polite">Ready to search. Uses free public research APIs; no paid AI provider is required for searching.</div>
-      <div id="intelligenceResearchResults" aria-live="polite"></div>
-    </details>
+    <div class="hint hidden" id="intelligenceResearchNote" aria-hidden="true"></div>
     <div id="intelligenceStatus" class="notice">Preparing ZEVON Intelligence…</div>
     <div id="intelligenceMessages" aria-live="polite" style="min-height:180px;max-height:52vh;overflow:auto;border:1px solid #e1e6ee;border-radius:10px;padding:12px;margin:12px 0;background:#f8faff"><p class="muted">Start a conversation with ZEVON Intelligence.</p></div>
     <p class="hint" id="intelligenceVoiceStatus">Use the microphone to speak. Use the camera button to attach a photo.</p>
@@ -195,7 +180,7 @@ hr{border:0;border-top:1px solid #303b4d}
     <div id="intelligenceMediaPreview" class="hint" aria-live="polite"></div>
     <div id="intelligenceVisionStatus" class="notice hidden" aria-live="polite"></div>
     <div id="intelligenceVisionResults" class="recommendation hidden" aria-live="polite"></div>
-    <form id="intelligenceForm"><label for="intelligenceInput">Message</label><textarea id="intelligenceInput" maxlength="8000" rows="3" placeholder="Message ZEVON…" required></textarea><div class="row" style="align-items:center;gap:7px"><button type="button" id="intelligenceCamera" class="secondary" aria-label="Take or attach a photo" title="Camera">📷</button><button type="button" id="intelligenceMic" class="secondary" aria-label="Speak message" title="Speak">🎙</button><button type="button" id="intelligenceStopVoice" class="secondary" title="Stop voice">■</button><label style="display:flex;align-items:center;gap:6px;font-weight:normal;margin:0"><input id="intelligenceAutoSpeak" type="checkbox" style="width:auto" checked> Read replies aloud</label><select id="intelligenceVoiceLanguage" aria-label="Voice language" title="Spoken language" style="max-width:125px"><option value="en-KE">English (Kenya)</option><option value="sw-KE">Kiswahili</option><option value="en-US">English</option></select><select id="intelligenceVoiceChoice" aria-label="Voice choice" title="Choose your device voice" style="max-width:155px"><option value="auto">The Wise Lady (automatic)</option></select><button type="button" id="intelligencePreviewVoice" class="secondary" title="Preview The Wise Lady voice">▶ Preview</button><button id="intelligenceSend" type="submit">Send</button></div><small class="hint">The Wise Lady uses the closest available female-sounding voice on this device. Available voices differ by phone and browser; you can choose another installed voice. Photos are classified on this device and their suggested labels are added to your message. Microphone access requires your permission.</small></form>
+    <form id="intelligenceForm"><label for="intelligenceInput">Message</label><textarea id="intelligenceInput" maxlength="8000" rows="3" placeholder="Message ZEVON…" required></textarea><div class="row" style="align-items:center;gap:7px"><button type="button" id="intelligenceCamera" class="secondary" aria-label="Take or attach a photo" title="Camera">📷</button><button type="button" id="intelligenceMic" class="secondary" aria-label="Speak message" title="Speak">🎙</button><button type="button" id="intelligenceStopVoice" class="secondary" title="Stop voice">■</button><label style="display:flex;align-items:center;gap:6px;font-weight:normal;margin:0"><input id="intelligenceAutoSpeak" type="checkbox" style="width:auto" checked> Read replies aloud</label><select id="intelligenceVoiceLanguage" aria-label="Voice language" title="Spoken language" style="max-width:125px"><option value="en-US" selected>English</option></select><select id="intelligenceVoiceChoice" aria-label="Voice choice" title="Choose your device voice" style="max-width:155px"><option value="auto">Warm confident male voice</option></select><button type="button" id="intelligencePreviewVoice" class="secondary" title="Preview ZEVON voice">▶ Preview</button><button id="intelligenceSend" type="submit">Send</button></div><small class="hint">ZEVON speaks in English using the closest available warm, confident male voice at a natural middle pitch. Available voices depend on your phone and browser. Photos are classified on this device and their suggested labels are added to your message. Microphone access requires your permission.</small></form>
   </div>
 </div>  
 <div id="remindersPanel" class="tabPanel hidden"><div class="panel"><h2>Business reminders</h2><form id="reminderForm"><div class="grid"><div><label>Reminder title</label><input id="reminderTitle" maxlength="150" required></div><div><label>Details</label><input id="reminderDescription" maxlength="500"></div><div><label>Due date and time</label><input id="reminderDue" type="datetime-local"></div></div><p><button id="saveReminder">Add reminder</button></p></form><div id="reminderMsg" class="notice hidden"></div><h3>Upcoming and open reminders</h3><div id="reminderRows"></div></div></div>  <div id="payoutPanel" class="tabPanel hidden">  
@@ -875,39 +860,6 @@ if($("intelligenceLibraryForm")){
   $("libraryRefreshBooks").addEventListener("click",()=>loadIntelligenceLibraryAdmin().catch(e=>msg("intelligenceLibraryMsg",e.message,"error")));
 }
 
-function renderIntelligenceResearchResults(data){
-  const root=$("intelligenceResearchResults");
-  const results=Array.isArray(data?.results)?data.results:[];
-  if(!results.length){root.innerHTML='<p class="muted">No results were returned. Try a broader search or another source.</p>';return;}
-  root.innerHTML=results.map((item,index)=>{
-    const href=/^https:\/\//i.test(item.url||"")?esc(item.url):"#";
-    const authors=Array.isArray(item.authors)?item.authors.join(", "):"";
-    return `<article class="delivery-card"><div class="hint">${esc(item.source||"Research source")} · ${esc(item.publication_type||"Record")}${item.year?" · "+esc(item.year):""}</div><b>${esc(item.title||"Untitled result")}</b>${authors?`<div class="hint">${esc(authors)}</div>`:""}${item.abstract?`<p style="white-space:pre-wrap">${esc(item.abstract.slice(0,1400))}${item.abstract.length>1400?"…":""}</p>`:"<p class=hint>No abstract was supplied by this search result. Open the original record to inspect it.</p>"}<p class="hint">${esc(item.access_note||"Check access and licence at the source.")}</p><a href="${href}" target="_blank" rel="noopener noreferrer">Open original research ↗</a></article>`;
-  }).join("");
-}
-if($("intelligenceResearchForm")){
-  $("intelligenceResearchForm").addEventListener("submit",async e=>{
-    e.preventDefault();
-    if(!user){msg("intelligenceResearchStatus","Sign in to ZEVON before searching research libraries.","error");return;}
-    const query=$("intelligenceResearchQuery").value.trim();
-    const sources=[...document.querySelectorAll(".researchSourceChoice:checked")].map(x=>x.value);
-    if(!query){msg("intelligenceResearchStatus","Enter a research question.","error");return;}
-    if(!sources.length){msg("intelligenceResearchStatus","Select at least one research library.","error");return;}
-    const button=$("intelligenceResearchButton");busy(button,true,"Searching…");
-    $("intelligenceResearchResults").innerHTML="";
-    msg("intelligenceResearchStatus","Searching public research indexes. This may take a few seconds…");
-    try{
-      const {data,error}=await db.functions.invoke("zevon-research",{body:{query,sources}});
-      if(error)throw new Error(error.message||"Research service request failed.");
-      if(data?.error)throw new Error(data.error);
-      renderIntelligenceResearchResults(data);
-      const sourceSummary=(data.sources_searched||[]).map(x=>x.source+": "+x.results+(x.error?" (unavailable)":"")).join(" · ");
-      msg("intelligenceResearchStatus",`${Number(data.result_count||0)} results found. ${sourceSummary}. ${data.research_notice||"Check each original source."}`,data.result_count?"ok":"error");
-    }catch(err){msg("intelligenceResearchStatus","Research search failed: "+(err.message||String(err)),"error");}
-    finally{busy(button,false);}
-  });
-}
-
 async function loadIntelligence(){
   if(!user){msg("intelligenceStatus","Sign in to use ZEVON Intelligence.","error");return}
   await loadIntelligenceProfileAndMemory();
@@ -1104,17 +1056,16 @@ let intelligenceRecognition=null;
 const intelligenceVoiceChoice=$("intelligenceVoiceChoice");
 const INTELLIGENCE_VOICE_PREF_KEY="zevon_intelligence_voice_choice_v1";
 let intelligenceDeviceVoices=[];
-function intelligenceFemaleVoiceScore(voice,language){
+function intelligenceMaleVoiceScore(voice,language){
   const name=String(voice.name||"").toLowerCase();
   const lang=String(voice.lang||"").toLowerCase();
-  const requested=String(language||"en-KE").toLowerCase();
-  const base=requested.split("-")[0];
+  const requested=String(language||"en-US").toLowerCase();
   let score=0;
-  if(lang===requested)score+=45;else if(lang.startsWith(base+"-"))score+=30;else if(lang===base)score+=25;
-  if(/female|woman|samantha|susan|zira|hazel|sonia|aria|jenny|ava|libby|serena|karen|moira|tessa|victoria|natasha|sara|sarah|emma|amy|olivia|joanna|kendra|kimberly|nicole|ruth|linda|heera|priya/.test(name))score+=55;
-  if(/male|man|david|mark|george|james|guy|daniel|thomas|ryan|aaron/.test(name))score-=70;
-  if(/natural|neural|premium|enhanced/.test(name))score+=8;
-  if(lang==="en-ke")score+=12;
+  if(lang===requested)score+=45;else if(lang.startsWith("en-"))score+=35;else if(lang==="en")score+=25;else score-=100;
+  if(/male|man|david|mark|george|james|guy|daniel|thomas|ryan|aaron|alex|oliver|liam|arthur|fred|tom|matthew|andrew|brian|christopher|eric|jason|john|justin|kevin|michael|paul|richard|samuel|stephen/.test(name))score+=55;
+  if(/female|woman|samantha|susan|zira|hazel|sonia|aria|jenny|ava|libby|serena|karen|moira|tessa|victoria|natasha|sara|sarah|emma|amy|olivia|joanna|kendra|kimberly|nicole|ruth|linda/.test(name))score-=65;
+  if(/natural|neural|premium|enhanced/.test(name))score+=12;
+  if(/compact|novelty|whisper/.test(name))score-=8;
   return score;
 }
 function refreshIntelligenceVoices(){
@@ -1122,8 +1073,8 @@ function refreshIntelligenceVoices(){
   if(!speech||!intelligenceVoiceChoice)return;
   intelligenceDeviceVoices=speech.getVoices()||[];
   let saved="auto";try{saved=localStorage.getItem(INTELLIGENCE_VOICE_PREF_KEY)||"auto"}catch(e){}
-  intelligenceVoiceChoice.innerHTML='<option value="auto">The Wise Lady (automatic)</option>';
-  intelligenceDeviceVoices.forEach((voice,index)=>{
+  intelligenceVoiceChoice.innerHTML='<option value="auto">Warm confident male voice</option>';
+  intelligenceDeviceVoices.filter(v=>String(v.lang||"").toLowerCase().startsWith("en-")).sort((a,b)=>intelligenceMaleVoiceScore(b,"en-US")-intelligenceMaleVoiceScore(a,"en-US")).forEach((voice,index)=>{
     const option=document.createElement("option");
     option.value=voice.voiceURI||String(index);
     option.textContent=(voice.name||"Device voice")+" · "+(voice.lang||"unknown language");
@@ -1135,10 +1086,10 @@ function getIntelligencePreferredVoice(language){
   const saved=intelligenceVoiceChoice?.value||"auto";
   if(saved!=="auto"){
     const chosen=intelligenceDeviceVoices.find((voice,index)=>(voice.voiceURI||String(index))===saved);
-    if(chosen)return chosen;
+    if(chosen && intelligenceMaleVoiceScore(chosen,language)>=0)return chosen;
   }
   if(!intelligenceDeviceVoices.length)return null;
-  return [...intelligenceDeviceVoices].sort((a,b)=>intelligenceFemaleVoiceScore(b,language)-intelligenceFemaleVoiceScore(a,language))[0]||null;
+  return [...intelligenceDeviceVoices].sort((a,b)=>intelligenceMaleVoiceScore(b,language)-intelligenceMaleVoiceScore(a,language))[0]||null;
 }
 function speakIntelligenceText(text){
   const speech=window.speechSynthesis;
@@ -1148,7 +1099,7 @@ function speakIntelligenceText(text){
   if(!clean){status.textContent="There is no reply text to read.";return}
   speech.cancel();
   if(!intelligenceDeviceVoices.length)refreshIntelligenceVoices();
-  const language=$("intelligenceVoiceLanguage")?.value||"en-KE";
+  const language="en-US";
   const voice=getIntelligencePreferredVoice(language);
   // Short chunks avoid Android speech engines silently dropping long replies.
   const chunks=[];let remaining=clean;
@@ -1165,8 +1116,8 @@ function speakIntelligenceText(text){
     const utterance=new SpeechSynthesisUtterance(chunks[index++]);
     utterance.lang=voice?.lang||language;
     if(voice)utterance.voice=voice;
-    utterance.rate=0.94;utterance.pitch=0.98;
-    utterance.onstart=()=>status.textContent="The Wise Lady is speaking…";
+    utterance.rate=0.96;utterance.pitch=1.02;utterance.volume=1;
+    utterance.onstart=()=>status.textContent="ZEVON is speaking…";
     utterance.onend=()=>{if(index<chunks.length){window.setTimeout(speakNext,120)}else status.textContent="Finished speaking. Tap Listen to hear the answer again."};
     utterance.onerror=(event)=>{status.textContent="Voice playback failed ("+(event.error||"device speech error")+"). Tap Listen again or choose another installed voice."};
     speech.speak(utterance);
@@ -1183,7 +1134,7 @@ const intelligenceAutoSpeak=$("intelligenceAutoSpeak");
 if(intelligenceAutoSpeak)intelligenceAutoSpeak.checked=true;
 intelligenceVoiceChoice?.addEventListener("change",()=>{
   try{localStorage.setItem(INTELLIGENCE_VOICE_PREF_KEY,intelligenceVoiceChoice.value)}catch(e){}
-  const selected=intelligenceVoiceChoice.value==="auto"?"The Wise Lady will automatically choose the closest available female-sounding voice.":"Your selected device voice has been saved.";
+  const selected=intelligenceVoiceChoice.value==="auto"?"ZEVON will automatically choose the closest available warm, confident male English voice.":"Your selected English device voice has been saved.";
   $("intelligenceVoiceStatus").textContent=selected;
 });
 $("intelligencePreviewVoice").addEventListener("click",()=>speakIntelligenceText("Good morning. Welcome to ZEVON. I am here to help you understand, plan, solve problems and make better decisions. Take your time. What would you like us to work on today?"));
