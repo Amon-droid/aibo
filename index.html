@@ -434,6 +434,16 @@ hr{border:0;border-top:1px solid #303b4d}
 <section id="admin" class="hidden">  
 <div class="panel"><h1>ZEVON administration</h1><p class="muted">Private rider application review. Only approved platform administrators can access these records.</p><div class="row"><button id="refreshRiders" type="button">Refresh applications</button><span id="adminCount" class="muted"></span></div><div id="adminMsg" class="notice hidden"></div></div>  
 <div id="riderApplications" class="panel">Checking administrator access…</div>
+<div class="panel" id="intelligenceFeedbackAdmin">
+  <h2>ZEVON Intelligence · Feedback review</h2>
+  <p class="muted">Review user feedback linked to ZEVON replies. Only specific, verified corrections should be approved as learning instructions. Positive ratings can be marked reviewed without changing ZEVON's knowledge.</p>
+  <div class="row">
+    <div><label for="intelligenceFeedbackStatus">Feedback status</label><select id="intelligenceFeedbackStatus"><option value="pending">Awaiting review</option><option value="accepted">Approved corrections</option><option value="rejected">Rejected feedback</option><option value="reviewed">Reviewed (no learning)</option></select></div>
+    <div style="align-self:end"><button id="refreshIntelligenceFeedback" type="button">Refresh feedback</button></div>
+  </div>
+  <div id="intelligenceFeedbackMsg" class="notice hidden" aria-live="polite"></div>
+  <div id="intelligenceFeedbackList"><p class="muted">Loading feedback…</p></div>
+</div>
 <div class="panel"><h2>Agriculture transporter verification</h2><p class="muted">Only approved transporters can claim agricultural delivery jobs. Check the applicant's details before approval.</p><button id="refreshAgriTransporters" type="button">Refresh transporter applications</button><div id="agriTransporterApplications"></div></div>
 <details id="intelligenceLibraryAdmin" class="panel" open>
       <summary style="cursor:pointer;font-weight:700;font-size:1.15rem">ZEVON Digital Book Library</summary>
@@ -1582,6 +1592,7 @@ async function loadAdmin(){
   if(allowed!==true){show("auth");msg("authMsg","This account is not authorised for ZEVON administration. Sign in with the designated administrator account.","error");return}  
   await loadRiderApplications();
   await loadAgriTransporterApplications();
+  await loadIntelligenceFeedback();
   await loadIntelligenceLibraryAdmin();
 }  
 async function loadRiderApplications(){  
@@ -1599,6 +1610,49 @@ async function loadRiderApplications(){
   $("riderApplications").innerHTML=cards.join("");  
   $("riderApplications").querySelectorAll("[data-review]").forEach(b=>b.onclick=()=>saveRiderReview(b.dataset.review,b));  
 }  
+async function loadIntelligenceFeedback(){
+  const root=$("intelligenceFeedbackList");
+  if(!root)return;
+  root.innerHTML='<p class="muted">Loading feedback records…</p>';
+  const status=$("intelligenceFeedbackStatus").value||"pending";
+  try{
+    const {data,error}=await db.functions.invoke("zevon-intelligence",{body:{feedback_admin_action:"list",review_status:status}});
+    if(error)throw new Error(error.message||"Could not load Intelligence feedback.");
+    if(!data||data.success!==true||!Array.isArray(data.items))throw new Error(data?.error||"Unexpected feedback response.");
+    const rows=data.items;
+    if(!rows.length){root.innerHTML='<p class="muted">No '+esc(status)+' feedback records.</p>';return;}
+    root.innerHTML=rows.map(r=>{
+      const rating=Number(r.rating)===1?"Positive feedback":"Correction / negative feedback";
+      const correction=String(r.correction||"").trim();
+      const canApprove=Number(r.rating)===-1&&correction.length>=3&&status==="pending";
+      return `<article class="product" style="margin:12px 0">
+        <div class="row"><b>${esc(rating)}</b><span class="status">${esc(r.review_status)}</span></div>
+        <p class="hint">Submitted: ${r.created_at?new Date(r.created_at).toLocaleString():"Unknown"} · User: ${esc(String(r.user_id||"").slice(0,8))}…</p>
+        <p><b>Original ZEVON reply</b><br>${esc(r.assistant_reply||"Linked reply unavailable")}</p>
+        <p><b>User correction / feedback</b><br>${esc(correction||"No written correction supplied")}</p>
+        ${status==="pending"?`<div class="row">${canApprove?`<button type="button" data-feedback-action="accept" data-feedback-id="${esc(r.id)}">Approve as learning</button>`:""}<button type="button" class="secondary" data-feedback-action="review" data-feedback-id="${esc(r.id)}">Mark reviewed only</button><button type="button" class="danger" data-feedback-action="reject" data-feedback-id="${esc(r.id)}">Reject</button></div>`:""}
+      </article>`;
+    }).join("");
+    root.querySelectorAll("[data-feedback-action]").forEach(button=>button.addEventListener("click",()=>reviewIntelligenceFeedback(button)));
+  }catch(e){root.innerHTML='<p class="error">Could not load feedback: '+esc(e.message||String(e))+'</p>';}
+}
+async function reviewIntelligenceFeedback(button){
+  const action=button.dataset.feedbackAction,id=button.dataset.feedbackId;
+  const promptText=action==="accept"?"Approve this correction as a learning instruction? It will be saved to the user's ZEVON memory.":action==="reject"?"Reject this feedback?":"Mark this feedback reviewed without changing ZEVON's knowledge?";
+  if(!window.confirm(promptText))return;
+  busy(button,true,"Saving…");
+  try{
+    const {data,error}=await db.functions.invoke("zevon-intelligence",{body:{feedback_admin_action:action,feedback_id:id}});
+    if(error)throw new Error(error.message||"Review action failed.");
+    if(!data||data.success!==true)throw new Error(data?.error||"Review action was not confirmed.");
+    msg("intelligenceFeedbackMsg",data.message||("Feedback marked "+data.status+"."),"ok");
+    await loadIntelligenceFeedback();
+  }catch(e){msg("intelligenceFeedbackMsg","Could not save review: "+(e.message||String(e)),"error");}
+  finally{busy(button,false);}
+}
+$("refreshIntelligenceFeedback").addEventListener("click",()=>loadIntelligenceFeedback());
+$("intelligenceFeedbackStatus").addEventListener("change",()=>loadIntelligenceFeedback());
+
 async function loadAgriTransporterApplications(){
  const root=$("agriTransporterApplications");if(!root)return;root.textContent="Loading Agriculture transporter applications…";
  const {data,error}=await db.rpc("agri_admin_list_transporter_applications");if(error)throw error;
