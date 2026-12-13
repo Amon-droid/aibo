@@ -60,11 +60,14 @@ button:focus-visible,a:focus-visible{outline:2px solid #91b4ff;outline-offset:2p
 .status{background:#283448!important;color:#f0f4fa!important}
 .price{color:#a9c4ff!important}.low{color:#ff929b!important}.good{color:#7ce0a6!important}
 .recommendation{background:#172338!important;color:#f5f7fb!important;border-color:#5686e7!important}
-#intelligenceMessages{background:#0b111c!important;color:#f5f7fb!important;border-color:#303b4d!important}
-#intelligenceMessages *{color:inherit}
-/* Keep written chat readable against the dark Intelligence panel. */
-#intelligenceMessages > div{color:#172033!important}
-#intelligenceMessages > div *{color:#172033!important}
+#intelligenceMessages{background:#080d16!important;color:#f5f7fb!important;border:1px solid #43516a!important}
+#intelligenceMessages .intelligence-message{display:block!important;padding:12px 13px!important;margin:10px 0!important;border-radius:11px!important;border:1px solid #3a465a!important;background:#172235!important;color:#ffffff!important;white-space:normal!important}
+#intelligenceMessages .intelligence-message.user{background:#202d43!important;border-color:#526786!important}
+#intelligenceMessages .intelligence-message.assistant{background:#142d27!important;border-color:#36745b!important}
+#intelligenceMessages .intelligence-message *{color:#ffffff!important}
+#intelligenceMessages .intelligence-message-body{display:block!important;color:#ffffff!important;font-size:15px!important;line-height:1.55!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important;margin-top:7px!important}
+#intelligenceMessages .intelligence-message button{color:#ffffff!important}
+#intelligenceMessages > p{color:#e4eaf4!important}
 #intelligenceResearchResults a,a{color:#9fc0ff}
 a:hover{color:#c5d8ff}
 td,th{border-bottom-color:#303b4d!important}
@@ -1017,15 +1020,32 @@ async function loadIntelligence(){
   if(intelligenceSessionId){const active=intelligenceSessions.find(x=>x.id===intelligenceSessionId);$("intelligenceBusinessSelect").value=active?.business_account_id||"";await loadIntelligenceMessages()}
   else {$ ("intelligenceMessages").innerHTML='<p class="muted">No conversations yet. Select a business if needed, then choose New conversation.</p>';msg("intelligenceStatus","Ready. Start your first conversation.","ok")}
 }
-async function loadIntelligenceMessages(){
+function renderIntelligenceMessageRows(rows,temporaryAnswer=""){
+  const box=$("intelligenceMessages");
+  const safeRows=(rows||[]).filter(m=>m&&typeof m.content==="string"&&m.content.trim());
+  let html=safeRows.map(m=>{
+    const assistant=m.role==="assistant";
+    return `<article class="intelligence-message ${assistant?"assistant":"user"}"><b>${assistant?"ZEVON Intelligence":"You"}</b><div class="intelligence-message-body">${esc(m.content)}</div>${assistant?`<button type="button" class="secondary" data-speak-text="${esc(m.content)}" style="margin-top:9px;padding:7px 10px;font-size:12px">🔊 Listen</button>`:""}</article>`;
+  }).join("");
+  const hasAssistant=safeRows.some(m=>m.role==="assistant");
+  if(!hasAssistant&&temporaryAnswer){
+    html+=`<article class="intelligence-message assistant"><b>ZEVON Intelligence</b><div class="intelligence-message-body">${esc(temporaryAnswer)}</div><button type="button" class="secondary" data-speak-text="${esc(temporaryAnswer)}" style="margin-top:9px;padding:7px 10px;font-size:12px">🔊 Listen</button><p class="hint" style="margin:8px 0 0;color:#d5e6dc!important">This answer is shown here, but could not yet be confirmed in conversation history.</p></article>`;
+  }
+  box.innerHTML=html||'<p class="muted">This conversation is empty. Send your first message.</p>';
+  box.scrollTop=box.scrollHeight;
+}
+function extractIntelligenceAnswer(payload){
+  if(!payload||typeof payload!=="object")return "";
+  const candidates=[payload.answer,payload.reply,payload.response,payload.content,payload.output_text,payload.text,payload.message,payload.assistant_message,payload.assistantMessage,typeof payload.result==="string"?payload.result:"",payload.result?.answer,payload.result?.reply,payload.result?.content,payload.result?.output_text,payload.data?.answer,payload.data?.reply,payload.data?.content,payload.data?.output_text,payload.choices?.[0]?.message?.content,payload.choices?.[0]?.text];
+  return candidates.find(v=>typeof v==="string"&&v.trim())?.trim()||"";
+}
+async function loadIntelligenceMessages(options={}){
   if(!intelligenceSessionId)return;
   const activeSession=intelligenceSessions.find(x=>x.id===intelligenceSessionId);
   if(activeSession&&$("intelligenceBusinessSelect"))$("intelligenceBusinessSelect").value=activeSession.business_account_id||"";
   const {data,error}=await db.from("intelligence_messages").select("id,role,content,created_at").eq("session_id",intelligenceSessionId).eq("user_id",user.id).order("created_at",{ascending:true}).limit(100);
   if(error)throw error;
-  const rows=data||[];
-  $("intelligenceMessages").innerHTML=rows.length?rows.map(m=>`<div style="margin:10px 0;padding:10px 12px;border-radius:9px;background:${m.role==="assistant"?'#eaf0ff':'#fff'};border:1px solid #e1e6ee"><b>${m.role==="assistant"?"ZEVON Intelligence":"You"}</b><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px">${esc(m.content)}</div>${m.role==="assistant"?`<button type="button" class="secondary" data-speak-text="${esc(m.content)}" style="margin-top:9px;padding:7px 10px;font-size:12px">🔊 Listen</button>`:""}</div>`).join(""):'<p class="muted">This conversation is empty. Send your first message.</p>';
-  const box=$("intelligenceMessages");box.scrollTop=box.scrollHeight;
+  renderIntelligenceMessageRows(data||[],options.fallbackAnswer||"");
   msg("intelligenceStatus","Conversation ready.","ok");
 }
 async function createIntelligenceSession(){
@@ -1053,7 +1073,8 @@ async function sendIntelligenceMessage(e){
     const {data,error}=await db.functions.invoke("zevon-intelligence",{body:{session_id:intelligenceSessionId,message:outgoing}});
     if(error)throw new Error(error.message||"Could not reach the Intelligence service.");
     if(data?.error)throw new Error(data.error);
-    await loadIntelligenceMessages();
+    const returnedAnswer=extractIntelligenceAnswer(data);
+    await loadIntelligenceMessages({fallbackAnswer:returnedAnswer});
     if(/^\s*(?:please\s+)?remember\b/i.test(outgoing))await loadIntelligenceProfileAndMemory();
     const latestAssistant=[...document.querySelectorAll('#intelligenceMessages [data-speak-text]')].pop();
     if(latestAssistant && $("intelligenceAutoSpeak").checked) speakIntelligenceText(latestAssistant.getAttribute("data-speak-text"));
