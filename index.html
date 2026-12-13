@@ -62,6 +62,9 @@ button:focus-visible,a:focus-visible{outline:2px solid #91b4ff;outline-offset:2p
 .recommendation{background:#172338!important;color:#f5f7fb!important;border-color:#5686e7!important}
 #intelligenceMessages{background:#0b111c!important;color:#f5f7fb!important;border-color:#303b4d!important}
 #intelligenceMessages *{color:inherit}
+/* Keep written chat readable against the dark Intelligence panel. */
+#intelligenceMessages > div{color:#172033!important}
+#intelligenceMessages > div *{color:#172033!important}
 #intelligenceResearchResults a,a{color:#9fc0ff}
 a:hover{color:#c5d8ff}
 td,th{border-bottom-color:#303b4d!important}
@@ -889,13 +892,7 @@ async function loadIntelligenceMessages(){
   const {data,error}=await db.from("intelligence_messages").select("id,role,content,created_at").eq("session_id",intelligenceSessionId).eq("user_id",user.id).order("created_at",{ascending:true}).limit(100);
   if(error)throw error;
   const rows=data||[];
-  const assistantIds=rows.filter(m=>m.role==="assistant").map(m=>m.id);
-  let feedbackByMessage={};
-  if(assistantIds.length){
-    const {data:feedbackRows,error:feedbackError}=await db.from("intelligence_feedback").select("message_id,rating").eq("user_id",user.id).in("message_id",assistantIds);
-    if(!feedbackError)for(const f of (feedbackRows||[]))feedbackByMessage[f.message_id]=f.rating;
-  }
-  $("intelligenceMessages").innerHTML=rows.length?rows.map(m=>`<div style="margin:10px 0;padding:10px 12px;border-radius:9px;background:${m.role==="assistant"?'#eaf0ff':'#fff'};border:1px solid #e1e6ee"><b>${m.role==="assistant"?"ZEVON Intelligence":"You"}</b><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px">${esc(m.content)}</div>${m.role==="assistant"?`<button type="button" class="secondary" data-speak-text="${esc(m.content)}" style="margin-top:9px;padding:7px 10px;font-size:12px">🔊 Listen</button><div class="row" style="gap:6px;margin-top:8px;align-items:center"><button type="button" class="secondary" data-intel-feedback="1" data-message-id="${esc(m.id)}" ${feedbackByMessage[m.id]?'disabled':''} style="padding:6px 9px;font-size:12px">👍 Helpful</button><button type="button" class="secondary" data-intel-feedback="-1" data-message-id="${esc(m.id)}" ${feedbackByMessage[m.id]?'disabled':''} style="padding:6px 9px;font-size:12px">👎 Needs improvement</button>${feedbackByMessage[m.id]?'<small class="hint">Feedback received. Thank you.</small>':''}</div>`:""}</div>`).join(""):'<p class="muted">This conversation is empty. Send your first message.</p>';
+  $("intelligenceMessages").innerHTML=rows.length?rows.map(m=>`<div style="margin:10px 0;padding:10px 12px;border-radius:9px;background:${m.role==="assistant"?'#eaf0ff':'#fff'};border:1px solid #e1e6ee"><b>${m.role==="assistant"?"ZEVON Intelligence":"You"}</b><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px">${esc(m.content)}</div>${m.role==="assistant"?`<button type="button" class="secondary" data-speak-text="${esc(m.content)}" style="margin-top:9px;padding:7px 10px;font-size:12px">🔊 Listen</button>`:""}</div>`).join(""):'<p class="muted">This conversation is empty. Send your first message.</p>';
   const box=$("intelligenceMessages");box.scrollTop=box.scrollHeight;
   msg("intelligenceStatus","Conversation ready.","ok");
 }
@@ -1114,9 +1111,9 @@ function speakIntelligenceText(text){
   const speakNext=()=>{
     if(index>=chunks.length){status.textContent="Finished speaking. Tap Listen to hear the answer again.";return}
     const utterance=new SpeechSynthesisUtterance(chunks[index++]);
-    utterance.lang=voice?.lang||language;
+    utterance.lang="en-US";
     if(voice)utterance.voice=voice;
-    utterance.rate=0.96;utterance.pitch=1.02;utterance.volume=1;
+    utterance.rate=0.90;utterance.pitch=1.0;utterance.volume=1;
     utterance.onstart=()=>status.textContent="ZEVON is speaking…";
     utterance.onend=()=>{if(index<chunks.length){window.setTimeout(speakNext,120)}else status.textContent="Finished speaking. Tap Listen to hear the answer again."};
     utterance.onerror=(event)=>{status.textContent="Voice playback failed ("+(event.error||"device speech error")+"). Tap Listen again or choose another installed voice."};
@@ -1141,21 +1138,6 @@ $("intelligencePreviewVoice").addEventListener("click",()=>speakIntelligenceText
 $("intelligenceMessages").addEventListener("click",async e=>{
   const speakButton=e.target.closest("[data-speak-text]");
   if(speakButton){speakIntelligenceText(speakButton.getAttribute("data-speak-text"));return}
-  const feedbackButton=e.target.closest("[data-intel-feedback]");
-  if(!feedbackButton)return;
-  if(!user||!intelligenceSessionId){msg("intelligenceStatus","Sign in and open a conversation before sending feedback.","error");return}
-  const rating=Number(feedbackButton.getAttribute("data-intel-feedback"));
-  let correction=null;
-  if(rating<0){correction=window.prompt("What should ZEVON improve or correct? (Optional)");if(correction===null)correction=null;else correction=correction.trim().slice(0,2000)||null;}
-  feedbackButton.disabled=true;
-  try{
-    const {error}=await db.from("intelligence_feedback").insert({user_id:user.id,session_id:intelligenceSessionId,message_id:feedbackButton.getAttribute("data-message-id"),rating,correction});
-    if(error)throw error;
-    const card=feedbackButton.closest("div");
-    card.querySelectorAll("[data-intel-feedback]").forEach(b=>b.disabled=true);
-    const note=document.createElement("small");note.className="hint";note.textContent="Feedback received. Thank you.";card.appendChild(note);
-    msg("intelligenceStatus","Thank you. Your feedback has been saved for review. It will not change shared knowledge automatically.","ok");
-  }catch(err){feedbackButton.disabled=false;msg("intelligenceStatus","Could not save feedback: "+(err.message||String(err)),"error")}
 });
 $("intelligenceStopVoice").addEventListener("click",()=>{if(window.speechSynthesis)window.speechSynthesis.cancel();if(intelligenceRecognition){intelligenceRecognition.stop();intelligenceRecognition=null}$("intelligenceVoiceStatus").textContent="Voice stopped."});
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
