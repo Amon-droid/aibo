@@ -32,48 +32,6 @@
 .intelligence-memory-item small{color:#687386}
 .intelligence-memory-item button{padding:6px 9px;font-size:12px}
 
-
-/* ZEVON unified dark dashboard theme */
-:root{color-scheme:dark;--z-bg:#080b12;--z-panel:#111722;--z-panel-2:#151e2b;--z-border:#2b3545;--z-text:#f5f7fb;--z-muted:#aab5c5;--z-blue:#315fce}
-html,body{background:var(--z-bg)!important;color:var(--z-text)!important}
-body{min-height:100vh}
-header{background:#05070c!important;color:#fff!important;border-bottom:1px solid #252b38}
-main{color:var(--z-text)}
-.panel,.tile,.product,.delivery-card,.intelligence-memory-box,.intelligence-memory-item{background:var(--z-panel)!important;color:var(--z-text)!important;border-color:var(--z-border)!important}
-.pool-player-chip{background:var(--z-panel-2)!important;color:var(--z-text)!important;border-color:var(--z-border)!important}
-h1,h2,h3,h4,p,b,strong,summary,legend,td,th,li,label{color:inherit}
-.muted,.hint,.statlabel,.delivery-meta,footer,.intelligence-memory-item small{color:var(--z-muted)!important}
-input,textarea,select{background:#090e17!important;color:#fff!important;border:1px solid #39465a!important;caret-color:#fff}
-input::placeholder,textarea::placeholder{color:#8794a8!important}
-input:focus,textarea:focus,select:focus{outline:2px solid #4779e8;outline-offset:1px;border-color:#6b93f0!important}
-select option{background:#111722;color:#fff}
-input[type=checkbox],input[type=radio]{accent-color:#4f83f5}
-button{background:var(--z-blue);color:#fff}
-button:hover{filter:brightness(1.12)}
-button:focus-visible,a:focus-visible{outline:2px solid #91b4ff;outline-offset:2px}
-.secondary,.tabs button{background:#252f40!important;color:#f1f5fb!important;border:1px solid #3a465a}
-.tabs button.active,.tabs button[data-tab="poolPanel"]{background:var(--z-blue)!important;color:#fff!important;border-color:#4779e8}
-.danger{background:#a92e3a!important;color:#fff!important}
-.notice{background:#172b4c!important;color:#dce9ff!important;border:1px solid #31588f}
-.error,.notice.error{background:#421d25!important;color:#ffdce0!important;border-color:#8b3543}
-.ok,.notice.ok{background:#173b2c!important;color:#d7ffe8!important;border-color:#286b4c}
-.status{background:#283448!important;color:#f0f4fa!important}
-.price{color:#a9c4ff!important}.low{color:#ff929b!important}.good{color:#7ce0a6!important}
-.recommendation{background:#172338!important;color:#f5f7fb!important;border-color:#5686e7!important}
-#intelligenceMessages{background:#0b111c!important;color:#f5f7fb!important;border-color:#303b4d!important}
-#intelligenceMessages *{color:inherit}
-/* Keep written chat readable against the dark Intelligence panel. */
-#intelligenceMessages > div{color:#172033!important}
-#intelligenceMessages > div *{color:#172033!important}
-#intelligenceResearchResults a,a{color:#9fc0ff}
-a:hover{color:#c5d8ff}
-td,th{border-bottom-color:#303b4d!important}
-.product-photo{background:#202a39!important}.photo-thumb{border-color:#39465a!important}
-dialog{background:#111722!important;color:#fff!important;border:1px solid #39465a}
-dialog *{color:inherit}
-hr{border:0;border-top:1px solid #303b4d}
-@media(max-width:560px){header{padding:14px 4%}}
-
 </style>  
 </head>  
 <body>  
@@ -147,7 +105,7 @@ hr{border:0;border-top:1px solid #303b4d}
 <div id="intelligencePanel" class="tabPanel hidden">
   <div class="panel">
     <h2>ZEVON Intelligence</h2>
-    <p class="muted">Ask questions, explore ideas, learn new skills, solve problems and get help running your business. ZEVON gives clear answers and can use relevant business information when you choose a business conversation.</p>
+    <p class="muted">Ask ZEVON about general knowledge, science, technology, learning and business. It can also analyse records explicitly linked to the selected business. Answers currently use a curated knowledge library and authorised account records; coverage may be limited, so verify important facts. Selected photos and sampled video frames can be classified locally in your browser; they are not uploaded for this analysis. ZEVON does not move money, issue refunds or perform consequential actions.</p>
 
     <div class="intelligence-memory-box">
       <h3>Your profile</h3>
@@ -174,7 +132,6 @@ hr{border:0;border-top:1px solid #303b4d}
     </div>
 <div class="row mobile"><div><label for="intelligenceBusinessSelect">Business for the next conversation</label><select id="intelligenceBusinessSelect"><option value="">General / personal conversation</option></select><small class="hint">Business records are included only after they are explicitly linked. Changing this selection does not change an already-open conversation.</small></div></div>
     <div class="row mobile"><div><label for="intelligenceSessionSelect">Conversation history</label><select id="intelligenceSessionSelect"><option value="">Choose a conversation</option></select></div><button type="button" id="intelligenceNewChat">New conversation</button></div>
-    <div class="hint hidden" id="intelligenceResearchNote" aria-hidden="true"></div>
     <div id="intelligenceStatus" class="notice">Preparing ZEVON Intelligence…</div>
     <div id="intelligenceMessages" aria-live="polite" style="min-height:180px;max-height:52vh;overflow:auto;border:1px solid #e1e6ee;border-radius:10px;padding:12px;margin:12px 0;background:#f8faff"><p class="muted">Start a conversation with ZEVON Intelligence.</p></div>
     <p class="hint" id="intelligenceVoiceStatus">Use the microphone to speak. Use the camera button to attach a photo.</p>
@@ -183,7 +140,7 @@ hr{border:0;border-top:1px solid #303b4d}
     <div id="intelligenceMediaPreview" class="hint" aria-live="polite"></div>
     <div id="intelligenceVisionStatus" class="notice hidden" aria-live="polite"></div>
     <div id="intelligenceVisionResults" class="recommendation hidden" aria-live="polite"></div>
-    <form id="intelligenceForm"><label for="intelligenceInput">Message</label><textarea id="intelligenceInput" maxlength="8000" rows="3" placeholder="Message ZEVON…" required></textarea><div class="row" style="align-items:center;gap:7px"><button type="button" id="intelligenceCamera" class="secondary" aria-label="Take or attach a photo" title="Camera">📷</button><button type="button" id="intelligenceMic" class="secondary" aria-label="Speak message" title="Speak">🎙</button><button type="button" id="intelligenceStopVoice" class="secondary" title="Stop voice">■</button><label style="display:flex;align-items:center;gap:6px;font-weight:normal;margin:0"><input id="intelligenceAutoSpeak" type="checkbox" style="width:auto" checked> Read replies aloud</label><select id="intelligenceVoiceLanguage" aria-label="Voice language" title="Spoken language" style="max-width:125px"><option value="en-US" selected>English</option></select><select id="intelligenceVoiceChoice" aria-label="Voice choice" title="Choose your device voice" style="max-width:155px"><option value="auto">Warm confident male voice</option></select><button type="button" id="intelligencePreviewVoice" class="secondary" title="Preview ZEVON voice">▶ Preview</button><button id="intelligenceSend" type="submit">Send</button></div><small class="hint">ZEVON speaks in English using the closest available warm, confident male voice at a natural middle pitch. Available voices depend on your phone and browser. Photos are classified on this device and their suggested labels are added to your message. Microphone access requires your permission.</small></form>
+    <form id="intelligenceForm"><label for="intelligenceInput">Message</label><textarea id="intelligenceInput" maxlength="8000" rows="3" placeholder="Message ZEVON…" required></textarea><div class="row" style="align-items:center;gap:7px"><button type="button" id="intelligenceCamera" class="secondary" aria-label="Take or attach a photo" title="Camera">📷</button><button type="button" id="intelligenceMic" class="secondary" aria-label="Speak message" title="Speak">🎙</button><button type="button" id="intelligenceStopVoice" class="secondary" title="Stop voice">■</button><label style="display:flex;align-items:center;gap:6px;font-weight:normal;margin:0"><input id="intelligenceAutoSpeak" type="checkbox" style="width:auto"> Read replies aloud</label><select id="intelligenceVoiceLanguage" aria-label="Voice language" style="max-width:125px"><option value="en-KE">English (Kenya)</option><option value="sw-KE">Kiswahili</option><option value="en-US">English</option></select><button id="intelligenceSend" type="submit">Send</button></div><small class="hint">Photos are classified on this device and their suggested labels are added to your message. Microphone access requires your permission.</small></form>
   </div>
 </div>  
 <div id="remindersPanel" class="tabPanel hidden"><div class="panel"><h2>Business reminders</h2><form id="reminderForm"><div class="grid"><div><label>Reminder title</label><input id="reminderTitle" maxlength="150" required></div><div><label>Details</label><input id="reminderDescription" maxlength="500"></div><div><label>Due date and time</label><input id="reminderDue" type="datetime-local"></div></div><p><button id="saveReminder">Add reminder</button></p></form><div id="reminderMsg" class="notice hidden"></div><h3>Upcoming and open reminders</h3><div id="reminderRows"></div></div></div>  <div id="payoutPanel" class="tabPanel hidden">  
@@ -647,7 +604,7 @@ $("riderVehicle").addEventListener("change",updateRiderVehicleFields);
 $("riderSignupForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("riderSignupBtn");busy(b,true,"Creating account…");try{const {data,error}=await db.auth.signUp({email:$("riderEmail").value.trim(),password:$("riderPassword").value,options:{emailRedirectTo:location.origin+location.pathname+"?rider=1"}});if(error)throw error;if(data.session){user=data.user;prepareRiderForm()}else msg("riderAuthMsg","Rider account created. Confirm your email, then sign in to submit your application.","ok")}catch(x){msg("riderAuthMsg",x.message||"Rider account creation failed.","error")}finally{busy(b,false)}});  
 $("riderLoginForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("riderLoginBtn");busy(b,true,"Signing in…");try{const {data,error}=await db.auth.signInWithPassword({email:$("riderLoginEmail").value.trim(),password:$("riderLoginPassword").value});if(error)throw error;user=data.user;prepareRiderForm()}catch(x){msg("riderAuthMsg",x.message||"Rider sign in failed.","error")}finally{busy(b,false)}});  
 async function uploadRiderFile(file,folder){if(!file)throw new Error("A required verification document is missing.");if(file.size>5*1024*1024)throw new Error(file.name+" is larger than 5 MB.");const ext=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"");const path=user.id+"/"+folder+"-"+crypto.randomUUID()+"."+ext;const {error}=await db.storage.from("rider-verification").upload(path,file,{upsert:false,contentType:file.type||undefined});if(error)throw error;return path}  
-$("riderProfileForm").addEventListener("submit",async e=>{e.preventDefault();if(!user){msg("riderProfileMsg","Please sign in first.","error");return}if(!$("riderTerms").checked){msg("riderProfileMsg","You must accept the rider agreement before submitting.","error");return}const v=$("riderVehicle").value;if(!v){msg("riderProfileMsg","Choose your vehicle type.","error");return}if(v!=="bicycle"&&!$("riderLicense").files[0]){msg("riderProfileMsg","Upload your driving licence.","error");return}const b=$("submitRiderApplication");busy(b,true,"Uploading documents…");try{const profile=await uploadRiderFile($("riderProfilePhoto").files[0],"profile-photo"),front=await uploadRiderFile($("riderIdFront").files[0],"national-id-front"),back=await uploadRiderFile($("riderIdBack").files[0],"national-id-back");let license=null;if(v!=="bicycle")license=await uploadRiderFile($("riderLicense").files[0],"driving-license");const {error}=await db.from("rider_profiles").insert({id:user.id,full_name:$("riderFullName").value.trim(),phone:$("riderPhone").value.trim(),vehicle_type:v,vehicle_registration:$("riderVehicleReg").value.trim()||null,profile_photo_path:profile,national_id_front_path:front,national_id_back_path:back,driving_license_path:license,terms_accepted:true,terms_version:"1.0"});if(error)throw error;$("riderProfileForm").classList.add("hidden");msg("riderProfileMsg","Your rider application has been submitted and is pending verification.","ok")}catch(x){msg("riderProfileMsg","Application was not submitted: "+(x.message||"Unknown error"),"error")}finally{busy(b,false)}});  
+$("riderProfileForm").addEventListener("submit",async e=>{e.preventDefault();if(!user){msg("riderProfileMsg","Please sign in first.","error");return}if(!$("riderTerms").checked){msg("riderProfileMsg","You must accept the rider agreement before submitting.","error");return}const v=$("riderVehicle").value;if(!v){msg("riderProfileMsg","Choose your vehicle type.","error");return}if(v!=="bicycle"&&!$("riderLicense").files[0]){msg("riderProfileMsg","Upload your driving licence.","error");return}const b=$("submitRiderApplication");busy(b,true,"Uploading documents…");try{const profile=await uploadRiderFile($("riderProfilePhoto").files[0],"profile-photo"),front=await uploadRiderFile($("riderIdFront").files[0],"national-id-front"),back=await uploadRiderFile($("riderIdBack").files[0],"national-id-back");let license=null;if(v!=="bicycle")license=await uploadRiderFile($("riderLicense").files[0],"driving-license");const {error}=await db.from("rider_profiles").insert({id:user.id,full_name:$("riderFullName").value.trim(),phone:$("riderPhone").value.trim(),vehicle_type:v,vehicle_registration:$("riderVehicleReg").value.trim()||null,profile_photo_path:profile,national_id_front_path:front,national_id_back_path:back,driving_license_path:license,terms_accepted:true,terms_version:"1.0"});if(error)throw error;let screeningMessage="Your application was submitted. Initial screening could not be completed automatically, so it remains pending.";try{const {data:screen,error:screenError}=await db.functions.invoke("zevon-rider-screening",{body:{}});if(screenError)throw screenError;if(screen&&screen.message)screeningMessage=screen.message}catch(screenErr){console.warn("Rider screening will need a retry:",screenErr)}$("riderProfileForm").classList.add("hidden");msg("riderProfileMsg",screeningMessage,"ok")}catch(x){msg("riderProfileMsg","Application was not submitted: "+(x.message||"Unknown error"),"error")}finally{busy(b,false)}});  
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();hide("authMsg");const b=$("loginBtn");busy(b,true,"Signing in…");try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;user=data.user;await poolLoad();show("dashboard");await loadDashboard()}catch(x){msg("authMsg",x.message||"Sign in failed.","error")}finally{busy(b,false)}});  
 $("signupForm").addEventListener("submit",async e=>{e.preventDefault();hide("authMsg");const b=$("signupBtn");busy(b,true,"Creating…");try{const method=selectedSignupPayout();if(method)validatePayoutInput(method);const onboarding={settlement_mode:$("signupSettlementMode").value,method};const {data,error}=await db.auth.signUp({email:$("signupEmail").value.trim(),password:$("signupPassword").value,options:{emailRedirectTo:location.origin+location.pathname,data:{zevon_payout_onboarding:onboarding}}});if(error)throw error;if(data.session){user=data.user;await poolLoad();show("dashboard");await loadDashboard()}else msg("authMsg","Account created. Confirm your email, then sign in. Your settlement preference and any payout destination entered here will be saved as unverified after sign-in.","ok")}catch(x){msg("authMsg",x.message||"Sign up failed.","error")}finally{busy(b,false)}});  
 $("logoutBtn").onclick=async()=>{const {error}=await db.auth.signOut();if(error){msg("orderMsg",error.message,"error");return}user=null;show("auth")};  
@@ -892,7 +849,13 @@ async function loadIntelligenceMessages(){
   const {data,error}=await db.from("intelligence_messages").select("id,role,content,created_at").eq("session_id",intelligenceSessionId).eq("user_id",user.id).order("created_at",{ascending:true}).limit(100);
   if(error)throw error;
   const rows=data||[];
-  $("intelligenceMessages").innerHTML=rows.length?rows.map(m=>`<div style="margin:10px 0;padding:10px 12px;border-radius:9px;background:${m.role==="assistant"?'#eaf0ff':'#fff'};border:1px solid #e1e6ee"><b>${m.role==="assistant"?"ZEVON Intelligence":"You"}</b><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px">${esc(m.content)}</div>${m.role==="assistant"?`<button type="button" class="secondary" data-speak-text="${esc(m.content)}" style="margin-top:9px;padding:7px 10px;font-size:12px">🔊 Listen</button>`:""}</div>`).join(""):'<p class="muted">This conversation is empty. Send your first message.</p>';
+  const assistantIds=rows.filter(m=>m.role==="assistant").map(m=>m.id);
+  let feedbackByMessage={};
+  if(assistantIds.length){
+    const {data:feedbackRows,error:feedbackError}=await db.from("intelligence_feedback").select("message_id,rating").eq("user_id",user.id).in("message_id",assistantIds);
+    if(!feedbackError)for(const f of (feedbackRows||[]))feedbackByMessage[f.message_id]=f.rating;
+  }
+  $("intelligenceMessages").innerHTML=rows.length?rows.map(m=>`<div style="margin:10px 0;padding:10px 12px;border-radius:9px;background:${m.role==="assistant"?'#eaf0ff':'#fff'};border:1px solid #e1e6ee"><b>${m.role==="assistant"?"ZEVON Intelligence":"You"}</b><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px">${esc(m.content)}</div>${m.role==="assistant"?`<button type="button" class="secondary" data-speak-text="${esc(m.content)}" style="margin-top:9px;padding:7px 10px;font-size:12px">🔊 Listen</button><div class="row" style="gap:6px;margin-top:8px;align-items:center"><button type="button" class="secondary" data-intel-feedback="1" data-message-id="${esc(m.id)}" ${feedbackByMessage[m.id]?'disabled':''} style="padding:6px 9px;font-size:12px">👍 Helpful</button><button type="button" class="secondary" data-intel-feedback="-1" data-message-id="${esc(m.id)}" ${feedbackByMessage[m.id]?'disabled':''} style="padding:6px 9px;font-size:12px">👎 Needs improvement</button>${feedbackByMessage[m.id]?'<small class="hint">Feedback received. Thank you.</small>':''}</div>`:""}</div>`).join(""):'<p class="muted">This conversation is empty. Send your first message.</p>';
   const box=$("intelligenceMessages");box.scrollTop=box.scrollHeight;
   msg("intelligenceStatus","Conversation ready.","ok");
 }
@@ -1050,94 +1013,35 @@ $("intelligenceForm").addEventListener("submit",sendIntelligenceMessage);
 
 // Free device/browser speech: no paid AI or speech API is used.
 let intelligenceRecognition=null;
-const intelligenceVoiceChoice=$("intelligenceVoiceChoice");
-const INTELLIGENCE_VOICE_PREF_KEY="zevon_intelligence_voice_choice_v1";
-let intelligenceDeviceVoices=[];
-function intelligenceMaleVoiceScore(voice,language){
-  const name=String(voice.name||"").toLowerCase();
-  const lang=String(voice.lang||"").toLowerCase();
-  const requested=String(language||"en-US").toLowerCase();
-  let score=0;
-  if(lang===requested)score+=45;else if(lang.startsWith("en-"))score+=35;else if(lang==="en")score+=25;else score-=100;
-  if(/male|man|david|mark|george|james|guy|daniel|thomas|ryan|aaron|alex|oliver|liam|arthur|fred|tom|matthew|andrew|brian|christopher|eric|jason|john|justin|kevin|michael|paul|richard|samuel|stephen/.test(name))score+=55;
-  if(/female|woman|samantha|susan|zira|hazel|sonia|aria|jenny|ava|libby|serena|karen|moira|tessa|victoria|natasha|sara|sarah|emma|amy|olivia|joanna|kendra|kimberly|nicole|ruth|linda/.test(name))score-=65;
-  if(/natural|neural|premium|enhanced/.test(name))score+=12;
-  if(/compact|novelty|whisper/.test(name))score-=8;
-  return score;
-}
-function refreshIntelligenceVoices(){
-  const speech=window.speechSynthesis;
-  if(!speech||!intelligenceVoiceChoice)return;
-  intelligenceDeviceVoices=speech.getVoices()||[];
-  let saved="auto";try{saved=localStorage.getItem(INTELLIGENCE_VOICE_PREF_KEY)||"auto"}catch(e){}
-  intelligenceVoiceChoice.innerHTML='<option value="auto">Warm confident male voice</option>';
-  intelligenceDeviceVoices.filter(v=>String(v.lang||"").toLowerCase().startsWith("en-")).sort((a,b)=>intelligenceMaleVoiceScore(b,"en-US")-intelligenceMaleVoiceScore(a,"en-US")).forEach((voice,index)=>{
-    const option=document.createElement("option");
-    option.value=voice.voiceURI||String(index);
-    option.textContent=(voice.name||"Device voice")+" · "+(voice.lang||"unknown language");
-    intelligenceVoiceChoice.appendChild(option);
-  });
-  intelligenceVoiceChoice.value=[...intelligenceVoiceChoice.options].some(o=>o.value===saved)?saved:"auto";
-}
-function getIntelligencePreferredVoice(language){
-  const saved=intelligenceVoiceChoice?.value||"auto";
-  if(saved!=="auto"){
-    const chosen=intelligenceDeviceVoices.find((voice,index)=>(voice.voiceURI||String(index))===saved);
-    if(chosen && intelligenceMaleVoiceScore(chosen,language)>=0)return chosen;
-  }
-  if(!intelligenceDeviceVoices.length)return null;
-  return [...intelligenceDeviceVoices].sort((a,b)=>intelligenceMaleVoiceScore(b,language)-intelligenceMaleVoiceScore(a,language))[0]||null;
-}
 function speakIntelligenceText(text){
   const speech=window.speechSynthesis;
-  const status=$("intelligenceVoiceStatus");
-  if(!speech||typeof SpeechSynthesisUtterance==="undefined"){status.textContent="Text-to-speech is unavailable in this browser. Open ZEVON in Chrome and check your phone's speech output settings.";return}
-  const clean=String(text||"").replace(/https?:\/\/\S+/g,"link").replace(/\s+/g," ").trim();
-  if(!clean){status.textContent="There is no reply text to read.";return}
-  speech.cancel();
-  if(!intelligenceDeviceVoices.length)refreshIntelligenceVoices();
-  const language="en-US";
-  const voice=getIntelligencePreferredVoice(language);
-  // Short chunks avoid Android speech engines silently dropping long replies.
-  const chunks=[];let remaining=clean;
-  while(remaining.length>220){
-    let cut=Math.max(remaining.lastIndexOf(". ",220),remaining.lastIndexOf("? ",220),remaining.lastIndexOf("! ",220),remaining.lastIndexOf(", ",220),remaining.lastIndexOf(" ",220));
-    if(cut<100)cut=220;
-    chunks.push(remaining.slice(0,cut+1).trim());remaining=remaining.slice(cut+1).trim();
-  }
-  if(remaining)chunks.push(remaining);
-  let index=0;
-  status.textContent="Preparing voice…";
-  const speakNext=()=>{
-    if(index>=chunks.length){status.textContent="Finished speaking. Tap Listen to hear the answer again.";return}
-    const utterance=new SpeechSynthesisUtterance(chunks[index++]);
-    utterance.lang="en-US";
-    if(voice)utterance.voice=voice;
-    utterance.rate=0.90;utterance.pitch=1.0;utterance.volume=1;
-    utterance.onstart=()=>status.textContent="ZEVON is speaking…";
-    utterance.onend=()=>{if(index<chunks.length){window.setTimeout(speakNext,120)}else status.textContent="Finished speaking. Tap Listen to hear the answer again."};
-    utterance.onerror=(event)=>{status.textContent="Voice playback failed ("+(event.error||"device speech error")+"). Tap Listen again or choose another installed voice."};
-    speech.speak(utterance);
-    // Android Chrome can leave the speech queue paused after a prior cancellation.
-    if(typeof speech.resume==="function")speech.resume();
-  };
-  window.setTimeout(speakNext,180);
+  if(!speech||typeof SpeechSynthesisUtterance==="undefined"){$("intelligenceVoiceStatus").textContent="Text-to-speech is not supported by this browser. Try Chrome on Android.";return}
+  const clean=String(text||"").replace(/https?:\/\/\S+/g,"link").trim();if(!clean)return;
+  speech.cancel();const utterance=new SpeechSynthesisUtterance(clean);
+  utterance.lang=$("intelligenceVoiceLanguage").value||"en-KE";utterance.rate=1;utterance.pitch=1;
+  utterance.onstart=()=>$("intelligenceVoiceStatus").textContent="ZEVON is speaking…";
+  utterance.onend=()=>$("intelligenceVoiceStatus").textContent="Finished speaking. Tap Listen on any answer to hear it again.";
+  utterance.onerror=()=>$("intelligenceVoiceStatus").textContent="Voice playback stopped or unavailable on this device.";
+  speech.speak(utterance);
 }
-if(window.speechSynthesis){
-  refreshIntelligenceVoices();
-  window.speechSynthesis.onvoiceschanged=refreshIntelligenceVoices;
-}
-const intelligenceAutoSpeak=$("intelligenceAutoSpeak");
-if(intelligenceAutoSpeak)intelligenceAutoSpeak.checked=true;
-intelligenceVoiceChoice?.addEventListener("change",()=>{
-  try{localStorage.setItem(INTELLIGENCE_VOICE_PREF_KEY,intelligenceVoiceChoice.value)}catch(e){}
-  const selected=intelligenceVoiceChoice.value==="auto"?"ZEVON will automatically choose the closest available warm, confident male English voice.":"Your selected English device voice has been saved.";
-  $("intelligenceVoiceStatus").textContent=selected;
-});
-$("intelligencePreviewVoice").addEventListener("click",()=>speakIntelligenceText("Good morning. Welcome to ZEVON. I am here to help you understand, plan, solve problems and make better decisions. Take your time. What would you like us to work on today?"));
 $("intelligenceMessages").addEventListener("click",async e=>{
   const speakButton=e.target.closest("[data-speak-text]");
   if(speakButton){speakIntelligenceText(speakButton.getAttribute("data-speak-text"));return}
+  const feedbackButton=e.target.closest("[data-intel-feedback]");
+  if(!feedbackButton)return;
+  if(!user||!intelligenceSessionId){msg("intelligenceStatus","Sign in and open a conversation before sending feedback.","error");return}
+  const rating=Number(feedbackButton.getAttribute("data-intel-feedback"));
+  let correction=null;
+  if(rating<0){correction=window.prompt("What should ZEVON improve or correct? (Optional)");if(correction===null)correction=null;else correction=correction.trim().slice(0,2000)||null;}
+  feedbackButton.disabled=true;
+  try{
+    const {error}=await db.from("intelligence_feedback").insert({user_id:user.id,session_id:intelligenceSessionId,message_id:feedbackButton.getAttribute("data-message-id"),rating,correction});
+    if(error)throw error;
+    const card=feedbackButton.closest("div");
+    card.querySelectorAll("[data-intel-feedback]").forEach(b=>b.disabled=true);
+    const note=document.createElement("small");note.className="hint";note.textContent="Feedback received. Thank you.";card.appendChild(note);
+    msg("intelligenceStatus","Thank you. Your feedback has been saved for review. It will not change shared knowledge automatically.","ok");
+  }catch(err){feedbackButton.disabled=false;msg("intelligenceStatus","Could not save feedback: "+(err.message||String(err)),"error")}
 });
 $("intelligenceStopVoice").addEventListener("click",()=>{if(window.speechSynthesis)window.speechSynthesis.cancel();if(intelligenceRecognition){intelligenceRecognition.stop();intelligenceRecognition=null}$("intelligenceVoiceStatus").textContent="Voice stopped."});
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
