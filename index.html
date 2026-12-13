@@ -140,7 +140,7 @@
     <div id="intelligenceMediaPreview" class="hint" aria-live="polite"></div>
     <div id="intelligenceVisionStatus" class="notice hidden" aria-live="polite"></div>
     <div id="intelligenceVisionResults" class="recommendation hidden" aria-live="polite"></div>
-    <form id="intelligenceForm"><label for="intelligenceInput">Message</label><textarea id="intelligenceInput" maxlength="8000" rows="3" placeholder="Message ZEVON…" required></textarea><div class="row" style="align-items:center;gap:7px"><button type="button" id="intelligenceCamera" class="secondary" aria-label="Take or attach a photo" title="Camera">📷</button><button type="button" id="intelligenceMic" class="secondary" aria-label="Speak message" title="Speak">🎙</button><button type="button" id="intelligenceStopVoice" class="secondary" title="Stop voice">■</button><label style="display:flex;align-items:center;gap:6px;font-weight:normal;margin:0"><input id="intelligenceAutoSpeak" type="checkbox" style="width:auto"> Read replies aloud</label><select id="intelligenceVoiceLanguage" aria-label="Voice language" style="max-width:125px"><option value="en-KE">English (Kenya)</option><option value="sw-KE">Kiswahili</option><option value="en-US">English</option></select><button id="intelligenceSend" type="submit">Send</button></div><small class="hint">Photos are classified on this device and their suggested labels are added to your message. Microphone access requires your permission.</small></form>
+    <form id="intelligenceForm"><label for="intelligenceInput">Message</label><textarea id="intelligenceInput" maxlength="8000" rows="3" placeholder="Message ZEVON…" required></textarea><div class="row" style="align-items:center;gap:7px"><button type="button" id="intelligenceCamera" class="secondary" aria-label="Take or attach a photo" title="Camera">📷</button><button type="button" id="intelligenceMic" class="secondary" aria-label="Speak message" title="Speak">🎙</button><button type="button" id="intelligenceStopVoice" class="secondary" title="Stop voice">■</button><label style="display:flex;align-items:center;gap:6px;font-weight:normal;margin:0"><input id="intelligenceAutoSpeak" type="checkbox" style="width:auto"> Read replies aloud</label><select id="intelligenceVoiceLanguage" aria-label="Voice language" title="Spoken language" style="max-width:125px"><option value="en-KE">English (Kenya)</option><option value="sw-KE">Kiswahili</option><option value="en-US">English</option></select><select id="intelligenceVoiceChoice" aria-label="Voice choice" title="Choose your device voice" style="max-width:155px"><option value="auto">The Wise Lady (automatic)</option></select><button type="button" id="intelligencePreviewVoice" class="secondary" title="Preview The Wise Lady voice">▶ Preview</button><button id="intelligenceSend" type="submit">Send</button></div><small class="hint">The Wise Lady uses the closest available female-sounding voice on this device. Available voices differ by phone and browser; you can choose another installed voice. Photos are classified on this device and their suggested labels are added to your message. Microphone access requires your permission.</small></form>
   </div>
 </div>  
 <div id="remindersPanel" class="tabPanel hidden"><div class="panel"><h2>Business reminders</h2><form id="reminderForm"><div class="grid"><div><label>Reminder title</label><input id="reminderTitle" maxlength="150" required></div><div><label>Details</label><input id="reminderDescription" maxlength="500"></div><div><label>Due date and time</label><input id="reminderDue" type="datetime-local"></div></div><p><button id="saveReminder">Add reminder</button></p></form><div id="reminderMsg" class="notice hidden"></div><h3>Upcoming and open reminders</h3><div id="reminderRows"></div></div></div>  <div id="payoutPanel" class="tabPanel hidden">  
@@ -604,7 +604,7 @@ $("riderVehicle").addEventListener("change",updateRiderVehicleFields);
 $("riderSignupForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("riderSignupBtn");busy(b,true,"Creating account…");try{const {data,error}=await db.auth.signUp({email:$("riderEmail").value.trim(),password:$("riderPassword").value,options:{emailRedirectTo:location.origin+location.pathname+"?rider=1"}});if(error)throw error;if(data.session){user=data.user;prepareRiderForm()}else msg("riderAuthMsg","Rider account created. Confirm your email, then sign in to submit your application.","ok")}catch(x){msg("riderAuthMsg",x.message||"Rider account creation failed.","error")}finally{busy(b,false)}});  
 $("riderLoginForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("riderLoginBtn");busy(b,true,"Signing in…");try{const {data,error}=await db.auth.signInWithPassword({email:$("riderLoginEmail").value.trim(),password:$("riderLoginPassword").value});if(error)throw error;user=data.user;prepareRiderForm()}catch(x){msg("riderAuthMsg",x.message||"Rider sign in failed.","error")}finally{busy(b,false)}});  
 async function uploadRiderFile(file,folder){if(!file)throw new Error("A required verification document is missing.");if(file.size>5*1024*1024)throw new Error(file.name+" is larger than 5 MB.");const ext=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"");const path=user.id+"/"+folder+"-"+crypto.randomUUID()+"."+ext;const {error}=await db.storage.from("rider-verification").upload(path,file,{upsert:false,contentType:file.type||undefined});if(error)throw error;return path}  
-$("riderProfileForm").addEventListener("submit",async e=>{e.preventDefault();if(!user){msg("riderProfileMsg","Please sign in first.","error");return}if(!$("riderTerms").checked){msg("riderProfileMsg","You must accept the rider agreement before submitting.","error");return}const v=$("riderVehicle").value;if(!v){msg("riderProfileMsg","Choose your vehicle type.","error");return}if(v!=="bicycle"&&!$("riderLicense").files[0]){msg("riderProfileMsg","Upload your driving licence.","error");return}const b=$("submitRiderApplication");busy(b,true,"Uploading documents…");try{const profile=await uploadRiderFile($("riderProfilePhoto").files[0],"profile-photo"),front=await uploadRiderFile($("riderIdFront").files[0],"national-id-front"),back=await uploadRiderFile($("riderIdBack").files[0],"national-id-back");let license=null;if(v!=="bicycle")license=await uploadRiderFile($("riderLicense").files[0],"driving-license");const {error}=await db.from("rider_profiles").insert({id:user.id,full_name:$("riderFullName").value.trim(),phone:$("riderPhone").value.trim(),vehicle_type:v,vehicle_registration:$("riderVehicleReg").value.trim()||null,profile_photo_path:profile,national_id_front_path:front,national_id_back_path:back,driving_license_path:license,terms_accepted:true,terms_version:"1.0"});if(error)throw error;let screeningMessage="Your application was submitted. Initial screening could not be completed automatically, so it remains pending.";try{const {data:screen,error:screenError}=await db.functions.invoke("zevon-rider-screening",{body:{}});if(screenError)throw screenError;if(screen&&screen.message)screeningMessage=screen.message}catch(screenErr){console.warn("Rider screening will need a retry:",screenErr)}$("riderProfileForm").classList.add("hidden");msg("riderProfileMsg",screeningMessage,"ok")}catch(x){msg("riderProfileMsg","Application was not submitted: "+(x.message||"Unknown error"),"error")}finally{busy(b,false)}});  
+$("riderProfileForm").addEventListener("submit",async e=>{e.preventDefault();if(!user){msg("riderProfileMsg","Please sign in first.","error");return}if(!$("riderTerms").checked){msg("riderProfileMsg","You must accept the rider agreement before submitting.","error");return}const v=$("riderVehicle").value;if(!v){msg("riderProfileMsg","Choose your vehicle type.","error");return}if(v!=="bicycle"&&!$("riderLicense").files[0]){msg("riderProfileMsg","Upload your driving licence.","error");return}const b=$("submitRiderApplication");busy(b,true,"Uploading documents…");try{const profile=await uploadRiderFile($("riderProfilePhoto").files[0],"profile-photo"),front=await uploadRiderFile($("riderIdFront").files[0],"national-id-front"),back=await uploadRiderFile($("riderIdBack").files[0],"national-id-back");let license=null;if(v!=="bicycle")license=await uploadRiderFile($("riderLicense").files[0],"driving-license");const {error}=await db.from("rider_profiles").insert({id:user.id,full_name:$("riderFullName").value.trim(),phone:$("riderPhone").value.trim(),vehicle_type:v,vehicle_registration:$("riderVehicleReg").value.trim()||null,profile_photo_path:profile,national_id_front_path:front,national_id_back_path:back,driving_license_path:license,terms_accepted:true,terms_version:"1.0"});if(error)throw error;$("riderProfileForm").classList.add("hidden");msg("riderProfileMsg","Your rider application has been submitted and is pending verification.","ok")}catch(x){msg("riderProfileMsg","Application was not submitted: "+(x.message||"Unknown error"),"error")}finally{busy(b,false)}});  
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();hide("authMsg");const b=$("loginBtn");busy(b,true,"Signing in…");try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;user=data.user;await poolLoad();show("dashboard");await loadDashboard()}catch(x){msg("authMsg",x.message||"Sign in failed.","error")}finally{busy(b,false)}});  
 $("signupForm").addEventListener("submit",async e=>{e.preventDefault();hide("authMsg");const b=$("signupBtn");busy(b,true,"Creating…");try{const method=selectedSignupPayout();if(method)validatePayoutInput(method);const onboarding={settlement_mode:$("signupSettlementMode").value,method};const {data,error}=await db.auth.signUp({email:$("signupEmail").value.trim(),password:$("signupPassword").value,options:{emailRedirectTo:location.origin+location.pathname,data:{zevon_payout_onboarding:onboarding}}});if(error)throw error;if(data.session){user=data.user;await poolLoad();show("dashboard");await loadDashboard()}else msg("authMsg","Account created. Confirm your email, then sign in. Your settlement preference and any payout destination entered here will be saved as unverified after sign-in.","ok")}catch(x){msg("authMsg",x.message||"Sign up failed.","error")}finally{busy(b,false)}});  
 $("logoutBtn").onclick=async()=>{const {error}=await db.auth.signOut();if(error){msg("orderMsg",error.message,"error");return}user=null;show("auth")};  
@@ -1013,17 +1013,73 @@ $("intelligenceForm").addEventListener("submit",sendIntelligenceMessage);
 
 // Free device/browser speech: no paid AI or speech API is used.
 let intelligenceRecognition=null;
+const intelligenceVoiceChoice=$("intelligenceVoiceChoice");
+const INTELLIGENCE_VOICE_PREF_KEY="zevon_intelligence_voice_choice_v1";
+let intelligenceDeviceVoices=[];
+function intelligenceFemaleVoiceScore(voice,language){
+  const name=String(voice.name||"").toLowerCase();
+  const lang=String(voice.lang||"").toLowerCase();
+  const requested=String(language||"en-KE").toLowerCase();
+  const base=requested.split("-")[0];
+  let score=0;
+  if(lang===requested)score+=45;else if(lang.startsWith(base+"-"))score+=30;else if(lang===base)score+=25;
+  if(/female|woman|samantha|susan|zira|hazel|sonia|aria|jenny|ava|libby|serena|karen|moira|tessa|victoria|natasha|sara|sarah|emma|amy|olivia|joanna|kendra|kimberly|nicole|ruth|linda|heera|priya/.test(name))score+=55;
+  if(/male|man|david|mark|george|james|guy|daniel|thomas|ryan|aaron/.test(name))score-=70;
+  if(/natural|neural|premium|enhanced/.test(name))score+=8;
+  if(lang==="en-ke")score+=12;
+  return score;
+}
+function refreshIntelligenceVoices(){
+  const speech=window.speechSynthesis;
+  if(!speech||!intelligenceVoiceChoice)return;
+  intelligenceDeviceVoices=speech.getVoices()||[];
+  let saved="auto";try{saved=localStorage.getItem(INTELLIGENCE_VOICE_PREF_KEY)||"auto"}catch(e){}
+  intelligenceVoiceChoice.innerHTML='<option value="auto">The Wise Lady (automatic)</option>';
+  intelligenceDeviceVoices.forEach((voice,index)=>{
+    const option=document.createElement("option");
+    option.value=voice.voiceURI||String(index);
+    option.textContent=(voice.name||"Device voice")+" · "+(voice.lang||"unknown language");
+    intelligenceVoiceChoice.appendChild(option);
+  });
+  intelligenceVoiceChoice.value=[...intelligenceVoiceChoice.options].some(o=>o.value===saved)?saved:"auto";
+}
+function getIntelligencePreferredVoice(language){
+  const saved=intelligenceVoiceChoice?.value||"auto";
+  if(saved!=="auto"){
+    const chosen=intelligenceDeviceVoices.find((voice,index)=>(voice.voiceURI||String(index))===saved);
+    if(chosen)return chosen;
+  }
+  if(!intelligenceDeviceVoices.length)return null;
+  return [...intelligenceDeviceVoices].sort((a,b)=>intelligenceFemaleVoiceScore(b,language)-intelligenceFemaleVoiceScore(a,language))[0]||null;
+}
 function speakIntelligenceText(text){
   const speech=window.speechSynthesis;
   if(!speech||typeof SpeechSynthesisUtterance==="undefined"){$("intelligenceVoiceStatus").textContent="Text-to-speech is not supported by this browser. Try Chrome on Android.";return}
   const clean=String(text||"").replace(/https?:\/\/\S+/g,"link").trim();if(!clean)return;
-  speech.cancel();const utterance=new SpeechSynthesisUtterance(clean);
-  utterance.lang=$("intelligenceVoiceLanguage").value||"en-KE";utterance.rate=1;utterance.pitch=1;
-  utterance.onstart=()=>$("intelligenceVoiceStatus").textContent="ZEVON is speaking…";
-  utterance.onend=()=>$("intelligenceVoiceStatus").textContent="Finished speaking. Tap Listen on any answer to hear it again.";
+  speech.cancel();
+  if(!intelligenceDeviceVoices.length)refreshIntelligenceVoices();
+  const utterance=new SpeechSynthesisUtterance(clean);
+  const language=$("intelligenceVoiceLanguage").value||"en-KE";
+  const voice=getIntelligencePreferredVoice(language);
+  utterance.lang=voice?.lang||language;
+  if(voice)utterance.voice=voice;
+  utterance.rate=0.94;
+  utterance.pitch=0.96;
+  utterance.onstart=()=>$("intelligenceVoiceStatus").textContent="The Wise Lady is speaking…";
+  utterance.onend=()=>$("intelligenceVoiceStatus").textContent="Finished speaking. Tap Listen to hear the answer again.";
   utterance.onerror=()=>$("intelligenceVoiceStatus").textContent="Voice playback stopped or unavailable on this device.";
   speech.speak(utterance);
 }
+if(window.speechSynthesis){
+  refreshIntelligenceVoices();
+  window.speechSynthesis.onvoiceschanged=refreshIntelligenceVoices;
+}
+intelligenceVoiceChoice?.addEventListener("change",()=>{
+  try{localStorage.setItem(INTELLIGENCE_VOICE_PREF_KEY,intelligenceVoiceChoice.value)}catch(e){}
+  const selected=intelligenceVoiceChoice.value==="auto"?"The Wise Lady will automatically choose the closest available female-sounding voice.":"Your selected device voice has been saved.";
+  $("intelligenceVoiceStatus").textContent=selected;
+});
+$("intelligencePreviewVoice").addEventListener("click",()=>speakIntelligenceText("Good morning. Welcome to ZEVON. I am here to help you understand, plan, solve problems and make better decisions. Take your time. What would you like us to work on today?"));
 $("intelligenceMessages").addEventListener("click",async e=>{
   const speakButton=e.target.closest("[data-speak-text]");
   if(speakButton){speakIntelligenceText(speakButton.getAttribute("data-speak-text"));return}
