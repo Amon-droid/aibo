@@ -195,7 +195,7 @@ hr{border:0;border-top:1px solid #303b4d}
     <div id="intelligenceMediaPreview" class="hint" aria-live="polite"></div>
     <div id="intelligenceVisionStatus" class="notice hidden" aria-live="polite"></div>
     <div id="intelligenceVisionResults" class="recommendation hidden" aria-live="polite"></div>
-    <form id="intelligenceForm"><label for="intelligenceInput">Message</label><textarea id="intelligenceInput" maxlength="8000" rows="3" placeholder="Message ZEVON…" required></textarea><div class="row" style="align-items:center;gap:7px"><button type="button" id="intelligenceCamera" class="secondary" aria-label="Take or attach a photo" title="Camera">📷</button><button type="button" id="intelligenceMic" class="secondary" aria-label="Speak message" title="Speak">🎙</button><button type="button" id="intelligenceStopVoice" class="secondary" title="Stop voice">■</button><label style="display:flex;align-items:center;gap:6px;font-weight:normal;margin:0"><input id="intelligenceAutoSpeak" type="checkbox" style="width:auto"> Read replies aloud</label><select id="intelligenceVoiceLanguage" aria-label="Voice language" title="Spoken language" style="max-width:125px"><option value="en-KE">English (Kenya)</option><option value="sw-KE">Kiswahili</option><option value="en-US">English</option></select><select id="intelligenceVoiceChoice" aria-label="Voice choice" title="Choose your device voice" style="max-width:155px"><option value="auto">The Wise Lady (automatic)</option></select><button type="button" id="intelligencePreviewVoice" class="secondary" title="Preview The Wise Lady voice">▶ Preview</button><button id="intelligenceSend" type="submit">Send</button></div><small class="hint">The Wise Lady uses the closest available female-sounding voice on this device. Available voices differ by phone and browser; you can choose another installed voice. Photos are classified on this device and their suggested labels are added to your message. Microphone access requires your permission.</small></form>
+    <form id="intelligenceForm"><label for="intelligenceInput">Message</label><textarea id="intelligenceInput" maxlength="8000" rows="3" placeholder="Message ZEVON…" required></textarea><div class="row" style="align-items:center;gap:7px"><button type="button" id="intelligenceCamera" class="secondary" aria-label="Take or attach a photo" title="Camera">📷</button><button type="button" id="intelligenceMic" class="secondary" aria-label="Speak message" title="Speak">🎙</button><button type="button" id="intelligenceStopVoice" class="secondary" title="Stop voice">■</button><label style="display:flex;align-items:center;gap:6px;font-weight:normal;margin:0"><input id="intelligenceAutoSpeak" type="checkbox" style="width:auto" checked> Read replies aloud</label><select id="intelligenceVoiceLanguage" aria-label="Voice language" title="Spoken language" style="max-width:125px"><option value="en-KE">English (Kenya)</option><option value="sw-KE">Kiswahili</option><option value="en-US">English</option></select><select id="intelligenceVoiceChoice" aria-label="Voice choice" title="Choose your device voice" style="max-width:155px"><option value="auto">The Wise Lady (automatic)</option></select><button type="button" id="intelligencePreviewVoice" class="secondary" title="Preview The Wise Lady voice">▶ Preview</button><button id="intelligenceSend" type="submit">Send</button></div><small class="hint">The Wise Lady uses the closest available female-sounding voice on this device. Available voices differ by phone and browser; you can choose another installed voice. Photos are classified on this device and their suggested labels are added to your message. Microphone access requires your permission.</small></form>
   </div>
 </div>  
 <div id="remindersPanel" class="tabPanel hidden"><div class="panel"><h2>Business reminders</h2><form id="reminderForm"><div class="grid"><div><label>Reminder title</label><input id="reminderTitle" maxlength="150" required></div><div><label>Details</label><input id="reminderDescription" maxlength="500"></div><div><label>Due date and time</label><input id="reminderDue" type="datetime-local"></div></div><p><button id="saveReminder">Add reminder</button></p></form><div id="reminderMsg" class="notice hidden"></div><h3>Upcoming and open reminders</h3><div id="reminderRows"></div></div></div>  <div id="payoutPanel" class="tabPanel hidden">  
@@ -1142,26 +1142,45 @@ function getIntelligencePreferredVoice(language){
 }
 function speakIntelligenceText(text){
   const speech=window.speechSynthesis;
-  if(!speech||typeof SpeechSynthesisUtterance==="undefined"){$("intelligenceVoiceStatus").textContent="Text-to-speech is not supported by this browser. Try Chrome on Android.";return}
-  const clean=String(text||"").replace(/https?:\/\/\S+/g,"link").trim();if(!clean)return;
+  const status=$("intelligenceVoiceStatus");
+  if(!speech||typeof SpeechSynthesisUtterance==="undefined"){status.textContent="Text-to-speech is unavailable in this browser. Open ZEVON in Chrome and check your phone's speech output settings.";return}
+  const clean=String(text||"").replace(/https?:\/\/\S+/g,"link").replace(/\s+/g," ").trim();
+  if(!clean){status.textContent="There is no reply text to read.";return}
   speech.cancel();
   if(!intelligenceDeviceVoices.length)refreshIntelligenceVoices();
-  const utterance=new SpeechSynthesisUtterance(clean);
-  const language=$("intelligenceVoiceLanguage").value||"en-KE";
+  const language=$("intelligenceVoiceLanguage")?.value||"en-KE";
   const voice=getIntelligencePreferredVoice(language);
-  utterance.lang=voice?.lang||language;
-  if(voice)utterance.voice=voice;
-  utterance.rate=0.94;
-  utterance.pitch=0.96;
-  utterance.onstart=()=>$("intelligenceVoiceStatus").textContent="The Wise Lady is speaking…";
-  utterance.onend=()=>$("intelligenceVoiceStatus").textContent="Finished speaking. Tap Listen to hear the answer again.";
-  utterance.onerror=()=>$("intelligenceVoiceStatus").textContent="Voice playback stopped or unavailable on this device.";
-  speech.speak(utterance);
+  // Short chunks avoid Android speech engines silently dropping long replies.
+  const chunks=[];let remaining=clean;
+  while(remaining.length>220){
+    let cut=Math.max(remaining.lastIndexOf(". ",220),remaining.lastIndexOf("? ",220),remaining.lastIndexOf("! ",220),remaining.lastIndexOf(", ",220),remaining.lastIndexOf(" ",220));
+    if(cut<100)cut=220;
+    chunks.push(remaining.slice(0,cut+1).trim());remaining=remaining.slice(cut+1).trim();
+  }
+  if(remaining)chunks.push(remaining);
+  let index=0;
+  status.textContent="Preparing voice…";
+  const speakNext=()=>{
+    if(index>=chunks.length){status.textContent="Finished speaking. Tap Listen to hear the answer again.";return}
+    const utterance=new SpeechSynthesisUtterance(chunks[index++]);
+    utterance.lang=voice?.lang||language;
+    if(voice)utterance.voice=voice;
+    utterance.rate=0.94;utterance.pitch=0.98;
+    utterance.onstart=()=>status.textContent="The Wise Lady is speaking…";
+    utterance.onend=()=>{if(index<chunks.length){window.setTimeout(speakNext,120)}else status.textContent="Finished speaking. Tap Listen to hear the answer again."};
+    utterance.onerror=(event)=>{status.textContent="Voice playback failed ("+(event.error||"device speech error")+"). Tap Listen again or choose another installed voice."};
+    speech.speak(utterance);
+    // Android Chrome can leave the speech queue paused after a prior cancellation.
+    if(typeof speech.resume==="function")speech.resume();
+  };
+  window.setTimeout(speakNext,180);
 }
 if(window.speechSynthesis){
   refreshIntelligenceVoices();
   window.speechSynthesis.onvoiceschanged=refreshIntelligenceVoices;
 }
+const intelligenceAutoSpeak=$("intelligenceAutoSpeak");
+if(intelligenceAutoSpeak)intelligenceAutoSpeak.checked=true;
 intelligenceVoiceChoice?.addEventListener("change",()=>{
   try{localStorage.setItem(INTELLIGENCE_VOICE_PREF_KEY,intelligenceVoiceChoice.value)}catch(e){}
   const selected=intelligenceVoiceChoice.value==="auto"?"The Wise Lady will automatically choose the closest available female-sounding voice.":"Your selected device voice has been saved.";
