@@ -32,6 +32,45 @@
 .intelligence-memory-item small{color:#687386}
 .intelligence-memory-item button{padding:6px 9px;font-size:12px}
 
+
+/* ZEVON unified dark dashboard theme */
+:root{color-scheme:dark;--z-bg:#080b12;--z-panel:#111722;--z-panel-2:#151e2b;--z-border:#2b3545;--z-text:#f5f7fb;--z-muted:#aab5c5;--z-blue:#315fce}
+html,body{background:var(--z-bg)!important;color:var(--z-text)!important}
+body{min-height:100vh}
+header{background:#05070c!important;color:#fff!important;border-bottom:1px solid #252b38}
+main{color:var(--z-text)}
+.panel,.tile,.product,.delivery-card,.intelligence-memory-box,.intelligence-memory-item{background:var(--z-panel)!important;color:var(--z-text)!important;border-color:var(--z-border)!important}
+.pool-player-chip{background:var(--z-panel-2)!important;color:var(--z-text)!important;border-color:var(--z-border)!important}
+h1,h2,h3,h4,p,b,strong,summary,legend,td,th,li,label{color:inherit}
+.muted,.hint,.statlabel,.delivery-meta,footer,.intelligence-memory-item small{color:var(--z-muted)!important}
+input,textarea,select{background:#090e17!important;color:#fff!important;border:1px solid #39465a!important;caret-color:#fff}
+input::placeholder,textarea::placeholder{color:#8794a8!important}
+input:focus,textarea:focus,select:focus{outline:2px solid #4779e8;outline-offset:1px;border-color:#6b93f0!important}
+select option{background:#111722;color:#fff}
+input[type=checkbox],input[type=radio]{accent-color:#4f83f5}
+button{background:var(--z-blue);color:#fff}
+button:hover{filter:brightness(1.12)}
+button:focus-visible,a:focus-visible{outline:2px solid #91b4ff;outline-offset:2px}
+.secondary,.tabs button{background:#252f40!important;color:#f1f5fb!important;border:1px solid #3a465a}
+.tabs button.active,.tabs button[data-tab="poolPanel"]{background:var(--z-blue)!important;color:#fff!important;border-color:#4779e8}
+.danger{background:#a92e3a!important;color:#fff!important}
+.notice{background:#172b4c!important;color:#dce9ff!important;border:1px solid #31588f}
+.error,.notice.error{background:#421d25!important;color:#ffdce0!important;border-color:#8b3543}
+.ok,.notice.ok{background:#173b2c!important;color:#d7ffe8!important;border-color:#286b4c}
+.status{background:#283448!important;color:#f0f4fa!important}
+.price{color:#a9c4ff!important}.low{color:#ff929b!important}.good{color:#7ce0a6!important}
+.recommendation{background:#172338!important;color:#f5f7fb!important;border-color:#5686e7!important}
+#intelligenceMessages{background:#0b111c!important;color:#f5f7fb!important;border-color:#303b4d!important}
+#intelligenceMessages *{color:inherit}
+#intelligenceResearchResults a,a{color:#9fc0ff}
+a:hover{color:#c5d8ff}
+td,th{border-bottom-color:#303b4d!important}
+.product-photo{background:#202a39!important}.photo-thumb{border-color:#39465a!important}
+dialog{background:#111722!important;color:#fff!important;border:1px solid #39465a}
+dialog *{color:inherit}
+hr{border:0;border-top:1px solid #303b4d}
+@media(max-width:560px){header{padding:14px 4%}}
+
 </style>  
 </head>  
 <body>  
@@ -132,6 +171,22 @@
     </div>
 <div class="row mobile"><div><label for="intelligenceBusinessSelect">Business for the next conversation</label><select id="intelligenceBusinessSelect"><option value="">General / personal conversation</option></select><small class="hint">Business records are included only after they are explicitly linked. Changing this selection does not change an already-open conversation.</small></div></div>
     <div class="row mobile"><div><label for="intelligenceSessionSelect">Conversation history</label><select id="intelligenceSessionSelect"><option value="">Choose a conversation</option></select></div><button type="button" id="intelligenceNewChat">New conversation</button></div>
+    <details id="intelligenceResearchPanel" class="panel" open style="margin-top:12px">
+      <summary style="cursor:pointer;font-weight:700">🔎 Research libraries (free sources)</summary>
+      <p class="hint">Search scholarly records and openly accessible research from OpenAlex, arXiv and PubMed Central. Results are source discoveries, not verified conclusions. A title or abstract is not the full paper.</p>
+      <form id="intelligenceResearchForm">
+        <label for="intelligenceResearchQuery">What should ZEVON research?</label>
+        <input id="intelligenceResearchQuery" maxlength="500" required placeholder="e.g. Effects of drought on maize yields in East Africa">
+        <div class="grid" style="margin:8px 0">
+          <label style="font-weight:normal"><input type="checkbox" class="researchSourceChoice" value="openalex" checked style="width:auto"> OpenAlex — scholarly research</label>
+          <label style="font-weight:normal"><input type="checkbox" class="researchSourceChoice" value="arxiv" checked style="width:auto"> arXiv — science and computing preprints</label>
+          <label style="font-weight:normal"><input type="checkbox" class="researchSourceChoice" value="pubmed" checked style="width:auto"> PubMed Central — biomedical research</label>
+        </div>
+        <button id="intelligenceResearchButton" type="submit">Search research libraries</button>
+      </form>
+      <div id="intelligenceResearchStatus" class="notice" aria-live="polite">Ready to search. Uses free public research APIs; no paid AI provider is required for searching.</div>
+      <div id="intelligenceResearchResults" aria-live="polite"></div>
+    </details>
     <div id="intelligenceStatus" class="notice">Preparing ZEVON Intelligence…</div>
     <div id="intelligenceMessages" aria-live="polite" style="min-height:180px;max-height:52vh;overflow:auto;border:1px solid #e1e6ee;border-radius:10px;padding:12px;margin:12px 0;background:#f8faff"><p class="muted">Start a conversation with ZEVON Intelligence.</p></div>
     <p class="hint" id="intelligenceVoiceStatus">Use the microphone to speak. Use the camera button to attach a photo.</p>
@@ -818,6 +873,39 @@ if($("intelligenceLibraryForm")){
     }catch(x){msg("intelligenceLibraryMsg",x.message,"error")}finally{busy(button,false)}
   });
   $("libraryRefreshBooks").addEventListener("click",()=>loadIntelligenceLibraryAdmin().catch(e=>msg("intelligenceLibraryMsg",e.message,"error")));
+}
+
+function renderIntelligenceResearchResults(data){
+  const root=$("intelligenceResearchResults");
+  const results=Array.isArray(data?.results)?data.results:[];
+  if(!results.length){root.innerHTML='<p class="muted">No results were returned. Try a broader search or another source.</p>';return;}
+  root.innerHTML=results.map((item,index)=>{
+    const href=/^https:\/\//i.test(item.url||"")?esc(item.url):"#";
+    const authors=Array.isArray(item.authors)?item.authors.join(", "):"";
+    return `<article class="delivery-card"><div class="hint">${esc(item.source||"Research source")} · ${esc(item.publication_type||"Record")}${item.year?" · "+esc(item.year):""}</div><b>${esc(item.title||"Untitled result")}</b>${authors?`<div class="hint">${esc(authors)}</div>`:""}${item.abstract?`<p style="white-space:pre-wrap">${esc(item.abstract.slice(0,1400))}${item.abstract.length>1400?"…":""}</p>`:"<p class=hint>No abstract was supplied by this search result. Open the original record to inspect it.</p>"}<p class="hint">${esc(item.access_note||"Check access and licence at the source.")}</p><a href="${href}" target="_blank" rel="noopener noreferrer">Open original research ↗</a></article>`;
+  }).join("");
+}
+if($("intelligenceResearchForm")){
+  $("intelligenceResearchForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    if(!user){msg("intelligenceResearchStatus","Sign in to ZEVON before searching research libraries.","error");return;}
+    const query=$("intelligenceResearchQuery").value.trim();
+    const sources=[...document.querySelectorAll(".researchSourceChoice:checked")].map(x=>x.value);
+    if(!query){msg("intelligenceResearchStatus","Enter a research question.","error");return;}
+    if(!sources.length){msg("intelligenceResearchStatus","Select at least one research library.","error");return;}
+    const button=$("intelligenceResearchButton");busy(button,true,"Searching…");
+    $("intelligenceResearchResults").innerHTML="";
+    msg("intelligenceResearchStatus","Searching public research indexes. This may take a few seconds…");
+    try{
+      const {data,error}=await db.functions.invoke("zevon-research",{body:{query,sources}});
+      if(error)throw new Error(error.message||"Research service request failed.");
+      if(data?.error)throw new Error(data.error);
+      renderIntelligenceResearchResults(data);
+      const sourceSummary=(data.sources_searched||[]).map(x=>x.source+": "+x.results+(x.error?" (unavailable)":"")).join(" · ");
+      msg("intelligenceResearchStatus",`${Number(data.result_count||0)} results found. ${sourceSummary}. ${data.research_notice||"Check each original source."}`,data.result_count?"ok":"error");
+    }catch(err){msg("intelligenceResearchStatus","Research search failed: "+(err.message||String(err)),"error");}
+    finally{busy(button,false);}
+  });
 }
 
 async function loadIntelligence(){
