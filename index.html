@@ -447,6 +447,13 @@ hr{border:0;border-top:1px solid #303b4d}
 <div class="panel" id="intelligencePerformanceAdmin">
   <div class="row"><h2>ZEVON Intelligence · Performance Centre</h2><button id="refreshIntelligencePerformance" type="button" class="secondary">Refresh metrics</button></div>
   <p class="muted">Operational signals from recorded conversations, feedback, proposed actions and execution logs. These figures are not presented as an AI accuracy score.</p>
+  <div class="product" style="margin:12px 0">
+    <h3>Repeatable reasoning tests</h3>
+    <p class="hint">Run a controlled regression suite against ZEVON's native reasoning rules. Tests use synthetic sample data and do not change customer or business records.</p>
+    <button type="button" id="runIntelligenceTests">Run Intelligence tests</button>
+    <div id="intelligenceTestResults" aria-live="polite" style="margin-top:12px"><p class="muted">No test run displayed yet.</p></div>
+    <h4>Recent test runs</h4><div id="intelligenceTestHistory"><p class="muted">No saved test runs yet.</p></div>
+  </div>
   <div id="intelligencePerformanceMsg" class="notice hidden" aria-live="polite"></div>
   <div id="intelligencePerformanceMetrics"><p class="muted">Loading performance metrics…</p></div>
   <p class="hint" id="intelligencePerformanceUpdated"></p>
@@ -1639,11 +1646,31 @@ async function loadIntelligencePerformance(){
     root.innerHTML=`<div class="grid">${cards.map(([label,value])=>`<article class="product"><div class="muted">${esc(label)}</div><h2 style="margin:6px 0">${Number(value)||0}</h2></article>`).join("")}</div>
       <div class="grid" style="margin-top:12px"><article class="product"><h3>Action proposal statuses</h3><ul>${statusRows(a.proposal_statuses)}</ul></article><article class="product"><h3>Execution log statuses</h3><ul>${statusRows(a.execution_statuses)}</ul></article></div>
       <p class="hint">${esc(data.measurement_note||"Recorded activity is not the same as verified accuracy.")}</p>`;
+    const history=$("intelligenceTestHistory");
+    if(history){const runs=data.evaluations?.latest_runs||[];history.innerHTML=runs.length?runs.map(r=>`<p class="hint">${new Date(r.created_at).toLocaleString()} · ${esc(r.suite_version)} · <b>${Number(r.passed_cases)}/${Number(r.total_cases)} passed</b> · ${Number(r.failed_cases)} failed</p>`).join(""):"<p class=\"muted\">No saved test runs yet.</p>";}
     $("intelligencePerformanceUpdated").textContent="Last refreshed: "+(data.generated_at?new Date(data.generated_at).toLocaleString():"just now");
     hide("intelligencePerformanceMsg");
   }catch(e){root.innerHTML='<p class="error">Could not load performance metrics: '+esc(e.message||String(e))+'</p>';}
 }
 $("refreshIntelligencePerformance").addEventListener("click",()=>loadIntelligencePerformance());
+async function runIntelligenceEvaluation(button){
+  const root=$("intelligenceTestResults");
+  if(!root)return;
+  if(!window.confirm("Run the controlled ZEVON reasoning tests? They use synthetic data and do not change business records."))return;
+  busy(button,true,"Running tests…");root.innerHTML='<p class="muted">Running controlled test cases…</p>';
+  try{
+    const {data,error}=await db.functions.invoke("zevon-intelligence",{body:{feedback_admin_action:"run_tests"}});
+    if(error)throw new Error(error.message||"Test run failed.");
+    if(!data||data.success!==true||!Array.isArray(data.results))throw new Error(data?.error||"Unexpected test response.");
+    const passed=Number(data.passed_cases)||0,total=Number(data.total_cases)||0;
+    root.innerHTML=`<div class="notice ${data.failed_cases===0?"success":"error"}"><b>${passed}/${total} tests passed</b> · ${Number(data.failed_cases)||0} failed<br><span class="hint">${esc(data.note||"")}</span></div>`+
+      data.results.map(r=>`<article class="product" style="margin:8px 0"><div class="row"><b>${esc(r.label)}</b><span class="status">${r.passed?"PASS":"FAIL"}</span></div>${r.missing_checks?.length ? (`<p class="error">Missing checks: ${esc(r.missing_checks.join(", "))}</p>`) : '<p class="hint">All expected checks found.</p>'}</article>`).join("");
+    msg("intelligencePerformanceMsg",`Evaluation run saved. ${passed}/${total} tests passed.` ,data.failed_cases===0?"ok":"error");
+    await loadIntelligencePerformance();
+  }catch(e){root.innerHTML='<p class="error">Could not run tests: '+esc(e.message||String(e))+'</p>';}
+  finally{busy(button,false);}
+}
+$("runIntelligenceTests").addEventListener("click",e=>runIntelligenceEvaluation(e.currentTarget));
 
 async function loadIntelligenceFeedback(){
   const root=$("intelligenceFeedbackList");
