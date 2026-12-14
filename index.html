@@ -444,6 +444,13 @@ hr{border:0;border-top:1px solid #303b4d}
   <div id="intelligenceFeedbackMsg" class="notice hidden" aria-live="polite"></div>
   <div id="intelligenceFeedbackList"><p class="muted">Loading feedback…</p></div>
 </div>
+<div class="panel" id="intelligencePerformanceAdmin">
+  <div class="row"><h2>ZEVON Intelligence · Performance Centre</h2><button id="refreshIntelligencePerformance" type="button" class="secondary">Refresh metrics</button></div>
+  <p class="muted">Operational signals from recorded conversations, feedback, proposed actions and execution logs. These figures are not presented as an AI accuracy score.</p>
+  <div id="intelligencePerformanceMsg" class="notice hidden" aria-live="polite"></div>
+  <div id="intelligencePerformanceMetrics"><p class="muted">Loading performance metrics…</p></div>
+  <p class="hint" id="intelligencePerformanceUpdated"></p>
+</div>
 <div class="panel"><h2>Agriculture transporter verification</h2><p class="muted">Only approved transporters can claim agricultural delivery jobs. Check the applicant's details before approval.</p><button id="refreshAgriTransporters" type="button">Refresh transporter applications</button><div id="agriTransporterApplications"></div></div>
 <details id="intelligenceLibraryAdmin" class="panel" open>
       <summary style="cursor:pointer;font-weight:700;font-size:1.15rem">ZEVON Digital Book Library</summary>
@@ -1593,6 +1600,7 @@ async function loadAdmin(){
   await loadRiderApplications();
   await loadAgriTransporterApplications();
   await loadIntelligenceFeedback();
+  await loadIntelligencePerformance();
   await loadIntelligenceLibraryAdmin();
 }  
 async function loadRiderApplications(){  
@@ -1610,6 +1618,33 @@ async function loadRiderApplications(){
   $("riderApplications").innerHTML=cards.join("");  
   $("riderApplications").querySelectorAll("[data-review]").forEach(b=>b.onclick=()=>saveRiderReview(b.dataset.review,b));  
 }  
+async function loadIntelligencePerformance(){
+  const root=$("intelligencePerformanceMetrics");
+  if(!root)return;
+  root.innerHTML='<p class="muted">Calculating Intelligence performance…</p>';
+  try{
+    const {data,error}=await db.functions.invoke("zevon-intelligence",{body:{feedback_admin_action:"stats"}});
+    if(error)throw new Error(error.message||"Could not load Intelligence performance metrics.");
+    if(!data||data.success!==true||!data.feedback||!data.conversations||!data.actions)throw new Error(data?.error||"Unexpected performance response.");
+    const f=data.feedback,c=data.conversations,a=data.actions;
+    const cards=[
+      ["Feedback records",f.total], ["Awaiting review",f.pending], ["Approved corrections",f.accepted],
+      ["Rejected feedback",f.rejected], ["Reviewed only",f.reviewed], ["Feedback · last 7 days",f.last_7_days],
+      ["Conversation messages",c.messages_total], ["Assistant replies",c.assistant_messages],
+      ["User messages",c.user_messages], ["Conversation sessions",c.sessions_total],
+      ["Active sessions",c.active_sessions], ["Action proposals",a.proposals_total],
+      ["Execution log records",a.execution_logs_total]
+    ];
+    const statusRows=(obj)=>Object.entries(obj||{}).map(([k,v])=>`<li><b>${esc(k)}</b>: ${Number(v)||0}</li>`).join("")||"<li>No recorded outcomes yet.</li>";
+    root.innerHTML=`<div class="grid">${cards.map(([label,value])=>`<article class="product"><div class="muted">${esc(label)}</div><h2 style="margin:6px 0">${Number(value)||0}</h2></article>`).join("")}</div>
+      <div class="grid" style="margin-top:12px"><article class="product"><h3>Action proposal statuses</h3><ul>${statusRows(a.proposal_statuses)}</ul></article><article class="product"><h3>Execution log statuses</h3><ul>${statusRows(a.execution_statuses)}</ul></article></div>
+      <p class="hint">${esc(data.measurement_note||"Recorded activity is not the same as verified accuracy.")}</p>`;
+    $("intelligencePerformanceUpdated").textContent="Last refreshed: "+(data.generated_at?new Date(data.generated_at).toLocaleString():"just now");
+    hide("intelligencePerformanceMsg");
+  }catch(e){root.innerHTML='<p class="error">Could not load performance metrics: '+esc(e.message||String(e))+'</p>';}
+}
+$("refreshIntelligencePerformance").addEventListener("click",()=>loadIntelligencePerformance());
+
 async function loadIntelligenceFeedback(){
   const root=$("intelligenceFeedbackList");
   if(!root)return;
