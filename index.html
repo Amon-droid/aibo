@@ -78,6 +78,33 @@ hr{border:0;border-top:1px solid #303b4d}
 @media(max-width:560px){header{padding:14px 4%}}
 
 #dispatchForm{display:none!important}
+
+/* ZEVON Visual Commerce & Discovery */
+.store-hero{position:relative;overflow:hidden;border-radius:20px;min-height:230px;margin-bottom:18px;background:#111827}
+.store-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.68}
+.store-hero-copy{position:relative;z-index:1;padding:clamp(22px,5vw,42px);max-width:680px;color:#fff!important;text-shadow:0 2px 12px #000}
+.store-hero-copy h1{font-size:clamp(27px,5vw,42px);line-height:1.08;color:#fff!important;margin:0 0 10px}
+.store-hero-copy p{color:#fff!important;font-size:15px;max-width:520px}
+.store-section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:22px 0 12px}
+.store-section-title h2{margin:0}
+.store-discovery-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 22px}
+.store-discovery-card{position:relative;min-height:155px;border:1px solid #344155;border-radius:15px;overflow:hidden;background:#182334;isolation:isolate}
+.store-discovery-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .35s ease}
+.store-discovery-card:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.04) 75%);z-index:-1}
+.store-discovery-card:hover img{transform:scale(1.06)}
+.store-discovery-card span{position:absolute;left:13px;bottom:12px;color:#fff;font-weight:800;font-size:16px;text-shadow:0 1px 8px #000}
+.store-discovery-card small{display:block;font-size:11px;font-weight:500;color:#f1f5f9;margin-top:3px}
+.store-editorial-strip{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;margin:14px 0 22px}
+.store-editorial-card{position:relative;min-height:145px;border-radius:15px;overflow:hidden;background:#182334}
+.store-editorial-card img{width:100%;height:100%;min-height:145px;object-fit:cover;display:block}
+.store-editorial-card span{position:absolute;left:12px;bottom:10px;color:#fff;font-weight:700;text-shadow:0 2px 8px #000}
+#storeProducts{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:13px}
+#storeProducts .product{padding:10px;border-radius:14px;overflow:hidden}
+#storeProducts .product-photo{height:190px;border-radius:10px;margin-bottom:10px}
+#storeProducts .product button{width:100%;margin-top:9px}
+@media(max-width:760px){.store-discovery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.store-discovery-card{min-height:145px}.store-editorial-strip{grid-template-columns:1fr 1fr}.store-editorial-card:first-child{grid-column:1/-1}}
+@media(max-width:390px){.store-discovery-card{min-height:125px}.store-discovery-card span{font-size:14px}#storeProducts{grid-template-columns:repeat(2,minmax(0,1fr))}#storeProducts .product-photo{height:145px}}
+
 </style>  
 
 <style id="customer-intelligence-visibility-fix">
@@ -427,7 +454,31 @@ hr{border:0;border-top:1px solid #303b4d}
   <div class="panel"><div class="row"><h2>Delivery tracking</h2><button id="refreshMerchantDeliveries" class="secondary" type="button">Refresh</button></div><div id="merchantDeliveryList">Loading deliveries…</div></div>
 </div>
 <div class="panel"><h2>Customer orders</h2><p class="hint">Commission is 5% of completed orders that are marked Paid, based on product subtotal and excluding delivery.</p><div id="orderMsg" class="notice hidden"></div><div class="scroll"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Subtotal</th><th>Delivery</th><th>Payment</th><th>Status</th><th>Update</th></tr></thead><tbody id="orders"><tr><td colspan="8">Loading…</td></tr></tbody></table></div></div>  
-</section>  <section id="store" class="hidden"><div class="panel"><h1>Shop this ZEVON store</h1><p class="muted">Shop without creating a customer account.</p><div id="storeMsg" class="notice hidden"></div><div id="storeProducts" class="grid"></div></div>
+</section>  <section id="store" class="hidden">
+<div class="panel" style="padding:12px">
+  <div class="store-hero">
+    <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=85" alt="Beautifully presented shopping and lifestyle discovery" fetchpriority="high">
+    <div class="store-hero-copy"><h1>Discover more with ZEVON.</h1><p>Explore food, fashion, fresh produce, technology, home essentials and services from businesses in one place.</p></div>
+  </div>
+  <div class="store-section-title"><h2>Explore categories</h2><span class="muted">A world of things to discover</span></div>
+  <div class="store-discovery-grid">
+    <article class="store-discovery-card"><img loading="lazy" src="https://images.unsplash.com/photo-1546549032-9571cd6b27df?auto=format&fit=crop&w=700&q=80" alt="Freshly prepared restaurant food"><span>Food & Restaurants<small>Meals, snacks and dining</small></span></article>
+    <article class="store-discovery-card"><img loading="lazy" src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=700&q=80" alt="Fashion shopping"><span>Fashion & Beauty<small>Clothing, shoes and care</small></span></article>
+    <article class="store-discovery-card"><img loading="lazy" src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80" alt="Fresh vegetables and produce"><span>Fresh Produce<small>Farm goods and groceries</small></span></article>
+    <article class="store-discovery-card"><img loading="lazy" src="https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=700&q=80" alt="Electronics and technology"><span>Electronics<small>Devices and accessories</small></span></article>
+    <article class="store-discovery-card"><img loading="lazy" src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=700&q=80" alt="Modern home interior"><span>Home & Living<small>Furniture and essentials</small></span></article>
+    <article class="store-discovery-card"><img loading="lazy" src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=700&q=80" alt="Fitness and sports"><span>Sports & Fitness<small>Active living and equipment</small></span></article>
+    <article class="store-discovery-card"><img loading="lazy" src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=700&q=80" alt="Professional working on a laptop"><span>Services & Skills<small>Professional and local services</small></span></article>
+    <article class="store-discovery-card"><img loading="lazy" src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80" alt="Green agricultural farmland"><span>Agriculture<small>Farms, livestock and supplies</small></span></article>
+  </div>
+  <div class="store-section-title"><h2>Ideas worth exploring</h2><span class="muted">Visual inspiration</span></div>
+  <div class="store-editorial-strip">
+    <div class="store-editorial-card"><img loading="lazy" src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80" alt="Beautifully served food"><span>Make tonight delicious</span></div>
+    <div class="store-editorial-card"><img loading="lazy" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80" alt="Watch product photography"><span>Everyday favourites</span></div>
+    <div class="store-editorial-card"><img loading="lazy" src="https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=700&q=80" alt="Beautiful home decor"><span>Refresh your space</span></div>
+  </div>
+</div>
+<div class="panel"><div class="store-section-title"><h2>Products available now</h2><span class="muted">Real merchant listings and prices</span></div><p class="muted">Shop directly from participating ZEVON businesses.</p><div id="storeMsg" class="notice hidden"></div><div id="storeProducts" class="grid"></div></div>
 <div class="panel" id="storeAssistantPanel"><h2>ZEVON Intelligence</h2><p class="muted">Your full ZEVON Intelligence assistant. Ask general questions, learn, research, explore ideas, get help choosing products, or understand something in a photo. The same core assistant experience is available to customers and business owners.</p><div id="storeAssistantMessages" aria-live="polite" style="min-height:180px;max-height:52vh;overflow:auto;border:1px solid #e1e6ee;border-radius:10px;padding:12px;margin:10px 0;background:#f8faff"><p class="muted">Hello! I'm ZEVON Intelligence. Ask me anything, or use your microphone or camera.</p></div><p class="hint" id="storeAssistantVoiceStatus">Use the microphone to speak. Use the camera to take or attach a photo.</p><input id="storeAssistantPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" aria-label="Take or choose a photo"><div id="storeAssistantPhotoPreview" class="hint" aria-live="polite"></div><div id="storeAssistantVisionStatus" class="notice hidden" aria-live="polite"></div><form id="storeAssistantForm"><label for="storeAssistantInput">Message</label><textarea id="storeAssistantInput" maxlength="8000" rows="3" placeholder="Ask ZEVON anything…" required></textarea><div class="customer-intelligence-tools"><button type="button" id="storeAssistantCamera" aria-label="Take or attach a photo" title="Camera">📷 Camera</button><button type="button" id="storeAssistantMic" aria-label="Speak message" title="Speak">🎙 Microphone</button><button type="button" id="storeAssistantStopVoice" title="Stop voice">■ Stop</button><button type="button" id="storeAssistantSpeakerToggle" aria-pressed="true" title="Turn spoken replies on or off">🔊 Speaker ON</button><input id="storeAssistantAutoSpeak" type="checkbox" checked aria-label="Read replies aloud"><select id="storeAssistantVoiceLanguage" aria-label="Spoken language" title="Spoken language"><option value="en-KE" selected>English (Kenya)</option><option value="en-US">English (US)</option><option value="sw-KE">Kiswahili</option></select><button id="storeAssistantSend" type="submit">➤ Send</button></div><small class="hint">Voice input and spoken replies use your phone/browser speech services. Photos are classified on this device; suggested labels may be imperfect. Your photo is not uploaded for this basic classification.</small></form><small class="hint" id="storeAssistantStatus">Free built-in assistance. General learning and questions are welcome, not only shopping questions.</small></div>
 <div class="panel"><h2>Your cart</h2><div id="cartItems"><p class="muted">Your cart is empty.</p></div><div class="row"><b>Product subtotal</b><b id="subtotal">KSh 0.00</b></div></div>  
 <div class="panel"><h2>Checkout</h2><form id="checkout"><label>Your name</label><input id="customerName" maxlength="120" required><label>M-Pesa phone number</label><input id="phone" type="tel" placeholder="0712345678 or 254712345678" required><label>Delivery address / location</label><textarea id="address" maxlength="500" required placeholder="Estate / building, street, town, nearest landmark and recipient directions"></textarea><label>Delivery fee (KSh)</label><input id="deliveryFee" type="number" min="0" step=".01" value="0" required><p class="hint">Delivery is recorded separately. M-Pesa currently collects the product subtotal.</p><button id="placeOrder">Place order & request M-Pesa</button></form><div id="checkoutMsg" class="notice hidden"></div></div></section>  
