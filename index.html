@@ -110,14 +110,14 @@ hr{border:0;border-top:1px solid #303b4d}
 .main-menu.hidden{display:none!important}.main-menu a{display:inline-block;padding:10px 13px;border:1px solid #39465a;border-radius:9px;background:#151e2b;color:#f5f7fb;text-decoration:none;font-weight:700;font-size:13px}.main-menu a:hover{background:#263650}
 header{position:sticky;top:0;z-index:1001}
 #dashboard{height:calc(100dvh - 125px);min-height:0;display:flex;flex-direction:column;overflow:hidden}
-#dashboard>.panel:first-child{flex:0 0 auto;max-height:34vh;overflow:auto}
+#dashboard>.panel:first-child{flex:0 0 auto;max-height:46vh;overflow:auto}
 #dashboard>.tabs{flex:0 0 auto;position:sticky;top:0;z-index:20;background:#080b12;padding:7px 0;margin-bottom:8px;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}
 #dashboard>.tabs button{flex:0 0 auto}
 #dashboard>.tabPanel{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:24px}
 .store-assistant-fab{position:fixed;right:16px;bottom:18px;z-index:1100;border-radius:999px;padding:14px 18px;background:#236b43;color:#fff;box-shadow:0 8px 26px #0008;border:1px solid #7ce0a6}
 #storeAssistantPanel{position:fixed;right:14px;bottom:78px;z-index:1099;width:min(620px,calc(100vw - 28px));max-height:78dvh;overflow:auto;box-shadow:0 14px 45px #000b;border:1px solid #58745f}
 #storeAssistantPanel.hidden{display:none!important}
-@media(max-width:650px){.main-menu{justify-content:stretch}.main-menu a{flex:1 1 100%;text-align:center}#dashboard{height:calc(100dvh - 118px)}#dashboard>.panel:first-child{max-height:30vh}#dashboard>.tabs{gap:6px}#dashboard>.tabs button{font-size:12px;padding:9px 11px}#storeAssistantPanel{bottom:76px;max-height:78dvh}}
+@media(max-width:650px){.main-menu{justify-content:stretch}.main-menu a{flex:1 1 100%;text-align:center}#dashboard{height:calc(100dvh - 118px)}#dashboard>.panel:first-child{max-height:43vh}#dashboard>.tabs{gap:6px}#dashboard>.tabs button{font-size:12px;padding:9px 11px}#storeAssistantPanel{bottom:76px;max-height:78dvh}}
 
 </style>  
 
@@ -136,6 +136,34 @@ header{position:sticky;top:0;z-index:1001}
 #storeAssistantVoiceStatus,#storeAssistantStatus{display:block!important;color:#334155!important;background:#eef4ff!important;padding:8px 10px!important;border-radius:8px!important}
 #storeAssistantPhotoPreview img{max-width:100%!important;height:auto!important}
 @media(max-width:560px){#storeAssistantPanel .customer-intelligence-tools button{flex:1 1 calc(33.33% - 9px)!important;min-width:85px!important}#storeAssistantPanel #storeAssistantVoiceLanguage{flex:1 1 100%!important;max-width:none!important}}
+
+/* Merchant workspace clarity and usability */
+.dashboard-home{padding:19px!important;border-color:#34445d!important;background:linear-gradient(145deg,#111a29,#0e1420)!important}
+.dashboard-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:15px}
+.dashboard-heading h1{font-size:27px;letter-spacing:-.5px;margin:2px 0 5px}
+.dashboard-eyebrow{font-size:10px;letter-spacing:1.8px;font-weight:800;color:#86aaff!important;margin:0 0 7px}
+.dashboard-live{display:inline-flex;align-items:center;gap:7px;border:1px solid #34465e;border-radius:999px;padding:7px 11px;font-size:11px;color:#c9d7eb!important;background:#172337;white-space:nowrap}
+.dashboard-live i{width:7px;height:7px;border-radius:50%;background:#55d78b;display:inline-block;box-shadow:0 0 9px #55d78b88}
+.dashboard-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:13px 0 18px}
+.dashboard-quick button{display:flex;align-items:center;gap:10px;text-align:left;min-width:0;padding:11px;background:#182438;border:1px solid #34445c;border-radius:11px}
+.dashboard-quick button:hover{background:#21334d;border-color:#5278b7}
+.dashboard-quick button>span:last-child{min-width:0;display:flex;flex-direction:column;gap:3px}
+.dashboard-quick b{font-size:12px;line-height:1.25}.dashboard-quick small{font-size:10px;font-weight:400;color:#aab8cc;line-height:1.3}
+.quick-icon{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:#263c5d;color:#c4d8ff;font-size:13px;font-weight:800}
+.dashboard-metrics-title{font-size:12px;font-weight:800;letter-spacing:.7px;color:#d8e2f1;margin:3px 0 9px}
+.dashboard-home>.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.dashboard-home>.grid>.tile{margin:0;padding:11px 12px;background:#151f2e!important;border-radius:10px}
+.dashboard-home .stat{font-size:21px}.dashboard-home .statlabel{font-size:11px;line-height:1.35}
+.store-link-area{margin-top:14px;padding-top:12px;border-top:1px solid #303d51}.store-link-area label{margin-top:0}.store-link-area .hint{margin:6px 0 0}
+.dashboard-section-label{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#9eacc1;font-size:10px;font-weight:800;letter-spacing:1.3px;padding:3px 2px 8px}
+.dashboard-section-label span{font-size:10px;letter-spacing:0;font-weight:400;text-transform:none;color:#8290a5}
+#dashboard>.tabs button{border-radius:9px;padding:10px 13px;font-size:12px}
+#dashboard>.tabs button.active{box-shadow:0 3px 12px #315fce44}
+.overview-welcome{border-left:3px solid #4779e8!important}.overview-welcome h2{margin-bottom:5px}
+#dashboard>.tabPanel>.panel h2{letter-spacing:-.2px}
+@media(max-width:760px){.dashboard-quick{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-home>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-heading h1{font-size:23px}}
+@media(max-width:420px){.dashboard-home{padding:13px!important}.dashboard-quick button{padding:9px 8px;gap:7px}.dashboard-quick b{font-size:11px}.dashboard-quick small{font-size:9px}.quick-icon{flex-basis:29px;width:29px;height:29px}.dashboard-home .stat{font-size:18px}.dashboard-section-label span{max-width:45%;text-align:right}}
+
 </style>
 
 </head>  
@@ -145,7 +173,7 @@ header{position:sticky;top:0;z-index:1001}
   <a href="?marketplace=1">Explore marketplace</a>
   <a href="?merchant=1">Merchant sign in / registration</a>
   <a href="?rider=1">Delivery rider registration</a>
-  <a href="?admin=1">Administrator sign in</a>
+  <a id="adminMenuLink" class="hidden" href="?admin=1">Administration</a>
 </nav>
 <main>  
 <section id="auth" class="panel">  
@@ -195,8 +223,9 @@ header{position:sticky;top:0;z-index:1001}
   </section>
 </div><p><a href="./">Return to ZEVON merchant/customer site</a></p>  
 </div></section>  <section id="dashboard" class="hidden">  
-<div class="panel"><h1>Merchant dashboard</h1><p class="muted">Manage commerce, finance, stock and business intelligence in one place.</p>  
-<div class="grid">  
+<div class="panel dashboard-home"><div class="dashboard-heading"><div><p class="dashboard-eyebrow">YOUR BUSINESS, AT A GLANCE</p><h1>Merchant dashboard</h1><p class="muted">Your daily control centre. Start with an action below, or open a business section.</p></div><span class="dashboard-live"><i></i> Your workspace</span></div>
+<div class="dashboard-quick"><button type="button" data-tab="productsPanel"><span class="quick-icon">＋</span><span><b>Add product</b><small>List an item for sale</small></span></button><button type="button" data-tab="deliveryPanel"><span class="quick-icon">▤</span><span><b>Orders & deliveries</b><small>Review customer orders</small></span></button><button type="button" data-tab="financePanel"><span class="quick-icon">KSh</span><span><b>Record expense</b><small>Track business spending</small></span></button><button type="button" data-tab="analysisPanel"><span class="quick-icon">↗</span><span><b>Business insights</b><small>Understand performance</small></span></button></div>
+<div class="dashboard-metrics-title">Business summary</div><div class="grid">  
 <div class="tile"><div class="stat" id="productCount">0</div><div class="statlabel">Products</div></div>  
 <div class="tile"><div class="stat" id="orderCount">0</div><div class="statlabel">Orders</div></div>  
 <div class="tile"><div class="stat" id="paidSales">KSh 0</div><div class="statlabel">Paid product sales (delivery excluded)</div></div>  
@@ -204,9 +233,10 @@ header{position:sticky;top:0;z-index:1001}
 <div class="tile"><div class="stat" id="commission">KSh 0</div><div class="statlabel">Estimated commission on completed paid sales</div></div>  
 <div class="tile"><div class="stat" id="lowStockCount">0</div><div class="statlabel">Low / out-of-stock products</div></div>  
 </div>  
-<label>Public storefront link</label><div class="row mobile"><input id="storeLink" readonly><button id="copyLink">Copy link</button><button id="openStore" class="secondary">Open storefront</button></div></div>  <div class="tabs">  
-<button data-tab="poolPanel">Pool Manager</button><button class="active" data-tab="overview">Overview</button><button data-tab="agriculturePanel">Agriculture</button><button data-tab="hospitalityPanel">Hospitality</button><button data-tab="productsPanel">Products & Stock</button><button data-tab="financePanel">Finance</button><button data-tab="analysisPanel">Business Analyst</button><button data-tab="intelligencePanel">ZEVON Intelligence</button><button data-tab="remindersPanel">Reminders</button><button data-tab="payoutPanel">Payment & Settlements</button><button data-tab="deliveryPanel">Deliveries</button>  
+<div class="store-link-area"><label>Share your store with customers</label><div class="row mobile"><input id="storeLink" readonly aria-label="Your public storefront link"><button id="copyLink">Copy link</button><button id="openStore" class="secondary">View store</button></div><p class="hint">Customers can use this link to view your products and place orders.</p></div></div>  <div class="dashboard-section-label">BUSINESS TOOLS <span>Swipe sideways to see all sections</span></div><div class="tabs" aria-label="Merchant business sections">  
+<button data-tab="poolPanel">Pool Manager</button><button class="active" data-tab="overview">Overview</button><button data-tab="agriculturePanel">Agriculture</button><button data-tab="hospitalityPanel">Hospitality</button><button data-tab="productsPanel">Products & Stock</button><button data-tab="financePanel">Finance</button><button data-tab="analysisPanel">Business Analyst</button><button data-tab="intelligencePanel">ZEVON Intelligence</button><button data-tab="remindersPanel">Reminders</button><button data-tab="payoutPanel">Payment & Settlements</button><button data-tab="deliveryPanel">Orders & Deliveries</button>  
 </div>  <div id="overview" class="tabPanel">  
+<div class="panel overview-welcome"><h2>Welcome to your business overview</h2><p class="muted">Check what needs attention, then use the shortcuts above to take action. Figures update from records in your account.</p></div>
 <div class="panel"><div class="row"><div style="flex:1"><h2>Pool Manager</h2><p class="muted">Run pool sessions, register players, record games and payments, track player balances and Chalk Person earnings, and review session history.</p></div><button type="button" data-tab="poolPanel">Open Pool Manager</button></div><div class="grid"><div class="tile"><div class="stat" id="poolOverviewActive">No active session</div><div class="statlabel">Active pool session</div></div><div class="tile"><div class="stat" id="poolOverviewGames">0</div><div class="statlabel">Games recorded</div></div><div class="tile"><div class="stat" id="poolOverviewPlayers">0</div><div class="statlabel">Players in active session</div></div></div></div>
 <div class="panel"><h2>Business overview</h2><p class="muted">Figures below use orders marked Paid and exclude delivery charges from product revenue.</p>  
 <div class="grid"><div class="tile"><div class="stat" id="overviewPaid">KSh 0</div><div class="statlabel">Paid product sales</div></div><div class="tile"><div class="stat" id="overviewExpenses">KSh 0</div><div class="statlabel">Recorded expenses</div></div><div class="tile"><div class="stat" id="overviewDifference">KSh 0</div><div class="statlabel">Sales less recorded expenses — not net profit</div></div></div>  
@@ -893,7 +923,7 @@ async function setupPoolManager(){
     poolSave();poolRender();e.target.reset();$("poolPaymentArea").classList.add("hidden");msg("poolPaymentMsg","Transaction record saved. Pending and Paid entries remain clearly distinguished for reconciliation.","ok");
   });
 }
-async function init(){activateTabs();setupAgriculture();setupHospitality();toggleSignupPayoutFields();togglePayoutFields();$("expenseDate").value=new Date().toISOString().slice(0,10);const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;await setupPoolManager();if(user){const merchantLink=$("mainMenu").querySelector('a[href="?merchant=1"]');if(merchantLink)merchantLink.textContent="Merchant dashboard"}if(riderMode){show("rider");if(user)await prepareRiderForm()}else if(storeId||marketplaceMode||(!merchantMode&&!adminMode)){show("store");await loadPublic()}else if(adminMode&&user){show("admin");await loadAdmin()}else if(merchantMode&&user){show("dashboard");await loadDashboard()}else if(user){show("dashboard");await loadDashboard()}else{show("auth");if(adminMode){$("signupForm").classList.add("hidden");$("auth").querySelector(".muted").textContent="Administrator sign in only."}}}  
+async function init(){activateTabs();setupAgriculture();setupHospitality();toggleSignupPayoutFields();togglePayoutFields();$("expenseDate").value=new Date().toISOString().slice(0,10);const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;await syncAdminMenu();await setupPoolManager();if(user){const merchantLink=$("mainMenu").querySelector('a[href="?merchant=1"]');if(merchantLink)merchantLink.textContent="Merchant dashboard"}if(riderMode){show("rider");if(user)await prepareRiderForm()}else if(storeId||marketplaceMode||(!merchantMode&&!adminMode)){show("store");await loadPublic()}else if(adminMode&&user){show("admin");await loadAdmin()}else if(merchantMode&&user){show("dashboard");await loadDashboard()}else if(user){show("dashboard");await loadDashboard()}else{show("auth");if(adminMode){$("signupForm").classList.add("hidden");$("auth").querySelector(".muted").textContent="Administrator sign in only."}}}  
 async function prepareRiderForm(){
   updateRiderVehicleFields();$("riderAuth").classList.add("hidden");$("riderProfileForm").classList.add("hidden");$("riderDeliveryPanel").classList.add("hidden");
   const {data,error}=await db.from("rider_profiles").select("id,verification_status,is_available,terms_version").eq("id",user.id).maybeSingle();
@@ -1854,12 +1884,17 @@ function setupHospitality(){
   if(user)hLoadBusinesses().catch(e=>msg('hospitalityMsg','Hospitality could not load: '+e.message,'error'));
 }
 
+async function syncAdminMenu(){
+  const link=$("adminMenuLink");if(!link)return;link.classList.add("hidden");if(!user)return;
+  try{const {data,error}=await db.rpc("is_platform_admin");if(!error&&data===true)link.classList.remove("hidden")}catch(_){link.classList.add("hidden")}
+}
 async function loadAdmin(){  
   if(!user){show("auth");return}  
   $("riderApplications").textContent="Checking administrator permissions…";  
   const {data:allowed,error:permissionError}=await db.rpc("is_platform_admin");  
   if(permissionError)throw new Error("Could not verify administrator access: "+permissionError.message);  
-  if(allowed!==true){show("auth");msg("authMsg","This account is not authorised for ZEVON administration. Sign in with the designated administrator account.","error");return}  
+  if(allowed!==true){$("adminMenuLink").classList.add("hidden");show("auth");msg("authMsg","This account is not authorised for ZEVON administration. Sign in with the designated administrator account.","error");return}  
+  $("adminMenuLink").classList.remove("hidden");
   await loadRiderApplications();
   await loadAgriTransporterApplications();
   await loadIntelligenceFeedback();
@@ -1966,7 +2001,7 @@ async function saveRiderReview(id,button){
 }  
 $("refreshRiders").addEventListener("click",()=>loadRiderApplications().catch(e=>msg("adminMsg",e.message,"error")));
 $("refreshAgriTransporters").addEventListener("click",()=>loadAgriTransporterApplications().catch(e=>msg("adminMsg",e.message,"error")));  
-db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(user&&$("hospitalityPanel"))hLoadBusinesses().catch(e=>msg("hospitalityMsg",e.message,"error"));if(riderMode&&user){show("rider");prepareRiderForm().catch(e=>msg("riderProfileMsg",e.message,"error"))}else if(adminMode&&user){show("admin");loadAdmin().catch(e=>msg("adminMsg",e.message,"error"))}else if(!storeId&&user&&$("dashboard").classList.contains("hidden")){show("dashboard");loadDashboard().catch(e=>msg("orderMsg",e.message,"error"))}});  
+db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;syncAdminMenu().catch(()=>{});if(user&&$("hospitalityPanel"))hLoadBusinesses().catch(e=>msg("hospitalityMsg",e.message,"error"));if(riderMode&&user){show("rider");prepareRiderForm().catch(e=>msg("riderProfileMsg",e.message,"error"))}else if(adminMode&&user){show("admin");loadAdmin().catch(e=>msg("adminMsg",e.message,"error"))}else if(!storeId&&user&&$("dashboard").classList.contains("hidden")){show("dashboard");loadDashboard().catch(e=>msg("orderMsg",e.message,"error"))}});  
 init().catch(e=>{if(user){show(riderMode?"rider":adminMode?"admin":"dashboard");const target=riderMode?"riderProfileMsg":adminMode?"adminMsg":"orderMsg";msg(target,"ZEVON started, but some account data could not load: "+e.message,"error")}else{show("auth");msg("authMsg","Could not start ZEVON: "+e.message,"error")}});  
 })();  
 </script>  </body></html>
