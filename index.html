@@ -119,6 +119,10 @@ header{position:sticky;top:0;z-index:1001}
 #storeAssistantPanel.hidden{display:none!important}
 @media(max-width:650px){.main-menu{justify-content:stretch}.main-menu a{flex:1 1 100%;text-align:center}#dashboard{height:calc(100dvh - 118px)}#dashboard>.panel:first-child{max-height:43vh}#dashboard>.tabs{gap:6px}#dashboard>.tabs button{font-size:12px;padding:9px 11px}#storeAssistantPanel{bottom:76px;max-height:78dvh}}
 
+
+#installAppBtn{border:1px solid #39d878;color:#39d878;background:#101827;font-weight:700}
+#installAppBtn:focus-visible{outline:2px solid #ffd43b;outline-offset:3px}
+@media(max-width:520px){header .header-actions{width:100%;justify-content:flex-end}#installAppBtn{font-size:12px;padding:9px 11px}}
 </style>  
 
 <style id="customer-intelligence-visibility-fix">
@@ -166,9 +170,54 @@ header{position:sticky;top:0;z-index:1001}
 
 </style>
 
+
+<style id="zevon-workspace-final-layout">
+/* Brand header */
+header{position:relative!important;top:auto!important;z-index:100!important;min-height:76px;padding:12px clamp(14px,4vw,42px)!important;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0;font-size:0;letter-spacing:0}
+.zevon-mark{display:block;width:48px;height:48px;flex:0 0 48px}
+.brand-copy{display:block;font-size:23px;font-weight:900;letter-spacing:2px;line-height:1.1;color:#fff}
+.brand-copy small{display:block;margin-top:5px;font-size:9px;letter-spacing:1px;font-weight:700;color:#aebbd0;white-space:normal}
+.header-actions{justify-content:flex-end;gap:7px}
+.header-actions button{white-space:nowrap}
+.main-menu{position:relative!important;top:auto!important;z-index:90!important;justify-content:flex-end;padding:9px clamp(14px,4vw,42px)!important}
+/* The dashboard and each module use the page's natural scroll, never nested scrolling. */
+#dashboard{height:auto!important;min-height:0!important;display:block!important;overflow:visible!important}
+#dashboard>.panel:first-child{max-height:none!important;overflow:visible!important;flex:none!important}
+#dashboard>.tabs{position:static!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px!important;overflow:visible!important;white-space:normal!important;flex-wrap:wrap!important;padding:4px 0 12px!important;margin:0 0 12px!important;background:transparent!important}
+#dashboard>.tabs button{width:100%;min-width:0;min-height:43px;white-space:normal!important;line-height:1.25;flex:initial!important;padding:10px 9px!important}
+#dashboard>.tabPanel{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;overscroll-behavior:auto!important;padding-bottom:24px}
+.dashboard-section-label{margin-top:5px}
+.dashboard-section-label span{max-width:none!important;text-align:right}
+@media(max-width:650px){
+ header{align-items:center;padding:10px 12px!important}
+ .zevon-mark{width:42px;height:42px;flex-basis:42px}
+ .brand-copy{font-size:19px}
+ .brand-copy small{font-size:8px;letter-spacing:.65px;max-width:190px}
+ .header-actions{gap:5px}
+ .header-actions button{font-size:11px;padding:9px 9px}
+ .main-menu{padding:9px 12px!important}
+ .main-menu a{flex:1 1 calc(50% - 8px)!important;text-align:center;padding:10px 8px}
+ #dashboard>.tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ #dashboard>.tabs button{font-size:12px;padding:10px 7px!important}
+}
+@media(max-width:370px){.brand-copy{font-size:17px}.brand-copy small{max-width:150px;font-size:7px}.header-actions button{font-size:10px;padding:8px 7px}}
+@media(min-width:1000px){#dashboard>.tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+</style>
+
+
+<meta name="theme-color" content="#080b12">
+<meta name="description" content="ZEVON — Everything Business. One Intelligence.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ZEVON">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/zevon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icons/zevon-192.png">
 </head>  
 <body>  
-<header><div class="brand">ZEVON<small>EVERYTHING BUSINESS. ONE INTELLIGENCE.</small></div><div class="row" style="flex:0 0 auto"><button id="myStoreBtn" class="secondary hidden">My storefront</button><button id="headerPoolBtn" class="secondary hidden" type="button">Pool Manager</button><button id="logoutBtn" class="secondary hidden">Log out</button><button id="mainMenuToggle" class="secondary" type="button" aria-expanded="false" aria-controls="mainMenu">☰ Menu</button></div></header>
+<header><div class="brand"><svg class="zevon-mark" viewBox="0 0 64 64" role="img" aria-label="ZEVON mark"><rect x="2" y="2" width="60" height="60" rx="15" fill="#080b12" stroke="#29384a" stroke-width="2"/><path d="M13 16h39L27 43h25v8H11l25-27H13z" fill="#39d878"/><path d="M39 9l13 7-9 2-5 9-5-5z" fill="#ffd43b"/><path d="M13 48l9-3-4 8z" fill="#ffd43b"/></svg><span class="brand-copy">ZEVON<small>EVERYTHING BUSINESS. ONE INTELLIGENCE.</small></span></div><div class="row header-actions" style="flex:0 0 auto"><button id="myStoreBtn" class="secondary hidden">My storefront</button><button id="headerPoolBtn" class="secondary hidden" type="button">Pool Manager</button><button id="logoutBtn" class="secondary hidden">Log out</button><button id="installAppBtn" class="secondary hidden" type="button" aria-label="Install ZEVON app">Install app</button><button id="mainMenuToggle" class="secondary" type="button" aria-expanded="false" aria-controls="mainMenu">☰ Menu</button></div></header>
 <nav id="mainMenu" class="main-menu hidden" aria-label="Main menu">
   <a href="?marketplace=1">Explore marketplace</a>
   <a href="?merchant=1">Merchant sign in / registration</a>
@@ -233,7 +282,7 @@ header{position:sticky;top:0;z-index:1001}
 <div class="tile"><div class="stat" id="commission">KSh 0</div><div class="statlabel">Estimated commission on completed paid sales</div></div>  
 <div class="tile"><div class="stat" id="lowStockCount">0</div><div class="statlabel">Low / out-of-stock products</div></div>  
 </div>  
-<div class="store-link-area"><label>Share your store with customers</label><div class="row mobile"><input id="storeLink" readonly aria-label="Your public storefront link"><button id="copyLink">Copy link</button><button id="openStore" class="secondary">View store</button></div><p class="hint">Customers can use this link to view your products and place orders.</p></div></div>  <div class="dashboard-section-label">BUSINESS TOOLS <span>Swipe sideways to see all sections</span></div><div class="tabs" aria-label="Merchant business sections">  
+<div class="store-link-area"><label>Share your store with customers</label><div class="row mobile"><input id="storeLink" readonly aria-label="Your public storefront link"><button id="copyLink">Copy link</button><button id="openStore" class="secondary">View store</button></div><p class="hint">Customers can use this link to view your products and place orders.</p></div></div>  <div class="dashboard-section-label">BUSINESS TOOLS <span>Choose a business section</span></div><div class="tabs" aria-label="Merchant business sections">  
 <button data-tab="poolPanel">Pool Manager</button><button class="active" data-tab="overview">Overview</button><button data-tab="agriculturePanel">Agriculture</button><button data-tab="hospitalityPanel">Hospitality</button><button data-tab="productsPanel">Products & Stock</button><button data-tab="financePanel">Finance</button><button data-tab="analysisPanel">Business Analyst</button><button data-tab="intelligencePanel">ZEVON Intelligence</button><button data-tab="remindersPanel">Reminders</button><button data-tab="payoutPanel">Payment & Settlements</button><button data-tab="deliveryPanel">Orders & Deliveries</button>  
 </div>  <div id="overview" class="tabPanel">  
 <div class="panel overview-welcome"><h2>Welcome to your business overview</h2><p class="muted">Check what needs attention, then use the shortcuts above to take action. Figures update from records in your account.</p></div>
@@ -616,6 +665,7 @@ function busy(b,on,label){if(!b)return;b.disabled=on;if(on){b.dataset.old=b.text
 function show(which){["auth","dashboard","store","rider","admin"].forEach(id=>$(id).classList.toggle("hidden",id!==which));$("logoutBtn").classList.toggle("hidden",which!=="dashboard"&&which!=="admin");$("myStoreBtn").classList.toggle("hidden",which!=="dashboard");$("headerPoolBtn").classList.toggle("hidden",which!=="dashboard");$("storeAssistantFab")?.classList.toggle("hidden",which!=="store")}  
 $("mainMenuToggle").onclick=()=>{const menu=$("mainMenu"),open=menu.classList.contains("hidden");menu.classList.toggle("hidden",!open);$("mainMenuToggle").setAttribute("aria-expanded",String(open))};
 document.addEventListener("click",e=>{const menu=$("mainMenu"),toggle=$("mainMenuToggle");if(menu&&!menu.classList.contains("hidden")&&!menu.contains(e.target)&&!toggle.contains(e.target)){menu.classList.add("hidden");toggle.setAttribute("aria-expanded","false")}});
+$("mainMenu").addEventListener("click",e=>{if(e.target.closest("a")){const menu=$("mainMenu");menu.classList.add("hidden");$("mainMenuToggle").setAttribute("aria-expanded","false")}});
 function storeURL(id){return location.origin+location.pathname+"?store="+encodeURIComponent(id)}  
 function activateTabs(){document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{const target=b.dataset.tab;document.querySelectorAll(".tabs [data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===target));document.querySelectorAll(".tabPanel").forEach(x=>x.classList.toggle("hidden",x.id!==target));if(target==="poolPanel")poolRender();if(target==="overview")poolRender();if(target==="intelligencePanel")loadIntelligence().catch(e=>msg("intelligenceStatus","Could not load Intelligence: "+e.message,"error"));if(target==="agriculturePanel")loadAgriculture().catch(e=>msg("agriStatus","Could not load Agriculture: "+e.message,"error"))}))}  
 
@@ -2004,4 +2054,35 @@ $("refreshAgriTransporters").addEventListener("click",()=>loadAgriTransporterApp
 db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;syncAdminMenu().catch(()=>{});if(user&&$("hospitalityPanel"))hLoadBusinesses().catch(e=>msg("hospitalityMsg",e.message,"error"));if(riderMode&&user){show("rider");prepareRiderForm().catch(e=>msg("riderProfileMsg",e.message,"error"))}else if(adminMode&&user){show("admin");loadAdmin().catch(e=>msg("adminMsg",e.message,"error"))}else if(!storeId&&user&&$("dashboard").classList.contains("hidden")){show("dashboard");loadDashboard().catch(e=>msg("orderMsg",e.message,"error"))}});  
 init().catch(e=>{if(user){show(riderMode?"rider":adminMode?"admin":"dashboard");const target=riderMode?"riderProfileMsg":adminMode?"adminMsg":"orderMsg";msg(target,"ZEVON started, but some account data could not load: "+e.message,"error")}else{show("auth");msg("authMsg","Could not start ZEVON: "+e.message,"error")}});  
 })();  
-</script>  </body></html>
+</script>
+<script id="zevon-pwa-runtime">
+(()=>{
+  const installButton=document.getElementById('installAppBtn');
+  let installEvent=null;
+  const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+  if(installButton){
+    if(isStandalone()){installButton.classList.add('hidden');}
+    else if(/iphone|ipad|ipod/i.test(navigator.userAgent)){
+      installButton.classList.remove('hidden');
+      installButton.textContent='How to install';
+      installButton.addEventListener('click',()=>alert('To install ZEVON on iPhone: tap the Share button in Safari, then choose “Add to Home Screen”.'));
+    }
+    installButton.addEventListener('click',async()=>{
+      if(!installEvent)return;
+      installEvent.prompt();
+      try{await installEvent.userChoice;}catch(e){}
+      installEvent=null;
+      installButton.classList.add('hidden');
+    });
+  }
+  window.addEventListener('beforeinstallprompt',event=>{
+    event.preventDefault();installEvent=event;
+    if(installButton){installButton.textContent='Install app';installButton.classList.remove('hidden');}
+  });
+  window.addEventListener('appinstalled',()=>{installEvent=null;if(installButton)installButton.classList.add('hidden');});
+  if('serviceWorker' in navigator && location.protocol==='https:'){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(error=>console.warn('ZEVON offline support could not start:',error)));
+  }
+})();
+</script>
+</body></html>
