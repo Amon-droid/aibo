@@ -1999,20 +1999,25 @@ function setupHospitality(){
 async function syncAdminMenu(){
   const link=$("adminMenuLink");if(!link)return;link.classList.add("hidden");if(!user)return;
   try{const {data,error}=await db.rpc("is_platform_admin");if(!error&&data===true)link.classList.remove("hidden")}catch(_){link.classList.add("hidden")}
-}
 async function loadAdmin(){  
   if(!user){show("auth");return}  
+  const adminMenuLink=$("adminMenuLink");
   $("riderApplications").textContent="Checking administrator permissions…";  
   const {data:allowed,error:permissionError}=await db.rpc("is_platform_admin");  
   if(permissionError)throw new Error("Could not verify administrator access: "+permissionError.message);  
-  if(allowed!==true){$("adminMenuLink").classList.add("hidden");show("auth");msg("authMsg","This account is not authorised for ZEVON administration. Sign in with the designated administrator account.","error");return}  
-  $("adminMenuLink").classList.remove("hidden");
+  if(allowed!==true){
+    if(adminMenuLink)adminMenuLink.classList.add("hidden");
+    show("auth");
+    msg("authMsg","This account is not authorised for ZEVON administration. Sign in with the designated administrator account.","error");
+    return;
+  }  
+  if(adminMenuLink)adminMenuLink.classList.remove("hidden");
   await loadRiderApplications();
   await loadAgriTransporterApplications();
   await loadIntelligenceFeedback();
   await loadIntelligencePerformance();
   await loadIntelligenceLibraryAdmin();
-}  
+}
 async function loadRiderApplications(){  
   $("riderApplications").textContent="Loading rider applications…";  
   const {data,error}=await db.from("rider_profiles").select("id,full_name,phone,vehicle_type,vehicle_registration,verification_status,is_available,created_at,profile_photo_path,national_id_front_path,national_id_back_path,driving_license_path,terms_accepted,terms_version,terms_accepted_at").order("created_at",{ascending:false});  
