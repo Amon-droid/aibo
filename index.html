@@ -1998,8 +1998,8 @@ function setupHospitality(){
 
 async function syncAdminMenu(){
   const link=$("adminMenuLink");if(!link)return;link.classList.add("hidden");if(!user)return;
-  try{const {data,error}=await db.rpc("is_platform_admin");if(!error&&data===true)link.classList.remove("hidden")}catch(_){link.classList.add("hidden")}
-}    async function loadAdmin(){  
+  try{const {data,error}=await db.rpc("is_platform_admin");if(!error&&data===true)link.classList.remove("hidden")}catch(_){link.classList.add("hidden")}.    }
+async function loadAdmin(){  
   if(!user){show("auth");return}  
   const adminMenuLink=$("adminMenuLink");
   $("riderApplications").textContent="Checking administrator permissions…";  
