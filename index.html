@@ -267,7 +267,7 @@ header{position:relative!important;top:auto!important;z-index:100!important;min-
   <a href="?rider=1">Delivery rider access</a>
 </nav>
 <main>  
-<section id="auth" class="panel">  
+<section id="auth" class="panel hidden">  
 <h1>Merchant access</h1><p class="muted">Sign in to your business or create a merchant account. Use the main menu to return to shopping or open rider registration.</p>  
 <div class="grid">  
 <form id="loginForm"><h3>Merchant sign in</h3><label>Email</label><input id="loginEmail" type="email" required autocomplete="email"><label>Password</label><input id="loginPassword" type="password" required autocomplete="current-password"><p><button id="loginBtn">Sign in</button></p></form>  
@@ -612,7 +612,7 @@ header{position:relative!important;top:auto!important;z-index:100!important;min-
   <div class="panel"><div class="row"><h2>Delivery tracking</h2><button id="refreshMerchantDeliveries" class="secondary" type="button">Refresh</button></div><div id="merchantDeliveryList">Loading deliveries…</div></div>
 </div>
 <div class="panel"><h2>Customer orders</h2><p class="hint">Commission is 5% of completed orders that are marked Paid, based on product subtotal and excluding delivery.</p><div id="orderMsg" class="notice hidden"></div><div class="scroll"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Subtotal</th><th>Delivery</th><th>Payment</th><th>Status</th><th>Update</th></tr></thead><tbody id="orders"><tr><td colspan="8">Loading…</td></tr></tbody></table></div></div>  
-</section>  <section id="store" class="hidden">
+</section>  <section id="store">
 <div class="panel" style="padding:12px">
   <div class="store-hero" id="storeHero">
     <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=85" alt="Beautifully presented shopping and lifestyle discovery" fetchpriority="high">
@@ -2226,6 +2226,7 @@ async function saveRiderReview(id,button){
 }  
 $("refreshRiders").addEventListener("click",()=>loadRiderApplications().catch(e=>msg("adminMsg",e.message,"error")));
 $("refreshAgriTransporters").addEventListener("click",()=>loadAgriTransporterApplications().catch(e=>msg("adminMsg",e.message,"error")));  
+}
 db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;syncAdminMenu().catch(()=>{});if(user&&$("hospitalityPanel"))hLoadBusinesses().catch(e=>msg("hospitalityMsg",e.message,"error"));if(riderMode&&user){show("rider");prepareRiderForm().catch(e=>msg("riderProfileMsg",e.message,"error"))}else if(adminMode&&user){show("admin");loadAdmin().catch(e=>msg("adminMsg",e.message,"error"))}else if(merchantMode&&user&&$("dashboard").classList.contains("hidden")){show("dashboard");loadDashboard().catch(e=>msg("orderMsg",e.message,"error"))}else if(merchantMode&&!user){show("auth")}});  
 init().catch(e=>{if(riderMode&&user){show("rider");msg("riderProfileMsg","ZEVON started, but rider data could not load: "+e.message,"error")}else if(adminMode&&user){show("admin");msg("adminMsg","ZEVON started, but administration data could not load: "+e.message,"error")}else if(merchantMode&&user){show("dashboard");msg("orderMsg","ZEVON started, but merchant data could not load: "+e.message,"error")}else if(merchantMode){show("auth");msg("authMsg","Could not start merchant access: "+e.message,"error")}else{show("store");msg("productMsg","The marketplace opened, but some listings could not load: "+e.message,"error")}});  
 })();  
